@@ -46,7 +46,7 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 - the tab is hidden or visible again (pause, refresh on return), instead of `visibilitychange`: `useUserVisibility` (`maz-ui/composables/useUserVisibility`), `UserVisibility` (`@maz-ui/utils/helpers/userVisibility`)
 - a click outside of an element (close a menu), instead of a `document` listener and `contains(event.target)`: `vClickOutside` (`maz-ui/directives/vClickOutside`)
 - the screen size or the breakpoint in the script, instead of `resize` or `matchMedia("(max-width...")`: `useBreakpoints`, `useWindowSize` (`maz-ui/composables/<name>`)
-- an event listener, a media query, the window focus, a Cmd/Ctrl shortcut, instead of `addEventListener`, `matchMedia`, `metaKey`: `useEventListener`, `useMediaQuery`, `useWindowFocus`, `useShortcut` (`maz-ui/composables/<name>`), `formatShortcut` (`@maz-ui/utils/helpers/shortcut`)
+- an event listener, a media query, reduced motion, the window focus, a Cmd/Ctrl shortcut, instead of `addEventListener`, `matchMedia`, `metaKey`: `useEventListener`, `useMediaQuery`, `useReducedMotion`, `useWindowFocus`, `useShortcut` (`maz-ui/composables/<name>`), `formatShortcut` (`@maz-ui/utils/helpers/shortcut`)
 - the changes or the size of a DOM element, instead of `new MutationObserver` or `new ResizeObserver`: `useMutationObserver`, `useResizeObserver` (`maz-ui/composables/<name>`)
 
 **Formatting and text**
@@ -77,7 +77,7 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 - pull to refresh: `MazPullToRefresh` (`maz-ui/components/MazPullToRefresh`), `usePullToRefresh` (`maz-ui/composables/usePullToRefresh`)
 - a tooltip on hover: `vTooltip` (`maz-ui/directives/vTooltip`)
 - an element enters the viewport (infinite scroll, lazy images, animations), instead of `new IntersectionObserver`: `useIntersectionObserver`, `useInfiniteScroll` (`maz-ui/composables/<name>`), `vIntersect`, `vLazyImg` (`maz-ui/directives/<name>`), `MazLazyImg`, `MazAnimatedElement` (`maz-ui/components/<name>`)
-- reveal elements when they appear on scroll (fade, slide, curtain, lines of text), `v-reveal` or `MazReveal`: `vReveal` (`maz-ui/directives/vReveal`), `MazReveal` (`maz-ui/components/MazReveal`)
+- reveal elements on scroll (fade, slide, curtain, lines of text), `v-reveal` or `MazReveal`: `vReveal` (`maz-ui/directives/vReveal`), `MazReveal` (`maz-ui/components/MazReveal`)
 - scroll position, direction or end, "back to top" or "to bottom" button, instead of `addEventListener("scroll")`: `useScroll` (`maz-ui/composables/useScroll`), `MazBtnScroll` (`maz-ui/components/MazBtnScroll`)
 - lock the page scroll, instead of `body.style.overflow`: `useScrollLock` (`maz-ui/composables/useScrollLock`)
 - enlarge an image on click, browse a gallery in fullscreen, instead of `requestFullscreen`: `vZoomImg`, `vFullscreenImg` (`maz-ui/directives/<name>`)
