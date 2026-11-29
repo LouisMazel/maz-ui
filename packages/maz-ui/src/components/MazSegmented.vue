@@ -77,7 +77,7 @@ export interface MazSegmentedProps<T = MazSegmentedValue, O extends MazSegmented
    * (`aria-pressed`) in a `group`, each selected one has its own pill
    * @default false
    */
-  multiple?: Multiple
+  multiple?: boolean & Multiple
   /**
    * The pill stretches toward the new segment on its way (a drop of ink)
    * @default false

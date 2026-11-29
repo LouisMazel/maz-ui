@@ -28,6 +28,15 @@ afterEach(() => {
 })
 
 describe('given a MazSegmented with multiple', () => {
+  describe('when multiple is set as an attribute without value', () => {
+    it('then it is a group of toggle buttons', () => {
+      const wrapper = mountToggleGroup({ multiple: '' })
+
+      expect(wrapper.attributes('role')).toBe('group')
+      expect(wrapper.findAll('button').map(button => button.attributes('aria-pressed'))).toEqual(['false', 'true', 'false', 'false'])
+    })
+  })
+
   describe('when it is rendered', () => {
     it('then it is a group of toggle buttons with aria-pressed', () => {
       const wrapper = mountToggleGroup()
