@@ -73,7 +73,7 @@ A row is made of zones, from start to end:
 | `start`   | An icon, an avatar, a badge                                                                           |
 | `title`, `subtitle` | The text (or the `title` and `subtitle` props)                                            |
 | `end`     | A value, a count, a badge. It is **part of the clickable area** and is not interactive                |
-| `actions` | Switches, buttons, menus. It is **outside of the clickable area**, so it can be interactive           |
+| `actions` | Switches, buttons, menus. It is **outside of the clickable element**, so it can be interactive; the rest of the row stays clickable and highlighted on hover |
 
 ## Settings list
 
@@ -319,7 +319,7 @@ const lastAction = ref('None')
 
 ## Collapsible rows
 
-`collapsible` turns the row into a disclosure: the default slot is the expanded content, and a chevron shows the state. Bind `v-model:open` to control it, and use `chevron-position="end"` to move the chevron after the content of the row. Use `content-class` to change the padding or the background of the expanded area.
+`collapsible` turns the row into a disclosure: the default slot is the expanded content, and a chevron shows the state. Bind `v-model:open` to control it, and use `chevron-position="end"` to move the chevron to the very end of the row, after the `actions`. Use `content-class` to change the padding or the background of the expanded area.
 
 The default slot receives `{ open }`: render heavy content (a table, a chart, a request) only when it is `true`, so a list of many rows stays light.
 
@@ -741,6 +741,78 @@ import MazListItem from 'maz-ui/components/MazListItem'
   </template>
 </ComponentDemo>
 
+Put buttons in the `actions` slot of a row. The whole row stays clickable and highlighted on hover, a click on a button only triggers the button, and a chevron at the end comes after the actions.
+
+<ComponentDemo>
+  <MazList title="Dependencies" :footer="`Last click: ${clicked}`">
+    <MazListItem title="vue" subtitle="3.5.13 to 3.6.0" collapsible chevron-position="end">
+      <template #end>
+        <MazBadge size="sm" color="info" variant="soft">
+          minor
+        </MazBadge>
+      </template>
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update vue'">
+          Update
+        </MazBtn>
+        <MazBtn size="xs" fab color="transparent" text-color="muted" aria-label="Ignore vue" :icon="MazTrash" @click="clicked = 'Ignore vue'" />
+      </template>
+      Vapor mode is stable.
+    </MazListItem>
+    <MazListItem title="pinia" subtitle="Click on the row to open it" clickable @click="clicked = 'Open pinia'">
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update pinia'">
+          Update
+        </MazBtn>
+      </template>
+    </MazListItem>
+  </MazList>
+
+  <template #code>
+
+```vue
+<script lang="ts" setup>
+import { MazTrash } from '@maz-ui/icons/static/MazTrash'
+import MazBadge from 'maz-ui/components/MazBadge'
+import MazBtn from 'maz-ui/components/MazBtn'
+import MazList from 'maz-ui/components/MazList'
+import MazListItem from 'maz-ui/components/MazListItem'
+import { ref } from 'vue'
+
+const clicked = ref('none')
+</script>
+
+<template>
+  <MazList title="Dependencies" :footer="`Last click: ${clicked}`">
+    <MazListItem title="vue" subtitle="3.5.13 to 3.6.0" collapsible chevron-position="end">
+      <template #end>
+        <MazBadge size="sm" color="info" variant="soft">
+          minor
+        </MazBadge>
+      </template>
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update vue'">
+          Update
+        </MazBtn>
+        <MazBtn size="xs" fab color="transparent" text-color="muted" aria-label="Ignore vue" :icon="MazTrash" @click="clicked = 'Ignore vue'" />
+      </template>
+      Vapor mode is stable.
+    </MazListItem>
+
+    <MazListItem title="pinia" subtitle="Click on the row to open it" clickable @click="clicked = 'Open pinia'">
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update pinia'">
+          Update
+        </MazBtn>
+      </template>
+    </MazListItem>
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Sizes
 
 `size` sets the density of the rows (`sm`, `md` default, `lg`). The items inherit it, and a single item can override it with its own `size`.
@@ -867,6 +939,8 @@ import { reactive, ref } from 'vue'
 const settings = reactive({ airplane: false, wifi: true, notifications: true })
 
 const lastAction = ref('None')
+
+const clicked = ref('none')
 
 const projects = reactive([
   {
