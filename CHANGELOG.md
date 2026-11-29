@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.3 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.2...v5.9.0-beta.3)
+
+### 🩹 Fixes
+
+- **maz-ui:** The whole MazListItem row is clickable and highlighted when it has actions ([1ab50fb7d](https://github.com/LouisMazel/maz-ui/commit/1ab50fb7d))
+
+  The clickable area, the hover and the focus ring cover the whole row, the `actions` slot included, and the chevron at the end comes after the actions.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.2 (2026-11-29)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
