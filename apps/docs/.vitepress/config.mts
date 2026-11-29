@@ -134,9 +134,7 @@ export default defineConfig<DefaultTheme.Config>({
       await writeFile(join(siteConfig.outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
     }
 
-    if (!isNextEnv) {
-      await writeFile(join(siteConfig.outDir, '.htaccess'), getHtaccess())
-    }
+    await writeFile(join(siteConfig.outDir, '.htaccess'), getHtaccess())
 
     if (existsSync(agentDocs)) {
       await cp(agentDocs, siteConfig.outDir, { recursive: true })
