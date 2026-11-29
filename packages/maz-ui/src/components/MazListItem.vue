@@ -47,7 +47,7 @@ export interface MazListItemProps {
    */
   open?: boolean
   /**
-   * Position of the disclosure chevron of a collapsible row
+   * Position of the disclosure chevron of a collapsible row: before the content, or at the very end of the row, after the actions
    * @values `'start' | 'end'`
    * @default 'start'
    */
@@ -211,14 +211,18 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
     }"
     role="listitem"
   >
-    <div class="m-list-item__row maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
+    <div class="m-list-item__row maz:group/list-row maz:relative maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
+      <!-- Its `before` stretches the clickable area, the hover and the focus ring over the whole row, actions and chevron included -->
       <component
         :is="tag"
         v-bind="linkAttrs"
         class="m-list-item__main maz:flex maz:min-w-0 maz:flex-1 maz:items-center maz:text-start maz:text-foreground"
         :class="[
           SIZE_CLASS[resolvedSize],
-          isInteractive && 'maz:cursor-interactive maz:border-none maz:bg-transparent maz:no-underline maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:hover:bg-foreground/3 maz:focus-visible:bg-foreground/5',
+          isInteractive && 'maz:cursor-interactive maz:border-none maz:bg-transparent maz:no-underline maz:outline-hidden',
+          isInteractive && 'maz:before:absolute maz:before:inset-0 maz:before:transition-colors maz:before:duration-(--duration-fast)',
+          isInteractive && 'maz:focus-visible:before:bg-foreground/5 maz:focus-visible:before:outline-(length:--maz-focus-ring-width,2px) maz:focus-visible:before:-outline-offset-2 maz:focus-visible:before:outline-(--maz-focus-ring-color,var(--maz-primary))',
+          isInteractive && !disabled && 'maz:group-hover/list-row:before:bg-foreground/3',
           disabled && 'maz:disabled-state',
           hasSlotContent($slots.actions) && 'maz:pe-2',
         ]"
@@ -233,17 +237,17 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         <MazIcon
           v-if="collapsible && chevronPosition === 'start'"
           :icon="MazChevronRight"
-          class="m-list-item__chevron maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
+          class="m-list-item__chevron maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
           :class="{ 'maz:rotate-90': openModel }"
           aria-hidden="true"
         />
 
-        <span v-if="hasSlotContent($slots.start)" class="m-list-item__start maz:flex maz:flex-none maz:items-center">
+        <span v-if="hasSlotContent($slots.start)" class="m-list-item__start maz:relative maz:flex maz:flex-none maz:items-center">
           <!-- @slot start - Leading content: an icon, an avatar, a badge -->
           <slot name="start" />
         </span>
 
-        <span v-if="hasText" class="m-list-item__text maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
+        <span v-if="hasText" class="m-list-item__text maz:relative maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
           <span class="m-list-item__title maz:type-label" :class="!wrap && 'maz:truncate'">
             <!-- @slot title - Replace the title -->
             <slot name="title">{{ title }}</slot>
@@ -254,24 +258,28 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
           </span>
         </span>
 
-        <span v-if="hasSlotContent($slots.end)" class="m-list-item__end maz:flex maz:flex-none maz:items-center maz:gap-1.5 maz:text-body-sm maz:text-muted" :class="{ 'maz:ms-auto': !hasText }">
+        <span v-if="hasSlotContent($slots.end)" class="m-list-item__end maz:relative maz:flex maz:flex-none maz:items-center maz:gap-1.5 maz:text-body-sm maz:text-muted" :class="{ 'maz:ms-auto': !hasText }">
           <!-- @slot end - Trailing content inside the row (counts, badges, a value): part of the clickable area, not interactive -->
           <slot name="end" />
         </span>
-
-        <MazIcon
-          v-if="collapsible && chevronPosition === 'end'"
-          :icon="MazChevronRight"
-          class="m-list-item__chevron maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
-          :class="{ 'maz:rotate-90': openModel }"
-          aria-hidden="true"
-        />
       </component>
 
-      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:flex maz:flex-none maz:items-center maz:gap-2 maz:pe-3">
+      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:relative maz:me-3 maz:flex maz:flex-none maz:items-center maz:gap-2">
         <!-- @slot actions - Interactive trailing content (buttons, switches, menus), outside of the clickable area -->
         <slot name="actions" />
       </div>
+
+      <!-- Last in the row, after the actions: a click on it reaches the stretched area of the main element -->
+      <MazIcon
+        v-if="collapsible && chevronPosition === 'end'"
+        :icon="MazChevronRight"
+        class="m-list-item__chevron maz:pointer-events-none maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
+        :class="[
+          resolvedSize === 'lg' ? 'maz:me-4' : 'maz:me-3',
+          { 'maz:rotate-90': openModel, 'maz:disabled-opacity': disabled },
+        ]"
+        aria-hidden="true"
+      />
     </div>
 
     <MazExpandAnimation v-if="collapsible" :id="contentId" v-model="openModel" duration="calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))" :lazy>
@@ -286,9 +294,3 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
     </div>
   </div>
 </template>
-
-<style scoped>
-.m-list-item__main {
-  --maz-focus-ring-offset: -2px;
-}
-</style>

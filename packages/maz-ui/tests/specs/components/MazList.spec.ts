@@ -163,6 +163,22 @@ describe('given MazListItem component', () => {
       })
     })
 
+    describe('when it has actions', () => {
+      it('then the clickable area is stretched over the row and a click on an action does not trigger it', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { actions: '<button>Fix</button>' },
+        })
+
+        await wrapper.find('.m-list-item__actions button').trigger('click')
+
+        expect(wrapper.find('.m-list-item__main').classes()).toEqual(expect.arrayContaining(['maz:before:absolute', 'maz:before:inset-0', 'maz:group-hover/list-row:before:bg-foreground/3']))
+        expect(wrapper.find('.m-list-item__row').classes()).toContain('maz:relative')
+        expect(wrapper.find('.m-list-item__actions').classes()).toContain('maz:relative')
+        expect(wrapper.emitted('click')).toBeUndefined()
+      })
+    })
+
     describe('when it is disabled and clicked', () => {
       it('then it does not emit click', async () => {
         const wrapper = mount(MazListItem, {
@@ -257,15 +273,17 @@ describe('given MazListItem component', () => {
     })
 
     describe('when the chevron is at the end', () => {
-      it('then the chevron follows the trailing content', async () => {
+      it('then the chevron is the last element of the row, after the actions', async () => {
         const wrapper = mount(MazListItem, {
           props: { title: 'Repo', collapsible: true, chevronPosition: 'end' },
-          slots: { end: 'count' },
+          slots: { end: 'count', actions: '<button>Fix</button>' },
         })
         await vi.dynamicImportSettled()
-        const children = wrapper.find('.m-list-item__main').element.children
+        const children = [...wrapper.find('.m-list-item__row').element.children]
 
-        expect(children[children.length - 1].classList).toContain('m-list-item__chevron')
+        expect(children[1].classList).toContain('m-list-item__actions')
+        expect(children[2].classList).toContain('m-list-item__chevron')
+        expect(children[2].classList).toContain('maz:pointer-events-none')
       })
     })
   })

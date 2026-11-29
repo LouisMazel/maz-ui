@@ -3,12 +3,12 @@ import { mount } from '@vue/test-utils'
 
 describe('given a clickable list item', () => {
   describe('when it is rendered', () => {
-    it('then the row has the focus ring of the theme and the fast token as duration', () => {
+    it('then the stretched area of the row has the focus ring of the theme and the fast token as duration', () => {
       const wrapper = mount(MazListItem, { props: { title: 'Row', clickable: true } })
       const classes = wrapper.get('.m-list-item__main').classes()
 
-      expect(classes).toContain('maz:focus-ring')
-      expect(classes).toContain('maz:duration-(--duration-fast)')
+      expect(classes).toContain('maz:focus-visible:before:-outline-offset-2')
+      expect(classes).toContain('maz:before:duration-(--duration-fast)')
       expect(classes).not.toContain('maz:duration-150')
     })
   })
