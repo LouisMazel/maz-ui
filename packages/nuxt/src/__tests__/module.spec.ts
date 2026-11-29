@@ -293,6 +293,17 @@ describe('nuxt module', () => {
       return { nuxt }
     }
 
+    function getHook(nuxt: ReturnType<typeof createNuxtMock>, name: string) {
+      return nuxt.hook.mock.calls.find(([hookName]) => hookName === name)!
+    }
+
+    /** Runs the end of the Nuxt lifecycle: the `modules:done` hook of the other modules, then `ready` */
+    function finishModules(nuxt: ReturnType<typeof createNuxtMock>, onModulesDone?: () => void) {
+      onModulesDone?.()
+      const [, onReady] = getHook(nuxt, 'ready')
+      onReady(nuxt)
+    }
+
     it('should add transpile packages', () => {
       const { nuxt } = callSetup()
       expect(nuxt.options.build.transpile).toContain('maz-ui')
@@ -356,13 +367,47 @@ describe('nuxt module', () => {
         const { nuxt } = callSetup({
           css: { injectCss: true },
         })
+        finishModules(nuxt)
         expect(nuxt.options.css).toContain('maz-ui/style.css')
+      })
+
+      describe('given a module that adds its CSS first in modules:done', () => {
+        describe('when the modules are done', () => {
+          it('then the CSS of maz-ui is before the CSS of this module', () => {
+            const css: string[] = ['~/assets/app.css']
+            const { nuxt } = callSetup({ aos: true, css: { injectUtilities: true } }, {}, { css })
+
+            finishModules(nuxt, () => css.unshift('~/assets/tailwind.css'))
+
+            expect(css).toEqual([
+              'maz-ui/aos.css',
+              'maz-ui/style.css',
+              'maz-ui/utilities.css',
+              '~/assets/tailwind.css',
+              '~/assets/app.css',
+            ])
+          })
+        })
+      })
+
+      describe('given an app that lists the CSS of maz-ui itself', () => {
+        describe('when the modules are done', () => {
+          it('then the place chosen by the app is kept', () => {
+            const css: string[] = ['~/assets/reset.css', 'maz-ui/style.css']
+            const { nuxt } = callSetup({}, {}, { css })
+
+            finishModules(nuxt)
+
+            expect(css).toEqual(['~/assets/reset.css', 'maz-ui/style.css'])
+          })
+        })
       })
 
       it('should not inject main CSS when injectCss is false', () => {
         const { nuxt } = callSetup({
           css: { injectCss: false },
         })
+        finishModules(nuxt)
         expect(nuxt.options.css).not.toContain('maz-ui/style.css')
       })
 
@@ -471,7 +516,7 @@ describe('nuxt module', () => {
         describe('when a SVG is added to the icons folder', () => {
           it('then the types are generated again', async () => {
             const { nuxt } = callSetup()
-            const [hookName, onWatch] = nuxt.hook.mock.calls[0]!
+            const [hookName, onWatch] = getHook(nuxt, 'builder:watch')
 
             await onWatch('add', 'icons/hero.svg')
 
@@ -493,7 +538,7 @@ describe('nuxt module', () => {
                 ],
               },
             })
-            const onWatch = nuxt.hook.mock.calls[0]![1]
+            const [, onWatch] = getHook(nuxt, 'builder:watch')
 
             await onWatch('add', 'brand/logo.svg')
 
@@ -504,7 +549,7 @@ describe('nuxt module', () => {
         describe('when a SVG of the icons folder changes, or another file is added', () => {
           it('then the types are kept', async () => {
             const { nuxt } = callSetup()
-            const onWatch = nuxt.hook.mock.calls[0]![1]
+            const [, onWatch] = getHook(nuxt, 'builder:watch')
 
             await onWatch('change', 'icons/hero.svg')
             await onWatch('add', 'pages/index.vue')
@@ -574,6 +619,7 @@ describe('nuxt module', () => {
               css: { injectUtilities: true },
             })
 
+            finishModules(nuxt)
             expect(nuxt.options.css).toEqual(['maz-ui/style.css', 'maz-ui/utilities.css'])
           })
         })
@@ -582,6 +628,7 @@ describe('nuxt module', () => {
           it('then maz-ui/utilities.css is not injected', () => {
             const { nuxt } = callSetup()
 
+            finishModules(nuxt)
             expect(nuxt.options.css).not.toContain('maz-ui/utilities.css')
           })
         })
@@ -869,6 +916,7 @@ describe('nuxt module', () => {
         const { nuxt } = callSetup({
           aos: true,
         })
+        finishModules(nuxt)
         expect(nuxt.options.css).toContain('maz-ui/aos.css')
       })
 
@@ -876,6 +924,7 @@ describe('nuxt module', () => {
         const { nuxt } = callSetup({
           aos: { injectCss: false },
         })
+        finishModules(nuxt)
         expect(nuxt.options.css).not.toContain('maz-ui/aos.css')
       })
 
@@ -883,6 +932,7 @@ describe('nuxt module', () => {
         const { nuxt } = callSetup({
           aos: { delay: 100 },
         })
+        finishModules(nuxt)
         expect(nuxt.options.css).toContain('maz-ui/aos.css')
       })
 
@@ -921,6 +971,7 @@ describe('nuxt module', () => {
             plugins: { aos: { delay: 100, router: true } },
           })
           expect((nuxt.options.runtimeConfig.public.mazUi as any).aos).toEqual({ delay: 100, router: true })
+          finishModules(nuxt)
           expect(nuxt.options.css).toContain('maz-ui/aos.css')
           expect(addImports).toHaveBeenCalledWith(
             expect.objectContaining({ name: 'useAos' }),

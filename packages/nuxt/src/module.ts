@@ -404,13 +404,22 @@ export default defineNuxtModule<MazUiNuxtOptions>({
 
     // CSS
 
-    if (moduleOptions.css.injectUtilities) {
-      nuxt.options.css.unshift('maz-ui/utilities.css')
-    }
+    const injectedCss: string[] = []
 
     if (moduleOptions.css.injectCss) {
-      nuxt.options.css.unshift('maz-ui/style.css')
+      injectedCss.push('maz-ui/style.css')
     }
+
+    if (moduleOptions.css.injectUtilities) {
+      injectedCss.push('maz-ui/utilities.css')
+    }
+
+    // The styles of maz-ui come before the ones of the app, to let its Tailwind utilities win: both are in the
+    // same cascade layer. Other modules (`@nuxtjs/tailwindcss`) add their CSS first in `modules:done`, so ours
+    // is added after all of them. A file already in the `css` of the app keeps the place chosen there.
+    nuxt.hook('ready', () => {
+      nuxt.options.css.unshift(...injectedCss.filter(file => !nuxt.options.css.includes(file)))
+    })
 
     if (moduleOptions.css.purge !== false && !nuxt.options.dev) {
       const purgeOptions = typeof moduleOptions.css.purge === 'object'
@@ -554,7 +563,7 @@ export default defineNuxtModule<MazUiNuxtOptions>({
           : true
 
       if (injectAosCSS) {
-        nuxt.options.css = ['maz-ui/aos.css', ...nuxt.options.css]
+        injectedCss.unshift('maz-ui/aos.css')
       }
     }
 
