@@ -19,7 +19,7 @@ export interface MazRelativeTimeProps {
    * @values `'long' | 'short' | 'narrow'`
    * @default 'long'
    */
-  style?: RelativeTimeStyle
+  unitStyle?: RelativeTimeStyle
   /**
    * `auto` uses words like `yesterday` when they exist, `always` always uses a number
    * @values `'auto' | 'always'`
@@ -41,7 +41,7 @@ export interface MazRelativeTimeProps {
 const {
   date,
   locale = undefined,
-  style = 'long',
+  unitStyle = 'long',
   numeric = 'auto',
   animated = true,
   title = true,
@@ -49,7 +49,7 @@ const {
 
 const { text, title: fullDate } = useRelativeTime(
   () => date,
-  () => ({ locale, style, numeric }),
+  () => ({ locale, style: unitStyle, numeric }),
 )
 
 const dateTime = computed(() => {

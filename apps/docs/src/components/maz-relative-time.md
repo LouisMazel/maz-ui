@@ -39,14 +39,14 @@ import MazRelativeTime from 'maz-ui/components/MazRelativeTime'
   const now = Date.now()
 </script>
 
-## Language and style
+## Language and unit style
 
-Without `locale`, the component uses the locale of `@maz-ui/translations`, then the one of the browser. `style` sets the length of the units (`long`, `short`, `narrow`) and `numeric="always"` turns "yesterday" into "1 day ago".
+Without `locale`, the component uses the locale of `@maz-ui/translations`, then the one of the browser. `unit-style` sets the length of the units (`long`, `short`, `narrow`) and `numeric="always"` turns "yesterday" into "1 day ago".
 
 <ComponentDemo>
   <div class="maz:flex maz:flex-col">
     <MazRelativeTime :date="now - 3 * 60000" locale="fr" />
-    <MazRelativeTime :date="now - 3 * 60000" locale="en" style="short" />
+    <MazRelativeTime :date="now - 3 * 60000" locale="en" unit-style="short" />
     <MazRelativeTime :date="now - 26 * 3600000" locale="en" numeric="always" />
   </div>
 
@@ -55,7 +55,7 @@ Without `locale`, the component uses the locale of `@maz-ui/translations`, then 
 ```vue
 <template>
   <MazRelativeTime :date="date" locale="fr" />
-  <MazRelativeTime :date="date" locale="en" style="short" />
+  <MazRelativeTime :date="date" locale="en" unit-style="short" />
   <MazRelativeTime :date="date" locale="en" numeric="always" />
 </template>
 ```

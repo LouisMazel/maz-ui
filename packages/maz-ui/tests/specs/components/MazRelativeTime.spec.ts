@@ -36,10 +36,25 @@ describe('given a MazRelativeTime', () => {
       expect(mount(MazRelativeTime, { props: { date: new Date(NOW - 7_200_000).toISOString(), locale: 'en' } }).text()).toContain('2 hours ago')
     })
 
-    it('then it applies the style', () => {
-      const wrapper = mount(MazRelativeTime, { props: { date: NOW - 3 * 60_000, locale: 'en', style: 'short' } })
+    it('then it applies the unit style set in a template', () => {
+      const wrapper = mount({
+        components: { MazRelativeTime },
+        setup: () => ({ date: NOW - 3 * 60_000 }),
+        template: '<MazRelativeTime :date="date" locale="en" unit-style="short" />',
+      })
 
       expect(wrapper.text()).toContain('3 min. ago')
+    })
+
+    it('then it keeps the CSS style on the root element', () => {
+      const wrapper = mount({
+        components: { MazRelativeTime },
+        setup: () => ({ date: NOW - 3 * 60_000 }),
+        template: '<MazRelativeTime :date="date" locale="en" style="color: red" />',
+      })
+
+      expect(wrapper.attributes('style')).toContain('color: red')
+      expect(wrapper.text()).toContain('3 minutes ago')
     })
 
     it('then it shows the exact date in the title', () => {
