@@ -432,6 +432,13 @@ const inboxOptions = [
 ]
 const counts = { all: 128, unread: 12, mentions: 3 }
 
+const textStyles = ref(['bold'])
+const textStyleOptions = [
+  { label: 'Bold', value: 'bold' },
+  { label: 'Italic', value: 'italic' },
+  { label: 'Underline', value: 'underline' },
+]
+
 const mailbox = ref('inbox')
 const mailboxOptions = [
   { label: 'Inbox', value: 'inbox', badge: { content: 12, color: 'primary' } },
@@ -467,12 +474,6 @@ const textStyleOptions = [
   { label: 'Italic', value: 'italic' },
   { label: 'Underline', value: 'underline' },
 ]
-  const textStyles = ref(['bold'])
-  const textStyleOptions = [
-    { label: 'Bold', value: 'bold' },
-    { label: 'Italic', value: 'italic' },
-    { label: 'Underline', value: 'underline' },
-  ]
 </script>
 
 <template>
