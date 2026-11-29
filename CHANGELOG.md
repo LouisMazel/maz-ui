@@ -1,5 +1,32 @@
 # Change Log
 
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+### 🚀 Features
+
+- **translations:** Texts of the confirm and cancel buttons of MazDialogConfirm ([14cf863a6](https://github.com/LouisMazel/maz-ui/commit/14cf863a6))
+- **maz-ui:** FooterDivider on MazDialog draws a line above the footer ([bb03ebf8d](https://github.com/LouisMazel/maz-ui/commit/bb03ebf8d))
+- **icons:** Add pin-slash icon ([51d1c736d](https://github.com/LouisMazel/maz-ui/commit/51d1c736d))
+
+### 🩹 Fixes
+
+- **maz-ui:** Restore the padding of MazCodeHighlight and keep room for the copy button on a single line ([d6f992742](https://github.com/LouisMazel/maz-ui/commit/d6f992742))
+- **maz-ui:** MazSidebarTrigger fits the icon rail of a collapsed sidebar and lines up with the icons of the floating variant ([7352d653a](https://github.com/LouisMazel/maz-ui/commit/7352d653a))
+- **maz-ui:** MazTabsBar types the item of its #item slot from the items ([695ff5324](https://github.com/LouisMazel/maz-ui/commit/695ff5324))
+- **maz-ui:** MazSelect accepts a model value that mixes strings and numbers ([d1050fff7](https://github.com/LouisMazel/maz-ui/commit/d1050fff7))
+- **maz-ui:** MazDialogConfirm translates its default button texts and useDialog merges the button props of a call with the ones of the plugin ([b235c8c6d](https://github.com/LouisMazel/maz-ui/commit/b235c8c6d))
+
+  The confirm and cancel texts come from @maz-ui/translations, the reject button is neutral instead of destructive, acceptProps and rejectProps no longer require a type, and their text is used when no acceptText or rejectText is given.
+
+- **mcp:** The server follows the maz-ui version installed after it started ([2de5b6689](https://github.com/LouisMazel/maz-ui/commit/2de5b6689))
+- **mcp:** The review CLI warns about the files left out beyond 200 ([83507bd6d](https://github.com/LouisMazel/maz-ui/commit/83507bd6d))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.1 (2026-11-28)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)

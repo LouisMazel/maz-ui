@@ -1,5 +1,17 @@
 # Change Log
 
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+### 🚀 Features
+
+- **icons:** Add pin-slash icon ([51d1c736d](https://github.com/LouisMazel/maz-ui/commit/51d1c736d))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.1 (2026-11-28)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)

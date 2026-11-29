@@ -1,5 +1,18 @@
 # Changelog
 
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+### 🩹 Fixes
+
+- **mcp:** The server follows the maz-ui version installed after it started ([2de5b6689](https://github.com/LouisMazel/maz-ui/commit/2de5b6689))
+- **mcp:** The review CLI warns about the files left out beyond 200 ([83507bd6d](https://github.com/LouisMazel/maz-ui/commit/83507bd6d))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.1 (2026-11-28)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)
