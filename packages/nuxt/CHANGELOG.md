@@ -1,5 +1,21 @@
 # Change Log
 
+## v5.9.0-beta.4 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)
+
+### 🩹 Fixes
+
+- **nuxt:** Inject the CSS of maz-ui before the Tailwind CSS of the app ([ae5c86077](https://github.com/LouisMazel/maz-ui/commit/ae5c86077))
+
+  With `@nuxtjs/tailwindcss`, `maz-ui/style.css`, `maz-ui/utilities.css` and `maz-ui/aos.css` were loaded after the CSS of the app, whatever the order of the modules: the components won over your Tailwind utilities (`<MazBtn class="hidden">` stayed visible).
+
+  They now always come first. A file that you list yourself in the `css` option of Nuxt keeps its place.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.3 (2026-11-29)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.2...v5.9.0-beta.3)
