@@ -342,7 +342,30 @@ const theme = {
 
 Each named preset is a chunk loaded on demand, never prefetched by the pages. `presets` removes the other ones from the build: `[]` keeps none, for an app that only uses preset objects, and loading another preset by name throws an error. See [Presets in the build](/ecosystem/themes#presets-in-the-build).
 
-The server renders the theme of the user: the preset and the color mode come from the `maz-color-mode` and `maz-preset` cookies, and the system preference from the `Sec-CH-Prefers-Color-Scheme` client hint (or the cookie of the previous visit). A blocking script applies the live system preference before the first paint. See the [persistence of the user preferences](/ecosystem/themes#persistence-of-the-user-preferences).
+The server renders the theme of the user: the preset and the color mode come from the `maz-color-mode` and `maz-preset` cookies, and the system preference from the `Sec-CH-Prefers-Color-Scheme` client hint (or the cookie of the previous visit). A blocking script applies the choice of the user, else the `colorMode` option, before the first paint (in `auto`, the live system preference). See the [persistence of the user preferences](/ecosystem/themes#persistence-of-the-user-preferences).
+
+### Language of the app
+
+The `translations.locale` option is the language of the first render. When the language depends on the page or on the user (`@nuxtjs/i18n`), set it in `app.vue`, and **await it**:
+
+```vue
+<script setup lang="ts">
+const { locale } = useI18n()
+const { setLocale } = useTranslations()
+
+await setLocale(locale.value)
+
+watch(locale, newLocale => setLocale(newLocale))
+</script>
+
+<template>
+  <NuxtPage />
+</template>
+```
+
+A language other than English is loaded on demand. Without `await`, the server does not wait for it: the page is rendered in the previous language, its texts change in the browser, and the hydration can fail.
+
+The codes of your locales must be the ones of maz-ui (`en`, `fr`, `zh-CN`...): map them if they differ (`fr-FR` to `fr`). See [Translations](./translations.md).
 
 ### Global Component Defaults
 

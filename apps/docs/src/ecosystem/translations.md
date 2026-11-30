@@ -184,7 +184,7 @@ app.use(MazUi, {
 - **English is bundled**: it is the default locale and the last fallback, so the first render never shows translation keys. The other languages are loaded on demand, one chunk each.
 - **`ready`**: the instance (`useTranslations().ready`) resolves once the locale and the fallback locale (with `preloadFallback`) are loaded. Until then, a missing message falls back to English.
 - **One state per instance**: the plugin and each [`MazUiProvider`](../guide/maz-ui-provider.md) have their own locale and messages. On the server, every request gets its own instance, so two requests never share their locale.
-- **SSR**: await `ready` before rendering, on the server and before the hydration, so both render the same text. [`@maz-ui/nuxt`](./nuxt.md) does it for you.
+- **SSR**: await `ready` before rendering, on the server and before the hydration, so both render the same text. [`@maz-ui/nuxt`](./nuxt.md) does it for you. A later `setLocale()` must be awaited too: see [the language of a Nuxt app](./nuxt.md#language-of-the-app).
 
 ```typescript
 import { createSSRApp } from 'vue'
