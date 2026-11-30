@@ -483,9 +483,9 @@ const stateColor = computed(() => {
     }
   }
 
-  /* Chrome, Safari, Edge, Opera: Safari needs the prefixed property on the pseudo-elements */
-  &:deep(input::-webkit-outer-spin-button),
-  &:deep(input::-webkit-inner-spin-button) {
+  /* Chrome, Safari, Edge, Opera: a pseudo-element inside a list of `:deep()` is built as an empty `:is()` */
+  &:deep(input)::-webkit-outer-spin-button,
+  &:deep(input)::-webkit-inner-spin-button {
     /* stylelint-disable-next-line property-no-vendor-prefix */
     -webkit-appearance: none;
     appearance: none;
