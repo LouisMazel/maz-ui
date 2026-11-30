@@ -244,7 +244,7 @@ const HOLD_START_INTERVAL = 160
 const HOLD_MIN_INTERVAL = 40
 const HOLD_ACCELERATION = 12
 const SLIDE_DISTANCE = '30%'
-const SLIDE_DURATION = 150
+const SLIDE_DURATION = 300
 
 let holdTimer: ReturnType<typeof setTimeout> | undefined
 let holdCount = 0
