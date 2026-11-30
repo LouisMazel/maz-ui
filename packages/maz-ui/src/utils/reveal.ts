@@ -215,6 +215,7 @@ function measureLines(wordSpans: HTMLElement[], words: string[]) {
 }
 
 function buildLines(visual: HTMLElement, lines: Array<{ html?: string, text?: string }>) {
+  visual.className = 'm-reveal-lines'
   visual.replaceChildren()
 
   for (const line of lines) {

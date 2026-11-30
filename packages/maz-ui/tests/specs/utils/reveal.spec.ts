@@ -221,6 +221,7 @@ describe('given the reveal system', () => {
       reveal(element, { effect: 'words' })
 
       expect(element.querySelectorAll('.m-reveal-word')).toHaveLength(3)
+      expect(element.querySelector('.m-reveal-lines')).toBeNull()
       expect(element.querySelector('.m-reveal-sr')?.textContent).toBe('Hello big world')
       expect(element.querySelector('[data-maz-reveal-split]')?.getAttribute('aria-hidden')).toBe('true')
       expect(element.style.getPropertyValue('--maz-reveal-stagger')).toBe('60ms')
@@ -241,6 +242,7 @@ describe('given the reveal system', () => {
 
       expect(lines).toHaveLength(2)
       expect(lines[0]?.innerHTML).toBe('First <em>line</em>')
+      expect(element.querySelector('[data-maz-reveal-split]')?.className).toBe('m-reveal-lines')
       expect(element.style.getPropertyValue('--maz-reveal-stagger')).toBe('100ms')
     })
   })
@@ -433,6 +435,7 @@ describe('given the reveal system', () => {
       expect(REVEAL_CSS).toContain('prefers-reduced-motion:reduce')
       expect(REVEAL_CSS).toContain('html.m-motion-reduced')
       expect(REVEAL_CSS).not.toContain('maz:')
+      expect(REVEAL_CSS).toContain('.m-reveal-lines{display:grid}')
       expect(REVEAL_CSS).toContain('animation-range:var(--maz-reveal-range,entry 20% cover 30%)')
     })
   })

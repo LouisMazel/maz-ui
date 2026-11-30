@@ -143,7 +143,7 @@ Add `blur: true` to any effect to get a blur with it.
 </template>
 </ComponentDemo>
 
-Lines are the ones rendered on the screen, or the parts split by `<br>`. Use a text that does not change after the first render. To style the words of a text yourself, see [MazAnimatedText](./../components/maz-animated-text.md).
+Lines are the ones rendered on the screen, or the parts split by `<br>`. Use a text that does not change after the first render. The markup inside the text (a colored word) is only kept during the reveal with `lines` and `<br>`: otherwise, it comes back at the end. To style the words of a text yourself, see [MazAnimatedText](./../components/maz-animated-text.md).
 
 ## Linked to the scroll
 
