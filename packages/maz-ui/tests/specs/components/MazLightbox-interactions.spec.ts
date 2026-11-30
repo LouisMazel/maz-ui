@@ -688,21 +688,39 @@ describe('given pointer gestures', () => {
     })
   })
 
-  describe('when the pointer is cancelled', () => {
-    it('then the drag ends', async () => {
-      await openLightbox()
+  describe('when the pointer is cancelled after a drag far and fast enough to close', () => {
+    it('then the drag ends, the image goes back and the lightbox stays', async () => {
+      const lightbox = await openLightbox()
       const stage = getStage()
 
-      const now = vi.spyOn(performance, 'now').mockReturnValue(0)
-      firePointer(stage, 'pointerdown', 500, 300)
-      now.mockReturnValue(200)
-      firePointer(stage, 'pointermove', 500, 340)
+      firePointer(stage, 'pointerdown', 500, 100)
+      firePointer(stage, 'pointermove', 500, 150)
+      firePointer(stage, 'pointermove', 500, 400)
       await flushPromises()
       expect(getDialog()?.classList.contains('--dragging')).toBe(true)
-      firePointer(stage, 'pointercancel', 500, 340)
+      firePointer(stage, 'pointercancel', 500, 400)
       await flushPromises()
 
+      expect(lightbox.emitted('close')).toBeUndefined()
       expect(getDialog()?.classList.contains('--dragging')).toBe(false)
+      expect(document.querySelector<HTMLElement>('.m-lightbox__slides')?.style.transform).toContain('translate3d(0px, 0px, 0')
+    })
+  })
+
+  describe('when the pointer is cancelled after a swipe far and fast enough to change the image', () => {
+    it('then the drag ends and it stays on the image', async () => {
+      const lightbox = await openLightbox()
+      const stage = getStage()
+
+      firePointer(stage, 'pointerdown', 500, 300)
+      firePointer(stage, 'pointermove', 400, 300)
+      firePointer(stage, 'pointermove', 100, 300)
+      firePointer(stage, 'pointercancel', 100, 300)
+      await flushPromises()
+
+      expect(lightbox.emitted('update:index')).toBeUndefined()
+      expect(getDialog()?.classList.contains('--dragging')).toBe(false)
+      expect(document.querySelector<HTMLElement>('.m-lightbox__slides')?.style.transform).toContain('translate3d(0px, 0px, 0')
     })
   })
 

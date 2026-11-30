@@ -802,7 +802,7 @@ function onPointerMove(event: PointerEvent) {
   panSingle(current, event)
 }
 
-function onPointerUp(event: PointerEvent) {
+function endGesture(event: PointerEvent, cancelled = false) {
   const current = gesture
   if (!current || !pointers.delete(event.pointerId))
     return
@@ -818,6 +818,12 @@ function onPointerUp(event: PointerEvent) {
 
   if (scale.value < 1.05)
     resetZoom()
+
+  if (cancelled) {
+    dragX.value = 0
+    dragY.value = 0
+    return
+  }
 
   const swipe = Math.abs(dragX.value) > viewport.width * SWIPE_RATIO || Math.abs(current.velocityX) > SWIPE_VELOCITY
 
@@ -902,8 +908,8 @@ defineExpose({ close, next, previous, goTo })
         :class="isZoomed ? 'maz:cursor-grab' : (zoom ? 'maz:cursor-zoom-in' : 'maz:cursor-default')"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
-        @pointerup="onPointerUp"
-        @pointercancel="onPointerUp"
+        @pointerup="endGesture($event)"
+        @pointercancel="endGesture($event, true)"
         @click="onStageClick"
         @wheel="onWheel"
       >
