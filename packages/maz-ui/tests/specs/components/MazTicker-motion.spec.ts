@@ -114,3 +114,89 @@ describe('given MazTicker ease to stop', () => {
     })
   })
 })
+
+describe('given a MazTicker with a short content', () => {
+  let notifyResize: () => void
+  let wrapperSize: number
+  let animations: { animationName: string, playbackRate: number, startTime: number | null, currentTime: number }[]
+
+  beforeEach(() => {
+    wrapperSize = 500
+    animations = []
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: (entries: unknown[]) => void) {
+        notifyResize = () => callback([])
+      }
+
+      observe() {}
+      disconnect() {}
+    })
+    HTMLElement.prototype.getAnimations = vi.fn(() => animations) as never
+    const getSize = (element: HTMLElement) => element.classList.contains('m-ticker-wrapper') ? wrapperSize : 60
+    const getOffset = (element: HTMLElement) => [...element.parentElement!.querySelectorAll('.m-ticker-content')].indexOf(element) * 60
+
+    for (const property of ['offsetWidth', 'offsetHeight'] as const)
+      vi.spyOn(HTMLElement.prototype, property, 'get').mockImplementation(function (this: HTMLElement) { return getSize(this) })
+    for (const property of ['offsetLeft', 'offsetTop'] as const)
+      vi.spyOn(HTMLElement.prototype, property, 'get').mockImplementation(function (this: HTMLElement) { return getOffset(this) })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).getAnimations
+  })
+
+  async function mountAndResize(props: Record<string, unknown> = {}) {
+    const wrapper = mount(MazTicker, { props, slots: { default: '<span>Item</span>' }, attachTo: document.body })
+    await wrapper.vm.$nextTick()
+    notifyResize()
+    await wrapper.vm.$nextTick()
+    await wrapper.vm.$nextTick()
+
+    return wrapper
+  }
+
+  describe('when it is wider than its copies', () => {
+    it('then copies fill it, in sync with the first one', async () => {
+      animations = [
+        { animationName: 'm-ticker-scroll-x', playbackRate: 0.5, startTime: 120, currentTime: 80 },
+        { animationName: 'm-ticker-scroll-x', playbackRate: 1, startTime: 900, currentTime: 0 },
+      ]
+      const wrapper = await mountAndResize()
+
+      expect(wrapper.findAll('.m-ticker-content')).toHaveLength(10)
+      expect(animations[1]).toMatchObject({ playbackRate: 0.5, startTime: 120 })
+      expect(wrapper.findAll('.m-ticker-content[aria-hidden="true"]')).toHaveLength(9)
+    })
+
+    it('then a vertical paused ticker keeps the position of the first copy', async () => {
+      animations = [
+        { animationName: 'm-ticker-scroll-y', playbackRate: 1, startTime: null, currentTime: 80 },
+        { animationName: 'm-ticker-scroll-y', playbackRate: 1, startTime: null, currentTime: 0 },
+      ]
+      const wrapper = await mountAndResize({ orientation: 'vertical', paused: true })
+
+      expect(wrapper.findAll('.m-ticker-content')).toHaveLength(10)
+      expect(animations[1]!.currentTime).toBe(80)
+    })
+  })
+
+  describe('when its size comes from its content', () => {
+    it('then no copy is added', async () => {
+      wrapperSize = 240
+      const wrapper = await mountAndResize()
+
+      expect(wrapper.findAll('.m-ticker-content')).toHaveLength(4)
+    })
+  })
+
+  describe('when the copies already fill it', () => {
+    it('then the number of copies is the repeat prop', async () => {
+      wrapperSize = 100
+      const wrapper = await mountAndResize()
+
+      expect(wrapper.findAll('.m-ticker-content')).toHaveLength(4)
+    })
+  })
+})

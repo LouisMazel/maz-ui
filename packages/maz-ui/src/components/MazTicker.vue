@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { CSSProperties } from 'vue'
 import type { MazSizeUnit } from './types.ts'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
+import { useResizeObserver } from '../composables/useResizeObserver.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { readMotionDuration } from '../utils/motionTokens.ts'
 
@@ -32,7 +33,7 @@ export interface MazTickerProps {
    */
   gap?: `${number}rem` | `${number}px` | `${number}%` | `${number}em` | `${number}vw` | `${number}vh`
   /**
-   * Number of times the content is duplicated for seamless looping
+   * Minimum number of times the content is duplicated for seamless looping. Copies are added when they do not fill the ticker
    * @default 4
    */
   repeat?: number
@@ -52,12 +53,12 @@ export interface MazTickerProps {
    */
   paused?: boolean
   /**
-   * Show gradient overlays on edges to fade content in/out
+   * Fade the content in and out on the edges. The edges become transparent, so it works on any background
    * @default true
    */
   overlay?: boolean
   /**
-   * Size of the gradient overlay zones (CSS value)
+   * Size of the faded zones (CSS value)
    * @default '33%'
    */
   overlaySize?: MazSizeUnit
@@ -94,6 +95,60 @@ function getScrollAnimations() {
     ?.getAnimations({ subtree: true })
     .filter(animation => (animation as CSSAnimation).animationName?.includes('m-ticker-scroll')) ?? []
 }
+
+const MAX_COPIES = 100
+const contentElements = ref<HTMLElement[]>([])
+const filledCopies = ref(0)
+const copies = computed(() => Math.max(repeat, filledCopies.value))
+
+function syncScrollAnimations() {
+  const [reference, ...others] = getScrollAnimations()
+
+  if (!reference)
+    return
+
+  for (const animation of others) {
+    animation.playbackRate = reference.playbackRate
+
+    if (typeof reference.startTime === 'number')
+      animation.startTime = reference.startTime
+    else
+      animation.currentTime = reference.currentTime
+  }
+}
+
+async function fillTicker() {
+  const first = contentElements.value[0]
+  const last = contentElements.value.at(-1)
+
+  if (!wrapperElement.value || !first || !last)
+    return
+
+  const [side, dimension] = orientation === 'horizontal'
+    ? ['offsetLeft', 'offsetWidth'] as const
+    : ['offsetTop', 'offsetHeight'] as const
+  const size = wrapperElement.value[dimension]
+  const total = Math.abs(last[side] - first[side]) + last[dimension]
+  const contentSize = total / copies.value
+  const isSizedByContent = Math.abs(size - total) <= 1
+
+  if (contentSize <= 0 || isSizedByContent)
+    return
+
+  const previousCopies = copies.value
+
+  filledCopies.value = Math.min(MAX_COPIES, Math.ceil(size / contentSize) + 1)
+
+  if (copies.value <= previousCopies)
+    return
+
+  await nextTick()
+
+  if (typeof wrapperElement.value?.getAnimations === 'function')
+    syncScrollAnimations()
+}
+
+useResizeObserver([wrapperElement, () => contentElements.value[0]], fillTicker)
 
 function easeTo(target: 0 | 1) {
   if (!isEased.value)
@@ -181,21 +236,26 @@ const cssVars = computed<CSSProperties>(() => ({
 
     <div
       ref="wrapperElement"
-      class="m-ticker-wrapper maz:relative maz:flex maz:overflow-hidden"
-      :class="orientation === 'vertical' ? 'maz:flex-col' : ''"
+      class="m-ticker-wrapper maz:relative maz:flex maz:grow maz:overflow-hidden"
+      :class="{
+        'maz:flex-col': orientation === 'vertical',
+        '--fade-start': overlay && !hasSlotContent($slots['overlay-start']),
+        '--fade-end': overlay && !hasSlotContent($slots['overlay-end']),
+      }"
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave"
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <div v-if="overlay || hasSlotContent($slots['overlay-start'])" class="m-ticker-overlay --start maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:left-0' : 'maz:inset-x-0 maz:top-0'">
-        <!-- @slot Custom overlay for the start edge (left in horizontal, top in vertical). Replaces default gradient. -->
+      <div v-if="hasSlotContent($slots['overlay-start'])" class="m-ticker-overlay --start maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:left-0' : 'maz:inset-x-0 maz:top-0'">
+        <!-- @slot Custom overlay for the start edge (left in horizontal, top in vertical). Replaces the fade of this edge. -->
         <slot name="overlay-start" />
       </div>
 
       <div
-        v-for="i in repeat"
+        v-for="i in copies"
         :key="i"
+        ref="contentElements"
         class="m-ticker-content maz:flex maz:shrink-0"
         :class="orientation === 'horizontal' ? 'maz:items-center' : 'maz:flex-col'"
         :aria-hidden="i > 1 ? 'true' : undefined"
@@ -204,8 +264,8 @@ const cssVars = computed<CSSProperties>(() => ({
         <slot />
       </div>
 
-      <div v-if="overlay || hasSlotContent($slots['overlay-end'])" class="m-ticker-overlay --end maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:right-0' : 'maz:inset-x-0 maz:bottom-0'">
-        <!-- @slot Custom overlay for the end edge (right in horizontal, bottom in vertical). Replaces default gradient. -->
+      <div v-if="hasSlotContent($slots['overlay-end'])" class="m-ticker-overlay --end maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:right-0' : 'maz:inset-x-0 maz:bottom-0'">
+        <!-- @slot Custom overlay for the end edge (right in horizontal, bottom in vertical). Replaces the fade of this edge. -->
         <slot name="overlay-end" />
       </div>
     </div>
@@ -224,16 +284,16 @@ const cssVars = computed<CSSProperties>(() => ({
       gap: var(--m-ticker-gap);
     }
 
+    & .m-ticker-wrapper.--fade-start,
+    & .m-ticker-wrapper.--fade-end {
+      mask-image:
+        linear-gradient(to right, transparent, #000 var(--m-ticker-fade-start, 0%)),
+        linear-gradient(to left, transparent, #000 var(--m-ticker-fade-end, 0%));
+      mask-composite: intersect;
+    }
+
     & .m-ticker-overlay {
       inline-size: var(--m-ticker-overlay-size);
-
-      &.--start {
-        background: linear-gradient(to right, var(--maz-surface), transparent);
-      }
-
-      &.--end {
-        background: linear-gradient(to left, var(--maz-surface), transparent);
-      }
     }
   }
 
@@ -244,17 +304,25 @@ const cssVars = computed<CSSProperties>(() => ({
       gap: var(--m-ticker-gap);
     }
 
+    & .m-ticker-wrapper.--fade-start,
+    & .m-ticker-wrapper.--fade-end {
+      mask-image:
+        linear-gradient(to bottom, transparent, #000 var(--m-ticker-fade-start, 0%)),
+        linear-gradient(to top, transparent, #000 var(--m-ticker-fade-end, 0%));
+      mask-composite: intersect;
+    }
+
     & .m-ticker-overlay {
       block-size: var(--m-ticker-overlay-size);
-
-      &.--start {
-        background: linear-gradient(to bottom, var(--maz-surface), transparent);
-      }
-
-      &.--end {
-        background: linear-gradient(to top, var(--maz-surface), transparent);
-      }
     }
+  }
+
+  & .m-ticker-wrapper.--fade-start {
+    --m-ticker-fade-start: var(--m-ticker-overlay-size);
+  }
+
+  & .m-ticker-wrapper.--fade-end {
+    --m-ticker-fade-end: var(--m-ticker-overlay-size);
   }
 
   &.--reverse .m-ticker-content {
@@ -280,7 +348,7 @@ const cssVars = computed<CSSProperties>(() => ({
   }
 
   to {
-    transform: translateX(calc(-100% - var(--m-ticker-gap)));
+    transform: translateX(-100%);
   }
 }
 
@@ -290,7 +358,7 @@ const cssVars = computed<CSSProperties>(() => ({
   }
 
   to {
-    transform: translateY(calc(-100% - var(--m-ticker-gap)));
+    transform: translateY(-100%);
   }
 }
 
