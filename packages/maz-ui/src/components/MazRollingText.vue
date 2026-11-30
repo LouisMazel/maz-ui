@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, reactive, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
+import { readMotionDuration, readMotionEasing } from '../utils/motionTokens.ts'
 
 export interface MazRollingTextProps {
   /**
@@ -54,7 +55,22 @@ interface Cell {
   generation: number
   delay: number
   sign: 1 | -1
+  shift: number
   rolling: boolean
+}
+
+interface Ghost {
+  key: string
+  id: string
+  char: string
+  delay: number
+  sign: 1 | -1
+  start: number
+}
+
+interface Change {
+  before: ReturnType<typeof measure>
+  changedIds: Set<string>
 }
 
 const {
@@ -112,11 +128,83 @@ function toCells(characters: string[], numeric: boolean): Cell[] {
     generation: 0,
     delay: 0,
     sign: 1,
+    shift: 0,
     rolling: false,
   }))
 }
 
 const cells = reactive<Cell[]>(toCells([...text.value], isNumeric.value))
+
+const root = useTemplateRef<HTMLElement>('root')
+const ghosts = ref<Ghost[]>([])
+const change = shallowRef<Change>()
+let slides: Animation[] = []
+let changeCount = 0
+
+function cancelSlides() {
+  for (const slide of slides)
+    slide.cancel()
+  slides = []
+}
+
+function measure() {
+  if (!root.value)
+    return
+
+  const { left, width } = root.value.getBoundingClientRect()
+  const edge = textDirection.value === 'rtl' ? 'right' : 'left'
+  const elements = [...root.value.querySelectorAll<HTMLElement>('.m-rolling-text__cell')]
+  const positions = new Map(elements.map((element, index) => [
+    cells[index]?.id,
+    element.getBoundingClientRect()[edge] - left,
+  ]))
+
+  return { left, width, elements, positions }
+}
+
+function keepPreviousPositions({ before, changedIds }: Change) {
+  cancelSlides()
+  const after = measure()
+
+  if (!before || !after)
+    return
+
+  const rootShift = before.left - after.left
+  const isShiftFromResize = Math.abs(rootShift) <= Math.abs(before.width - after.width) + 1
+  const offset = isShiftFromResize ? rootShift : 0
+  const timing = {
+    duration: readMotionDuration('--maz-motion-normal', 250),
+    easing: readMotionEasing('--maz-easing-out', 'ease-out'),
+  }
+
+  for (const ghost of ghosts.value) {
+    const position = (before.positions.get(ghost.id) ?? 0) + offset
+
+    ghost.start = textDirection.value === 'rtl' ? after.width - position : position
+  }
+
+  for (const [index, cell] of cells.entries()) {
+    const from = before.positions.get(cell.id)
+    const to = after.positions.get(cell.id)
+
+    if (from === undefined || to === undefined)
+      continue
+
+    const shift = from - to + offset
+
+    if (changedIds.has(cell.id)) {
+      cell.shift = shift
+    }
+    else if (Math.abs(shift) > 0.5 && typeof after.elements[index]?.animate === 'function') {
+      slides.push(after.elements[index].animate(
+        [{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }],
+        timing,
+      ))
+    }
+  }
+}
+
+onBeforeUnmount(cancelSlides)
 
 watch([text, isNumeric, () => value], ([newText, numeric, newValue], [oldText, wasNumeric, oldValue]) => {
   if (newText === oldText && numeric === wasNumeric)
@@ -125,13 +213,24 @@ watch([text, isNumeric, () => value], ([newText, numeric, newValue], [oldText, w
   const characters = [...newText]
 
   if (!animated || shouldReduceMotion.value) {
+    cancelSlides()
+    ghosts.value = []
     cells.splice(0, cells.length, ...toCells(characters, numeric))
     return
   }
 
   const sign = direction === 'down' || (direction === 'auto' && typeof newValue === 'number' && typeof oldValue === 'number' && newValue < oldValue) ? -1 : 1
+  const before = measure()
+  const changedIds = new Set<string>()
   const previous = new Map(cells.map(cell => [cell.id, cell]))
   let changedIndex = 0
+
+  function getDelay() {
+    const delay = stagger ? Math.min(changedIndex * STAGGER_STEP, STAGGER_MAX) : 0
+    changedIndex++
+
+    return delay
+  }
 
   const next = toCells(characters, numeric).map((cell) => {
     const old = previous.get(cell.id)
@@ -143,24 +242,47 @@ watch([text, isNumeric, () => value], ([newText, numeric, newValue], [oldText, w
     cell.generation = (old?.generation ?? 0) + 1
     cell.rolling = true
     cell.sign = sign
-    cell.delay = stagger ? Math.min(changedIndex * STAGGER_STEP, STAGGER_MAX) : 0
-    changedIndex++
+    cell.delay = getDelay()
+    changedIds.add(cell.id)
 
     return cell
   })
 
+  const nextIds = new Set(next.map(cell => cell.id))
+
+  changeCount++
+  ghosts.value = cells
+    .filter(cell => !nextIds.has(cell.id))
+    .map(({ id, char }) => ({ key: `${changeCount}-${id}`, id, char, delay: getDelay(), sign, start: 0 }))
+
   cells.splice(0, cells.length, ...next)
+  change.value = { before, changedIds }
 })
 
+watch(change, newChange => newChange && keepPreviousPositions(newChange), { flush: 'post' })
+
 function getStyle(cell: Cell) {
-  return { '--m-rolling-from': `${cell.sign * 100}%`, 'animationDelay': `${cell.delay}ms` }
+  return { '--m-rolling-from': `${cell.sign * 100}%`, '--m-rolling-shift': `${cell.shift}px`, 'animationDelay': `${cell.delay}ms` }
+}
+
+function getGhostStyle({ sign, delay, start }: Ghost) {
+  return { '--m-rolling-from': `${sign * 100}%`, 'animationDelay': `${delay}ms`, 'insetInlineStart': `${start}px` }
 }
 
 function onRollEnd(cell: Cell) {
   cell.rolling = false
   cell.prev = undefined
 
-  if (!cells.some(item => item.rolling))
+  emitWhenDone()
+}
+
+function onGhostEnd(key: string) {
+  ghosts.value = ghosts.value.filter(ghost => ghost.key !== key)
+  emitWhenDone()
+}
+
+function emitWhenDone() {
+  if (ghosts.value.length === 0 && !cells.some(item => item.rolling))
     emit('animation-end')
 }
 
@@ -172,6 +294,7 @@ function onLeaveEnd(cell: Cell) {
 <template>
   <component
     :is="tag"
+    ref="root"
     class="m-rolling-text m-reset-css maz:relative maz:inline-block maz:whitespace-pre"
     :class="{ 'm-rolling-text--numeric maz:tabular-nums': isNumeric }"
     :dir="textDirection"
@@ -195,6 +318,14 @@ function onLeaveEnd(cell: Cell) {
       :style="getStyle(cell)"
       @animationend="cell.rolling && onRollEnd(cell)"
     >{{ cell.char }}</span></span></span>
+
+    <span v-if="ghosts.length" aria-hidden="true"><span
+      v-for="ghost in ghosts"
+      :key="ghost.key"
+      class="m-rolling-text__char m-rolling-text__char--out m-rolling-text__char--removed"
+      :style="getGhostStyle(ghost)"
+      @animationend="onGhostEnd(ghost.key)"
+    >{{ ghost.char }}</span></span>
   </component>
 </template>
 
@@ -212,12 +343,17 @@ function onLeaveEnd(cell: Cell) {
   display: inline-block;
 }
 
+.m-rolling-text__char {
+  display: inline-block;
+}
+
 .m-rolling-text__char--out {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  animation: m-rolling-text-out calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
-    var(--maz-easing-in, ease-in) both;
+  translate: var(--m-rolling-shift, 0);
+  animation: m-rolling-text-out calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-out, ease-out) both;
   pointer-events: none;
 }
 

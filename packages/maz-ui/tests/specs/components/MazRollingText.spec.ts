@@ -276,4 +276,74 @@ describe('given a MazRollingText', () => {
       expect(empty.attributes('dir')).toBe('ltr')
     })
   })
+
+  describe('when the text becomes shorter', () => {
+    it('then the removed characters roll out before the end of the animation', async () => {
+      const wrapper = mount(MazRollingText, { props: { value: 'abc' } })
+      await wrapper.setProps({ value: 'x' })
+
+      expect(wrapper.findAll('.m-rolling-text__char--removed').map(item => item.text())).toEqual(['b', 'c'])
+
+      await rolling(wrapper)[0]!.trigger('animationend')
+      expect(wrapper.emitted('animation-end')).toBeUndefined()
+
+      await wrapper.find('.m-rolling-text__char--removed').trigger('animationend')
+      await wrapper.find('.m-rolling-text__char--removed').trigger('animationend')
+
+      expect(wrapper.find('.m-rolling-text__char--removed').exists()).toBe(false)
+      expect(wrapper.emitted('animation-end')).toHaveLength(1)
+    })
+  })
+
+  describe('when a right to left text becomes shorter', () => {
+    it('then the removed characters still roll out', async () => {
+      const wrapper = mount(MazRollingText, { props: { value: 'מרץ' } })
+      await wrapper.setProps({ value: 'מר' })
+
+      expect(wrapper.find('.m-rolling-text__char--removed').text()).toBe('ץ')
+    })
+  })
+
+  describe('when a wide character becomes a narrow one', () => {
+    it('then the old character keeps its position and the unchanged ones slide from theirs', async () => {
+      const widths: Record<string, number> = { W: 20, i: 5, a: 10, b: 10 }
+      const cancel = vi.fn()
+      const animate = vi.fn(() => ({ cancel }))
+      const hadAnimate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
+      Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: animate })
+
+      const getWidth = (cell: Element) => widths[cell.lastElementChild?.textContent ?? ''] ?? 0
+      const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        const all = [...(this.closest('.m-rolling-text')?.querySelectorAll('.m-rolling-text__cell') ?? [])]
+        const index = all.indexOf(this)
+        const left = all.slice(0, Math.max(index, 0)).reduce((sum, cell) => sum + getWidth(cell), 0)
+        const width = index === -1
+          ? all.reduce((sum, cell) => sum + getWidth(cell), 0)
+          : getWidth(this)
+
+        return new DOMRect(left, 0, width, 10)
+      })
+
+      const wrapper = mount(MazRollingText, { props: { value: 'WaW' }, attachTo: document.body })
+      await wrapper.setProps({ value: 'iai' })
+      await nextTick()
+
+      const out = wrapper.findAll<HTMLElement>('.m-rolling-text__char--out')
+      expect(out.map(item => item.element.style.getPropertyValue('--m-rolling-shift'))).toEqual(['0px', '15px'])
+      expect(animate).toHaveBeenCalledTimes(1)
+      expect(animate).toHaveBeenCalledWith(
+        [{ transform: 'translateX(15px)' }, { transform: 'translateX(0)' }],
+        expect.any(Object),
+      )
+
+      wrapper.unmount()
+      expect(cancel).toHaveBeenCalledTimes(1)
+
+      rect.mockRestore()
+      if (hadAnimate)
+        Object.defineProperty(Element.prototype, 'animate', hadAnimate)
+      else
+        Reflect.deleteProperty(Element.prototype, 'animate')
+    })
+  })
 })

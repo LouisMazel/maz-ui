@@ -143,7 +143,7 @@ watch(
 
 <template>
   <div class="m-date-picker-header maz:z-1 maz:flex maz:justify-between maz:space-y-1 maz:p-2 maz:font-normal" :class="[`--${color}`]">
-    <div v-if="hasDate" class="m-date-picker-header__date">
+    <div v-if="hasDate" class="m-date-picker-header__date maz:min-w-0 maz:flex-1">
       <div class="m-date-picker-header__year-transition maz:flex maz:h-5 maz:items-center maz:overflow-hidden maz:leading-3">
         <span class="m-date-picker-header__year-text maz:text-sm maz:opacity-70">
           <MazRollingText :value="year" :direction="rollDirection" />
