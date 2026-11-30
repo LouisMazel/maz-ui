@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from 'vue'
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useScrollOverflow } from '../utils/useScrollOverflow.ts'
 
 export interface MazScrollAreaProps {
   /** The class of the component */
@@ -52,12 +53,13 @@ const emits = defineEmits<{
 
 const scroller = useTemplateRef<HTMLElement>('scroller')
 
-const canScroll = ref(false)
 const edges = ref({ top: false, bottom: false, start: false, end: false })
 
-let resizeObserver: ResizeObserver | undefined
+const { overflowX, overflowY, update } = useScrollOverflow(() => scroller.value, updateEdges)
 
-function update() {
+const canScroll = computed(() => overflowX.value || overflowY.value)
+
+function updateEdges() {
   const element = scroller.value
   if (!element)
     return
@@ -66,7 +68,6 @@ function update() {
   const maxLeft = element.scrollWidth - element.clientWidth
   const left = Math.abs(element.scrollLeft)
 
-  canScroll.value = maxTop > 1 || maxLeft > 1
   edges.value = {
     top: element.scrollTop > 1,
     bottom: maxTop - element.scrollTop > 1,
@@ -79,20 +80,6 @@ function onScroll(event: Event) {
   update()
   emits('scroll', event)
 }
-
-onMounted(() => {
-  update()
-
-  if (typeof ResizeObserver === 'undefined' || !scroller.value)
-    return
-
-  resizeObserver = new ResizeObserver(update)
-  resizeObserver.observe(scroller.value)
-  for (const child of scroller.value.children)
-    resizeObserver.observe(child)
-})
-
-onBeforeUnmount(() => resizeObserver?.disconnect())
 
 defineExpose({
   /** The scrolling element */
@@ -117,6 +104,8 @@ defineExpose({
         'maz:overflow-x-hidden maz:overflow-y-auto': orientation === 'vertical',
         'maz:overflow-x-auto maz:overflow-y-hidden': orientation === 'horizontal',
         'maz:overflow-auto': orientation === 'both',
+        'maz:overscroll-x-contain': overflowX && orientation !== 'vertical',
+        'maz:overscroll-y-contain': overflowY && orientation !== 'horizontal',
       },
     ]"
     :style="{ maxHeight, maxWidth, '--m-scroll-area-fade': fadeSize }"
@@ -159,7 +148,6 @@ defineExpose({
 
 .m-scroll-area {
   outline-offset: -2px;
-  overscroll-behavior: contain;
 }
 
 .m-scroll-area:focus-visible {

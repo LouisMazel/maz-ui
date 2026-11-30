@@ -2,7 +2,7 @@ import MazList from '@components/MazList.vue'
 import MazListItem from '@components/MazListItem.vue'
 import { runAxe } from '@tests/helpers/axe.ts'
 import { mount } from '@vue/test-utils'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 function mountList(props: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
   return mount(MazList, {
@@ -82,6 +82,25 @@ describe('given MazList component', () => {
       expect(items.classes()).toContain('maz:overflow-y-auto')
       expect(items.classes()).not.toContain('maz:overflow-hidden')
       expect(wrapper.find('.m-list__header').element.contains(items.element)).toBe(false)
+    })
+  })
+
+  describe('when a scrollable list changes of height', () => {
+    it('then it holds the scroll of the page only while its items overflow', async () => {
+      const scrollHeight = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+      const wrapper = mountList({ scrollable: true })
+      await nextTick()
+      const items = wrapper.find('.m-list__items')
+      expect(items.classes()).toContain('maz:overscroll-y-contain')
+
+      scrollHeight.mockReturnValue(0)
+      items.element.append('text')
+      await vi.waitFor(() => expect(items.classes()).not.toContain('maz:overscroll-y-contain'))
+
+      scrollHeight.mockReturnValue(400)
+      await wrapper.setProps({ scrollable: false })
+      expect(items.classes()).not.toContain('maz:overscroll-y-contain')
+      scrollHeight.mockRestore()
     })
   })
 

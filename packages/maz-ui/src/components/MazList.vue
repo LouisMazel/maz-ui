@@ -56,9 +56,10 @@ export interface MazListProps {
 </script>
 
 <script lang="ts" setup>
-import { computed, provide, useSlots } from 'vue'
+import { computed, provide, useSlots, useTemplateRef } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useScrollOverflow } from '../utils/useScrollOverflow.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 
 const {
@@ -84,6 +85,9 @@ defineSlots<{
 }>()
 
 const slots = useSlots()
+
+const items = useTemplateRef<HTMLElement>('items')
+const { overflowY } = useScrollOverflow(() => scrollable ? items.value : undefined)
 
 const titleId = useInstanceUniqId({ componentName: 'MazList' })
 
@@ -119,13 +123,14 @@ const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, sm: 'maz:rounded-sm' }
 
     <div
       v-if="hasItems"
+      ref="items"
       class="m-list__items maz:flex maz:flex-col"
       :class="[
         bordered && ['--bordered maz:bg-container', ROUNDED_CLASS[roundedSize]],
         scrollable
-          ? 'maz:min-h-0 maz:scrollbar-themed maz:overflow-x-hidden maz:overflow-y-auto maz:overscroll-contain'
+          ? 'maz:min-h-0 maz:scrollbar-themed maz:overflow-x-hidden maz:overflow-y-auto'
           : bordered && 'maz:overflow-hidden',
-        { '--divider': divider },
+        { '--divider': divider, 'maz:overscroll-y-contain': scrollable && overflowY },
       ]"
       role="list"
       :aria-labelledby="hasTitle ? titleId : undefined"

@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-const observed = vi.hoisted(() => ({ callback: undefined as undefined | (() => void), disconnect: vi.fn(), observe: vi.fn() }))
+const observed = vi.hoisted(() => ({ callback: undefined as undefined | (() => void), disconnect: vi.fn(), observe: vi.fn(), unobserve: vi.fn() }))
 
 class FakeResizeObserver {
   constructor(callback: () => void) {
@@ -12,7 +12,7 @@ class FakeResizeObserver {
 
   observe = observed.observe
   disconnect = observed.disconnect
-  unobserve = vi.fn()
+  unobserve = observed.unobserve
 }
 
 function setMetrics(element: HTMLElement, metrics: Partial<Record<'scrollHeight' | 'clientHeight' | 'scrollWidth' | 'clientWidth' | 'scrollTop' | 'scrollLeft', number>>) {
@@ -34,6 +34,7 @@ describe('given a MazScrollArea', () => {
     vi.stubGlobal('ResizeObserver', FakeResizeObserver)
     observed.observe.mockClear()
     observed.disconnect.mockClear()
+    observed.unobserve.mockClear()
   })
 
   afterEach(() => {
@@ -104,6 +105,46 @@ describe('given a MazScrollArea', () => {
       setMetrics(wrapper.element as HTMLElement, { scrollWidth: 400, clientWidth: 100, scrollLeft: -150 })
       await wrapper.trigger('scroll')
       expect(wrapper.classes()).toContain('m-scroll-area--start')
+    })
+  })
+
+  describe('when the wheel reaches the end of the area', () => {
+    it.each([
+      ['vertical', {}, false, false],
+      ['horizontal', {}, false, false],
+      ['both', {}, false, false],
+      ['vertical', { scrollHeight: 400 }, false, true],
+      ['horizontal', { scrollWidth: 400 }, true, false],
+      ['both', { scrollWidth: 400 }, true, false],
+      ['both', { scrollHeight: 400 }, false, true],
+      ['both', { scrollHeight: 400, scrollWidth: 400 }, true, true],
+      ['horizontal', { scrollHeight: 400 }, false, false],
+      ['vertical', { scrollWidth: 400 }, false, false],
+    ])('then a %s area with %o keeps only the axes it scrolls (x: %s, y: %s)', async (orientation, metrics, x, y) => {
+      const wrapper = mountComponent({ orientation }, metrics)
+      await nextTick()
+
+      expect(wrapper.classes('maz:overscroll-x-contain')).toBe(x)
+      expect(wrapper.classes('maz:overscroll-y-contain')).toBe(y)
+    })
+  })
+
+  describe('when the children of the area change', () => {
+    it('then the new children are observed, the removed ones are not, and the area is measured again', async () => {
+      const wrapper = mountComponent()
+      await nextTick()
+      setMetrics(wrapper.element as HTMLElement, { scrollHeight: 400 })
+      observed.observe.mockClear()
+
+      const child = document.createElement('p')
+      wrapper.element.append('text', child)
+      await vi.waitFor(() => expect(wrapper.attributes('tabindex')).toBe('0'))
+      expect(observed.observe.mock.calls).toEqual([[child]])
+
+      setMetrics(wrapper.element as HTMLElement, {})
+      child.remove()
+      await vi.waitFor(() => expect(wrapper.attributes('tabindex')).toBeUndefined())
+      expect(observed.unobserve.mock.calls).toEqual([[child]])
     })
   })
 

@@ -68,6 +68,7 @@ Set `:fade="false"` to remove them, or `fade-size` to change their size (`2rem` 
 ## Accessibility and motion
 
 - The scroll is native: wheel, touch, keyboard and find in page work as usual.
+- At the end of the area, the page does not scroll in the directions the area scrolls. It scrolls as usual in the others, and when the whole content fits.
 - When the content scrolls, the area gets `tabindex="0"` so a keyboard user can scroll it. With a `label`, it also becomes a `region` named by it.
 - The scrollbar uses `scrollbar-width` and `scrollbar-color` (with a `::-webkit-scrollbar` fallback) and follows the text color, so it fits light and dark.
 - The fades transition is off when the user reduces motion.
