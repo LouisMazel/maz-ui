@@ -676,8 +676,9 @@ describe('given pointer gestures', () => {
       const lightbox = await openLightbox()
       const stage = getStage()
 
+      const now = vi.spyOn(performance, 'now').mockReturnValue(0)
       firePointer(stage, 'pointerdown', 500, 300)
-      await new Promise(resolve => setTimeout(resolve, 80))
+      now.mockReturnValue(200)
       firePointer(stage, 'pointermove', 500, 340)
       firePointer(stage, 'pointerup', 500, 340)
       await flushPromises()
@@ -692,8 +693,9 @@ describe('given pointer gestures', () => {
       await openLightbox()
       const stage = getStage()
 
+      const now = vi.spyOn(performance, 'now').mockReturnValue(0)
       firePointer(stage, 'pointerdown', 500, 300)
-      await new Promise(resolve => setTimeout(resolve, 80))
+      now.mockReturnValue(200)
       firePointer(stage, 'pointermove', 500, 340)
       await flushPromises()
       expect(getDialog()?.classList.contains('--dragging')).toBe(true)
