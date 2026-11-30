@@ -206,3 +206,137 @@ theme.setPreset('folio')`)
     })
   })
 })
+
+describe('given readPresets with expressions that have no static value', () => {
+  describe('when the keys, members and templates are dynamic or unknown', () => {
+    it('then only the static parts are evaluated', () => {
+      const [preset] = readPresets('brand.ts', `let mutable = 'red'
+const { destructured } = source
+const palette = { ink: '#111111', 500: '#222222', list: ['a'] }
+export function helper() {}
+export const brandPreset = definePreset({
+  base: mazUi,
+  overrides: {
+    'quoted-key': 'a',
+    [dynamic]: 'ignored',
+    method() {},
+    ...palette.list,
+    bracket: palette['ink'],
+    index: palette[500],
+    dynamicMember: palette[key],
+    privateMember: palette.#hidden,
+    mutable,
+    destructured,
+    object: \`\${palette.list}\`,
+    mixed: \`a-\${12}-b\`,
+    nonNull: palette.ink!,
+    checked: palette.ink satisfies string,
+    call: compute(1),
+  },
+})`)
+
+      expect(preset.overrides).toEqual({
+        'quoted-key': 'a',
+        'bracket': '#111111',
+        'index': '#222222',
+        'dynamicMember': '<expr: palette[key]>',
+        'privateMember': '<expr: palette.#hidden>',
+        'mutable': '<expr: mutable>',
+        'destructured': '<expr: destructured>',
+        'object': expect.stringMatching(/^<expr: `\$\{palette\.list\}`>$/),
+        'mixed': 'a-12-b',
+        'nonNull': '#111111',
+        'checked': '#111111',
+        'call': '<expr: compute(1)>',
+      })
+    })
+  })
+
+  describe('when base and overrides are not a name and an object', () => {
+    it('then they are ignored', () => {
+      expect(readPresets('a.ts', 'const a = definePreset({ base: 12, overrides: [1] })')).toEqual([
+        { file: 'a.ts', exportName: 'a', base: undefined, overrides: {} },
+      ])
+    })
+  })
+})
+
+describe('given readPresetUsage with indirect choices', () => {
+  describe('when the imports are named with a string, by namespace or by default', () => {
+    it('then the imported names are used', () => {
+      const usage = readPresetUsage('main.ts', `import { 'brand-preset' as brand } from './preset'
+import * as everything from './all'
+import night from './night.mjs'
+use({ preset: brand })
+use({ 'preset': night })
+use({ 12: night, [preset]: brand, preset: everything })`)
+
+      expect(usage.used.toSorted()).toEqual(['brand-preset', 'default:night', 'everything'])
+      expect(usage.dynamic).toBe(false)
+    })
+  })
+
+  describe('when the preset is a const of the file', () => {
+    it('then a definePreset keeps its name and a name is followed', () => {
+      const usage = readPresetUsage('main.ts', `const brand = definePreset({ base: mazUi })
+const alias = 'ocean' as const
+use({ preset: brand })
+use({ preset: alias })`)
+
+      expect(usage.used.toSorted()).toEqual(['brand', 'ocean'])
+    })
+  })
+
+  describe('when the preset comes from a function expression', () => {
+    it('then its returned presets are used, not the ones of its inner functions', () => {
+      const usage = readPresetUsage('main.ts', `let later
+const { picked } = options
+export const short = () => ocean
+const long = function () {
+  function inner() { return pristine }
+  if (isEmpty) return
+  return nova
+}
+export default function exported() { return folio }
+use({ preset: short() })
+use({ preset: long() })
+use({ preset: long() })
+use({ preset: exported() })
+use({ preset: options.pick() })`)
+
+      expect(usage.used.toSorted()).toEqual(['folio', 'nova', 'ocean'])
+      expect(usage.dynamic).toBe(true)
+    })
+  })
+
+  describe('when the table is not an object of the file', () => {
+    it('then no preset is read from it', () => {
+      const usage = readPresetUsage('main.ts', `const list = [ocean]
+const table = { ...others, a: nova }
+use({ preset: list[0] })
+use({ preset: unknown.a })
+use({ preset: get().a })
+use({ preset: table.a })`)
+
+      expect(usage.used).toEqual(['nova'])
+      expect(usage.dynamic).toBe(true)
+    })
+  })
+
+  describe('when the preset goes through too many consts', () => {
+    it('then it stops and the choice is dynamic', () => {
+      const chain = Array.from({ length: 9 }, (_, index) => `const c${index} = c${index + 1}`).join('\n')
+      const usage = readPresetUsage('main.ts', `${chain}\nuse({ preset: c0 })`)
+
+      expect(usage).toEqual({ used: [], inlineFiles: [], dynamic: true, wired: true })
+    })
+  })
+
+  describe('when a setter has no usable argument', () => {
+    it('then no preset is wired', () => {
+      const usage = readPresetUsage('main.ts', 'updateTheme()\nupdateTheme(...args)\ntheme[\'setPreset\'](ocean)\n(() => 1)(ocean)')
+
+      expect(usage.wired).toBe(false)
+    })
+  })
+})
