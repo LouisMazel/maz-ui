@@ -70,7 +70,8 @@ A row is made of zones, from start to end:
 
 | Zone      | Use                                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------------------- |
-| `start`   | An icon, an avatar, a badge                                                                           |
+| `start-actions` | A checkbox, a favorite button. It is **outside of the clickable element**, so it can be interactive |
+| `start`   | An icon, an avatar, a badge. It is **part of the clickable area** and is not interactive |
 | `title`, `subtitle` | The text (or the `title` and `subtitle` props)                                            |
 | `end`     | A value, a count, a badge. It is **part of the clickable area** and is not interactive                |
 | `actions` | Switches, buttons, menus. It is **outside of the clickable element**, so it can be interactive; the rest of the row stays clickable and highlighted on hover |
@@ -308,6 +309,65 @@ const lastAction = ref('None')
       </template>
       <template #title>
         <span class="text-destructive">Delete the account</span>
+      </template>
+    </MazListItem>
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+## Selectable rows
+
+Put a checkbox in the `start-actions` slot: it is at the start of the row, before the chevron, and **outside of the clickable element**. The rest of the row keeps its own action (open, expand, follow a link).
+
+<ComponentDemo>
+  <MazList title="Messages">
+    <MazListItem v-for="message in messages" :key="message.id" :title="message.title" :subtitle="message.from" :active="selected.includes(message.id)" clickable @click="opened = message.title">
+      <template #start-actions>
+        <MazCheckbox v-model="selected" :value="message.id" size="sm" :aria-label="`Select ${message.title}`" />
+      </template>
+    </MazListItem>
+  </MazList>
+  <p class="maz:mt-3 maz:text-sm maz:text-muted">Selected: {{ selected.length }} - Opened: {{ opened }}</p>
+
+  <template #code>
+
+```vue
+<script lang="ts" setup>
+import MazCheckbox from 'maz-ui/components/MazCheckbox'
+import MazList from 'maz-ui/components/MazList'
+import MazListItem from 'maz-ui/components/MazListItem'
+import { ref } from 'vue'
+
+const messages = [
+  { id: 'invoice', title: 'Invoice of March', from: 'Billing' },
+  { id: 'review', title: 'Design review', from: 'Camille Durand' },
+]
+
+const selected = ref<string[]>(['invoice'])
+const opened = ref('none')
+</script>
+
+<template>
+  <MazList title="Messages">
+    <MazListItem
+      v-for="message in messages"
+      :key="message.id"
+      :title="message.title"
+      :subtitle="message.from"
+      :active="selected.includes(message.id)"
+      clickable
+      @click="opened = message.title"
+    >
+      <template #start-actions>
+        <MazCheckbox
+          v-model="selected"
+          :value="message.id"
+          size="sm"
+          :aria-label="`Select ${message.title}`"
+        />
       </template>
     </MazListItem>
   </MazList>
@@ -915,8 +975,8 @@ const clicked = ref('none')
 - When the list has a title (the `title` prop or the `header` slot), it names the list through `aria-labelledby`. Without a title, set `aria-label` on `MazList`.
 - A collapsible row is a `<button>` with `aria-expanded` and `aria-controls` pointing at the expanded content. The chevron is decorative (`aria-hidden`).
 - A clickable row is a `<button type="button">`, a row with `to` or `href` is a link, a static row is a plain `div`. Disabled rows use `disabled` (buttons) or `aria-disabled` (links).
-- The `actions` slot is rendered **next to** the clickable area, not inside it, so a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
-- The `end` slot is inside the clickable area: put only text, badges and icons there, never a button or a link.
+- The `start-actions` and `actions` slots are rendered **next to** the clickable area, not inside it, so a checkbox, a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
+- The `start` and `end` slots are inside the clickable area: put only text, badges and icons there, never a checkbox, a button or a link.
 - Everything stays reachable with the keyboard (`Tab`, `Enter` and `Space`), and the chevron rotation respects `prefers-reduced-motion`.
 - Do not rely on the color alone to show the `active` row: add `aria-current="page"` on navigation links when the router does not do it for you.
 
@@ -939,6 +999,15 @@ import { reactive, ref } from 'vue'
 const settings = reactive({ airplane: false, wifi: true, notifications: true })
 
 const lastAction = ref('None')
+
+const messages = [
+  { id: 'invoice', title: 'Invoice of March', from: 'Billing' },
+  { id: 'review', title: 'Design review', from: 'Camille Durand' },
+]
+
+const selected = ref(['invoice'])
+
+const opened = ref('none')
 
 const clicked = ref('none')
 

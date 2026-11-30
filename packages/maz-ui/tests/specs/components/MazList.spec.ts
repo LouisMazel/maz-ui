@@ -179,6 +179,46 @@ describe('given MazListItem component', () => {
       })
     })
 
+    describe('when it has start actions', () => {
+      it('then they come before the clickable element, above its stretched area, and do not trigger it', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { 'start-actions': '<input type="checkbox">', 'start': 'icon' },
+        })
+        const main = wrapper.find('.m-list-item__main')
+        const startActions = wrapper.find('.m-list-item__start-actions')
+
+        await startActions.find('input').trigger('click')
+
+        expect(startActions.element.nextElementSibling).toBe(main.element)
+        expect(startActions.classes()).toEqual(expect.arrayContaining(['maz:relative', 'maz:z-1', 'maz:ms-3']))
+        expect(main.find('input').exists()).toBe(false)
+        expect(wrapper.emitted('click')).toBeUndefined()
+      })
+    })
+
+    describe('when it has start actions and the large size', () => {
+      it('then they are aligned with the padding of the row', () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true, size: 'lg' },
+          slots: { 'start-actions': '<input type="checkbox">' },
+        })
+
+        expect(wrapper.find('.m-list-item__start-actions').classes()).toContain('maz:ms-4')
+      })
+    })
+
+    describe('when it has no start actions', () => {
+      it('then their zone is not rendered', () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { 'start-actions': () => [] },
+        })
+
+        expect(wrapper.find('.m-list-item__start-actions').exists()).toBe(false)
+      })
+    })
+
     describe('when it is disabled and clicked', () => {
       it('then it does not emit click', async () => {
         const wrapper = mount(MazListItem, {
@@ -194,6 +234,22 @@ describe('given MazListItem component', () => {
   })
 
   describe('when the row is collapsible', () => {
+    describe('when a start action is clicked', () => {
+      it('then the row stays closed and the chevron comes after the start actions', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', collapsible: true },
+          slots: { 'start-actions': '<input type="checkbox">' },
+        })
+        await vi.dynamicImportSettled()
+
+        await wrapper.find('.m-list-item__start-actions input').trigger('click')
+
+        expect(wrapper.emitted('update:open')).toBeUndefined()
+        expect(wrapper.find('.m-list-item__start-actions .m-list-item__chevron').exists()).toBe(false)
+        expect(wrapper.find('.m-list-item__main .m-list-item__chevron').exists()).toBe(true)
+      })
+    })
+
     describe('when it is clicked twice', () => {
       it('then it toggles the open model and its aria-expanded', async () => {
         const wrapper = mount(MazListItem, {

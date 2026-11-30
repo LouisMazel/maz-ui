@@ -109,18 +109,20 @@ const emits = defineEmits<{
 }>()
 
 defineSlots<{
-  /** Leading content: an icon, an avatar, a badge */
-  start: () => unknown
+  /** Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot */
+  'start-actions': () => unknown
+  /** Leading content: an icon, an avatar, a badge. Part of the clickable area, not interactive */
+  'start': () => unknown
   /** Replace the title */
-  title: () => unknown
+  'title': () => unknown
   /** Replace the subtitle */
-  subtitle: () => unknown
+  'subtitle': () => unknown
   /** Trailing content inside the row (counts, badges, a value): part of the clickable area, not interactive */
-  end: () => unknown
+  'end': () => unknown
   /** Interactive trailing content (buttons, switches, menus), outside of the clickable area */
-  actions: () => unknown
+  'actions': () => unknown
   /** Expanded content of a collapsible row; on a non-collapsible row, a content zone always visible under the row, outside of the clickable area (a form, a description, a preview) */
-  default: (props: { open: boolean }) => unknown
+  'default': (props: { open: boolean }) => unknown
 }>()
 
 const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
@@ -212,6 +214,12 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
     role="listitem"
   >
     <div class="m-list-item__row maz:group/list-row maz:relative maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
+      <!-- Above the stretched area of the main element, which comes after it -->
+      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="resolvedSize === 'lg' ? 'maz:ms-4' : 'maz:ms-3'">
+        <!-- @slot start-actions - Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot -->
+        <slot name="start-actions" />
+      </div>
+
       <!-- Its `before` stretches the clickable area, the hover and the focus ring over the whole row, actions and chevron included -->
       <component
         :is="tag"
@@ -243,7 +251,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         />
 
         <span v-if="hasSlotContent($slots.start)" class="m-list-item__start maz:relative maz:flex maz:flex-none maz:items-center">
-          <!-- @slot start - Leading content: an icon, an avatar, a badge -->
+          <!-- @slot start - Leading content: an icon, an avatar, a badge. Part of the clickable area, not interactive -->
           <slot name="start" />
         </span>
 
