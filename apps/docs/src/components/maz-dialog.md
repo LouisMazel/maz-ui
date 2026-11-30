@@ -110,7 +110,7 @@ const isOpen = ref(false)
 
 ## Where it grows from
 
-With `v-model`, the dialog grows from the element you last pressed. Pass `origin` to choose: an element, a CSS selector, the click event or a `{ x, y }` point (viewport coordinates). Without any origin, it fades in and scales slightly.
+With `v-model`, the dialog grows from the button, the link or the image you last pressed. Pass `origin` to choose: an element, a CSS selector, the click event or a `{ x, y }` point (viewport coordinates). Without any origin (opened by code), it fades and scales.
 
 <ComponentDemo>
   <MazBtn @click="openFromEvent">Grow from the click point</MazBtn>
@@ -311,7 +311,7 @@ function askBeforeClose() {
 
 ## Motion
 
-- The dialog grows from its origin (`--maz-motion-normal`) and goes back into it a bit faster. The backdrop fades at the same time.
+- The dialog grows from its origin (`--maz-motion-normal`) and goes back into it a bit faster. The backdrop fades at the same time. Without an origin, or when it is gone or hidden (a button of a closed popover), the dialog fades and scales instead.
 - `:animated="false"` gives a plain fade. Reduced motion does the same, whatever the prop.
 - The speed follows the `--maz-motion-*` tokens of your theme.
 

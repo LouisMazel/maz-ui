@@ -17,7 +17,7 @@ export type OriginTransitionOrigin = MaybeRefOrGetter<OriginTransitionTarget>
 
 export interface UseOriginTransitionOptions {
   /**
-   * Where the element grows from. Without it, the element under the last `pointerdown` is used.
+   * Where the element grows from. Without it, the button, the link or the image under the last `pointerdown` is used.
    */
   origin?: OriginTransitionOrigin
   /**
@@ -59,6 +59,8 @@ const DEFAULT_ENTER_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const DEFAULT_LEAVE_EASING = 'cubic-bezier(0.4, 0, 1, 1)'
 const LAST_POINTER_MAX_AGE = 1000
 const TRIGGER_SELECTOR = 'button, a, summary, label, [role="button"], [role="menuitem"], [role="tab"]'
+/** Elements under the last pointer that can be an origin: not the blocks of the page, only what opens something */
+const POINTER_ORIGIN_SELECTOR = `${TRIGGER_SELECTOR}, [role="link"], [role="option"], input, img`
 
 const lastPointer: { target: Element | null, time: number } = { target: null, time: 0 }
 let pointerTrackerInstalled = false
@@ -130,6 +132,12 @@ function resolveTarget(target: OriginTransitionTarget): ResolvedOrigin | null {
   return null
 }
 
+function getEventElement(target: OriginTransitionTarget): Element | null {
+  return target && typeof target === 'object' && 'clientX' in target && target.target instanceof Element
+    ? target.target
+    : null
+}
+
 function readCssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
@@ -170,6 +178,53 @@ function getKeyframes(isEnter: boolean, { current, hidden, shown, spatial }: { c
   return isEnter ? [hidden, shown] : [shown, hidden]
 }
 
+/** The element is still shown: a closed popover or panel can stay in the page, only hidden */
+function isShown(element: Element) {
+  return element.isConnected
+    && (typeof element.checkVisibility !== 'function' || element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+}
+
+/** Rect of a usable origin (empty for a point), `null` when the element cannot grow from it */
+function getOriginRect(resolved: ResolvedOrigin | null, el: Element): DOMRect | null {
+  if (!resolved)
+    return null
+
+  if (resolved.kind === 'point')
+    return resolved.x >= 0 && resolved.y >= 0 && resolved.x <= window.innerWidth && resolved.y <= window.innerHeight ? new DOMRect(resolved.x, resolved.y) : null
+
+  if (!resolved.element.isConnected || el.contains(resolved.element))
+    return null
+
+  const rect = resolved.element.getBoundingClientRect()
+
+  return isVisible(rect) ? rect : null
+}
+
+function getOriginState(resolved: ResolvedOrigin | null, el: Element, rect: DOMRect): { hidden: Keyframe, origin: string } | null {
+  const originRect = getOriginRect(resolved, el)
+  if (!resolved || !originRect)
+    return null
+
+  if (resolved.kind === 'point') {
+    return { hidden: { transform: 'scale(0.05)', opacity: '0' }, origin: `${resolved.x - rect.left}px ${resolved.y - rect.top}px` }
+  }
+
+  if (rect.width <= 0 || rect.height <= 0)
+    return null
+
+  const dx = originRect.left - rect.left
+  const dy = originRect.top - rect.top
+
+  return {
+    hidden: {
+      transform: `translate(${dx}px, ${dy}px) scale(${originRect.width / rect.width}, ${originRect.height / rect.height})`,
+      opacity: '0',
+      borderRadius: getComputedStyle(resolved.element).borderRadius,
+    },
+    origin: '0 0',
+  }
+}
+
 function getHiddenState(
   resolved: ResolvedOrigin | null,
   el: Element,
@@ -180,26 +235,9 @@ function getHiddenState(
   if (reduced)
     return { hidden: { opacity: '0' } }
 
-  if (resolved?.kind === 'point' && resolved.x >= 0 && resolved.y >= 0 && resolved.x <= window.innerWidth && resolved.y <= window.innerHeight) {
-    return { hidden: { transform: 'scale(0.05)', opacity: '0' }, origin: `${resolved.x - rect.left}px ${resolved.y - rect.top}px` }
-  }
-
-  if (resolved?.kind === 'element' && resolved.element.isConnected && !el.contains(resolved.element)) {
-    const originRect = resolved.element.getBoundingClientRect()
-    if (isVisible(originRect) && rect.width > 0 && rect.height > 0) {
-      const dx = originRect.left - rect.left
-      const dy = originRect.top - rect.top
-
-      return {
-        hidden: {
-          transform: `translate(${dx}px, ${dy}px) scale(${originRect.width / rect.width}, ${originRect.height / rect.height})`,
-          opacity: '0',
-          borderRadius: getComputedStyle(resolved.element).borderRadius,
-        },
-        origin: '0 0',
-      }
-    }
-  }
+  const originState = getOriginState(resolved, el, rect)
+  if (originState)
+    return originState
 
   if (fallback === 'none')
     return null
@@ -234,15 +272,21 @@ export function useOriginTransition(options: UseOriginTransitionOptions = {}) {
   }
 
   function resolveOrigin(phase: 'enter' | 'leave'): ResolvedOrigin | null {
-    const explicit = explicitOrigin === undefined ? null : resolveTarget(toValue(explicitOrigin))
+    const target = explicitOrigin === undefined ? null : toValue(explicitOrigin)
+    const explicit = resolveTarget(target)
+
+    if (phase === 'leave') {
+      const origin = explicit ?? storedOrigin
+      const source = origin?.kind === 'element' ? origin.element : getEventElement(target)
+
+      return source && !isShown(source) ? null : origin
+    }
+
     if (explicit)
       return explicit
 
-    if (phase === 'leave')
-      return storedOrigin
-
     const pointerTarget = getLastPointerTarget()
-    return pointerTarget ? { kind: 'element', element: pointerTarget } : null
+    return pointerTarget?.matches(POINTER_ORIGIN_SELECTOR) ? { kind: 'element', element: pointerTarget } : null
   }
 
   function getDuration(phase: 'enter' | 'leave', spatial = false) {
@@ -302,7 +346,7 @@ export function useOriginTransition(options: UseOriginTransitionOptions = {}) {
 
     const reduced = shouldReduceMotion.value
     const resolved = reduced ? null : resolveOrigin(phase)
-    if (isEnter && resolved)
+    if (isEnter)
       storedOrigin = resolved
 
     const rect = el.getBoundingClientRect()
@@ -377,8 +421,23 @@ export function useOriginTransition(options: UseOriginTransitionOptions = {}) {
     run('leave', el, done)
   }
 
+  /**
+   * Remembers the origin of the next enter (also when `enter` is not called), and tells whether it is usable.
+   * The element can still be out of the page: call it in the `before-enter` hook of a `<Transition>`.
+   */
+  function prepareEnter(el: Element) {
+    storedOrigin = shouldReduceMotion.value ? null : resolveOrigin('enter')
+
+    return toValue(options.animated) !== false && !!getOriginRect(storedOrigin, el)
+  }
+
+  /** Whether `leave` would bring the element back into its origin: `false` when the origin is gone, hidden or out of the viewport */
+  function canLeaveToOrigin(el: Element) {
+    return !shouldReduceMotion.value && toValue(options.animated) !== false && !!getOriginRect(resolveOrigin('leave'), el)
+  }
+
   if (getCurrentScope())
     onScopeDispose(() => running?.settle())
 
-  return { enter, leave, setOrigin, captureLastPointer }
+  return { enter, leave, prepareEnter, canLeaveToOrigin, setOrigin, captureLastPointer }
 }

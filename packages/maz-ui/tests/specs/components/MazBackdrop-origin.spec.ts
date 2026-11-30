@@ -99,10 +99,34 @@ describe('given a backdrop that grows from its origin', () => {
   })
 
   describe('when it opens without origin', () => {
-    it('then the panel fades and scales slightly', () => {
-      getWrapper()
+    it('then the CSS transition runs instead of the animation of the panel', async () => {
+      const wrapper = getWrapper()
 
-      expect(lastAnimation().keyframes[0]).toMatchObject({ transform: 'scale(0.97)', opacity: '0' })
+      expect(animations).toHaveLength(0)
+      expect(document.querySelector('.m-backdrop')?.classList.contains('--grow')).toBe(false)
+      expect(document.querySelector('.m-backdrop')?.classList.contains('--fade')).toBe(false)
+      await vi.waitFor(() => expect(wrapper.emitted('open')).toHaveLength(1))
+    })
+  })
+
+  describe('when it opens by code after it was opened from a button', () => {
+    it('then it does not go back into the button', async () => {
+      const origin = createOrigin()
+      const wrapper = getWrapper({ modelValue: false })
+      origin.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      await wrapper.setProps({ modelValue: true })
+      expect(animations).toHaveLength(1)
+      lastAnimation().onfinish?.()
+      await wrapper.setProps({ modelValue: false })
+      lastAnimation().onfinish?.()
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+
+      await wrapper.setProps({ modelValue: true })
+      await vi.waitFor(() => expect(wrapper.emitted('open')).toHaveLength(2))
+      await wrapper.setProps({ modelValue: false })
+
+      expect(animations).toHaveLength(2)
+      await vi.waitFor(() => expect(wrapper.emitted('close')).toHaveLength(2))
     })
   })
 
@@ -111,6 +135,8 @@ describe('given a backdrop that grows from its origin', () => {
       getWrapper({ origin: createOrigin(), animated: false })
 
       expect(animations).toHaveLength(0)
+      expect(document.querySelector('.m-backdrop')?.classList.contains('--grow')).toBe(false)
+      expect(document.querySelector('.m-backdrop')?.classList.contains('--fade')).toBe(true)
     })
   })
 
@@ -143,6 +169,38 @@ describe('given a backdrop that grows from its origin', () => {
       await nextTick()
 
       expect(wrapper.emitted('close')).toHaveLength(1)
+    })
+  })
+
+  describe('when it closes after its origin has left the page', () => {
+    it('then the CSS transition replaces the animation of the panel', async () => {
+      const origin = createOrigin()
+      const wrapper = getWrapper({ origin })
+      lastAnimation().onfinish?.()
+      origin.remove()
+
+      await wrapper.setProps({ modelValue: false })
+
+      expect(animations).toHaveLength(1)
+      expect(document.querySelector('.m-backdrop')?.classList.contains('--grow')).toBe(false)
+      await vi.waitFor(() => expect(wrapper.emitted('close')).toHaveLength(1))
+    })
+  })
+
+  describe('when the panel is back in its origin before the end of the veil', () => {
+    it('then the panel stays hidden', async () => {
+      const wrapper = getWrapper({ origin: createOrigin() })
+      const backdrop = document.querySelector<HTMLElement>('.m-backdrop')!
+      const panel = document.querySelector<HTMLElement>('.panel')!
+      backdrop.style.transitionDuration = '50ms'
+      lastAnimation().onfinish?.()
+
+      await wrapper.setProps({ modelValue: false })
+      lastAnimation().onfinish?.()
+
+      expect(wrapper.emitted('close')).toBeUndefined()
+      expect(panel.style.opacity).toBe('0')
+      await vi.waitFor(() => expect(wrapper.emitted('close')).toHaveLength(1))
     })
   })
 

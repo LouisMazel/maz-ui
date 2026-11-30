@@ -208,7 +208,7 @@ MazBackdrop comes with built-in animations, but you can customize them with the 
 
 ## Grow from an origin
 
-With `grow-from-origin`, the content grows out of the element that opened the backdrop and goes back into it (this is what [MazDialog](./maz-dialog.md) does). Set `origin` (an element, a selector, a pointer event or a `{ x, y }` point) to choose where it grows from, or let the last pressed element be used. `:animated="false"` gives a plain fade. The `transition-name` animation is then replaced by this one for the content.
+With `grow-from-origin`, the content grows out of the element that opened the backdrop and goes back into it (this is what [MazDialog](./maz-dialog.md) does). Set `origin` (an element, a selector, a pointer event or a `{ x, y }` point) to choose where it grows from, or let the last pressed button, link or image be used. Without an origin, the `transition-name` animation runs. `:animated="false"` gives a plain fade.
 
 ```vue
 <MazBackdrop v-model="isOpen" grow-from-origin :origin="buttonElement">

@@ -148,13 +148,14 @@ describe('given a dialog', () => {
   })
 
   describe('when there is no origin', () => {
-    it('then the dialog fades and scales slightly', async () => {
+    it('then the dialog opens with its CSS transition', async () => {
       const wrapper = getWrapper()
 
       await wrapper.setProps({ modelValue: true })
       await nextTick()
 
-      expect(animations[0]?.keyframes[0]).toMatchObject({ transform: 'scale(0.97)', opacity: '0' })
+      expect(dialogElement()).not.toBeNull()
+      expect(animations).toHaveLength(0)
     })
   })
 
@@ -215,8 +216,7 @@ describe('given a dialog', () => {
       globalThis.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await nextTick()
       await nextTick()
-      animations.at(-1)?.onfinish?.()
-      await nextTick()
+      await vi.waitFor(() => expect(wrapper.emitted('close')).toHaveLength(1))
       await wrapper.setProps({ modelValue: false })
       await nextTick()
 

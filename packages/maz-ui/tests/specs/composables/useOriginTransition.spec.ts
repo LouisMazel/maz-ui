@@ -606,4 +606,105 @@ describe('useOriginTransition', () => {
       })
     })
   })
+
+  describe('given a pointerdown on a block of the page', () => {
+    describe('when an element enters without origin', () => {
+      it('then it does not grow from the block', () => {
+        const block = createElement(rect(0, 0, 900, 500))
+        const element = createElement(rect(300, 200, 500, 400))
+        const { result } = setup()
+        block.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+
+        result.enter(element, vi.fn())
+
+        expect(lastAnimation().keyframes[0]).toMatchObject({ transform: 'scale(0.97)' })
+      })
+    })
+  })
+
+  describe('given an element about to enter', () => {
+    describe('when its origin is a point', () => {
+      it('then it is usable inside the viewport only', () => {
+        const element = createElement(rect(300, 200, 500, 400))
+
+        expect(setup({ origin: { x: 10, y: 10 } }).result.prepareEnter(element)).toBe(true)
+        expect(setup({ origin: { x: 5000, y: 10 } }).result.prepareEnter(element)).toBe(false)
+      })
+    })
+
+    describe('when its origin is inside it', () => {
+      it('then it is not usable', () => {
+        const element = createElement(rect(300, 200, 500, 400))
+        const origin = createElement(rect(310, 210, 50, 20))
+        element.append(origin)
+
+        expect(setup({ origin }).result.prepareEnter(element)).toBe(false)
+      })
+    })
+
+    describe('when it has no origin, is not animated or the motion is reduced', () => {
+      it('then there is nothing to grow from', () => {
+        const element = createElement(rect(300, 200, 500, 400))
+        const origin = createElement(rect(100, 100, 50, 20))
+        document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+
+        expect(setup().result.prepareEnter(element)).toBe(false)
+        expect(setup({ origin, animated: false }).result.prepareEnter(element)).toBe(false)
+        mountWithReducedMotion(true)
+        expect(setup({ origin }).result.prepareEnter(element)).toBe(false)
+      })
+    })
+  })
+
+  describe('given an element that leaves', () => {
+    describe('when its origin is still shown', () => {
+      it('then it can go back into it', () => {
+        const origin = createElement(rect(100, 100, 50, 20))
+        origin.checkVisibility = vi.fn(() => true)
+        const element = createElement(rect(300, 200, 500, 400))
+
+        expect(setup({ origin }).result.canLeaveToOrigin(element)).toBe(true)
+      })
+    })
+
+    describe('when its origin is hidden or removed', () => {
+      it('then it cannot go back into it', () => {
+        const origin = createElement(rect(100, 100, 50, 20))
+        const element = createElement(rect(300, 200, 500, 400))
+        const { result } = setup({ origin })
+
+        origin.checkVisibility = vi.fn(() => false)
+        expect(result.canLeaveToOrigin(element)).toBe(false)
+
+        origin.remove()
+        expect(result.canLeaveToOrigin(element)).toBe(false)
+      })
+    })
+
+    describe('when the target of its origin event is removed', () => {
+      it('then it cannot go back to the point of the event', () => {
+        const target = createElement(rect(100, 100, 50, 20))
+        const element = createElement(rect(300, 200, 500, 400))
+        const event = new MouseEvent('click', { clientX: 110, clientY: 110, detail: 1, bubbles: true })
+        target.dispatchEvent(event)
+        const { result } = setup({ origin: event })
+
+        expect(result.canLeaveToOrigin(element)).toBe(true)
+        target.remove()
+        expect(result.canLeaveToOrigin(element)).toBe(false)
+      })
+    })
+
+    describe('when it is not animated, has no origin or the motion is reduced', () => {
+      it('then it cannot go back to an origin', () => {
+        const origin = createElement(rect(100, 100, 50, 20))
+        const element = createElement(rect(300, 200, 500, 400))
+
+        expect(setup({ origin, animated: false }).result.canLeaveToOrigin(element)).toBe(false)
+        expect(setup().result.canLeaveToOrigin(element)).toBe(false)
+        mountWithReducedMotion(true)
+        expect(setup({ origin }).result.canLeaveToOrigin(element)).toBe(false)
+      })
+    })
+  })
 })

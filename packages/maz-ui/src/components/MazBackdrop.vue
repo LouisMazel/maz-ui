@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'vue'
 import type { OriginTransitionTarget } from '../composables/useOriginTransition.ts'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useOriginTransition } from '../composables/useOriginTransition.ts'
+import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { getFocusableElements, trapTabKey } from '../utils/focusable.ts'
 import { holdInertBackground, releaseInertBackground } from '../utils/inertBackground.ts'
 import { addOverlayLayer, isTopOverlayLayer, removeOverlayLayer } from '../utils/overlayLayers.ts'
@@ -110,7 +111,7 @@ export interface MazBackdropProps {
   growFromOrigin?: boolean
   /**
    * Where the panel grows from with `growFromOrigin`: an element, a CSS selector, a pointer event or a `{ x, y }` point.
-   * Without it, the element under the last pointer is used, else the panel fades and scales slightly.
+   * Without it, the button, the link or the image under the last pointer is used, else the transition of `transitionName` runs.
    */
   origin?: OriginTransitionTarget
   /**
@@ -158,6 +159,21 @@ const originTransition = useOriginTransition({
   animated: () => animated,
 })
 
+const { shouldReduceMotion } = useReducedMotion()
+
+function getPanel(element: Element) {
+  return element.querySelector<HTMLElement>('.m-backdrop-content > *') ?? element
+}
+
+/**
+ * Without an origin, the panel does not grow: the CSS transition of `transitionName` runs, or only its fade.
+ * On enter, the classes are set before the element is in the page: its first styles are the ones of the transition.
+ */
+function setPanelTransition(element: Element, grows: boolean) {
+  element.classList.toggle('--grow', grows)
+  element.classList.toggle('--fade', !animated || shouldReduceMotion.value)
+}
+
 function getFadeDuration(element: Element) {
   const durations = getComputedStyle(element).transitionDuration.split(',')
 
@@ -173,6 +189,13 @@ function getFadeDuration(element: Element) {
  */
 function runPanelTransition(phase: 'enter' | 'leave', element: Element, done: () => void) {
   const panel = element.querySelector<HTMLElement>('.m-backdrop-content > *')
+
+  if (!element.classList.contains('--grow')) {
+    const isEnter = phase === 'enter'
+    setTimeout(done, Math.max(getFadeDuration(element), isEnter && panel ? getFadeDuration(panel) : 0))
+    return
+  }
+
   const fadeDuration = getFadeDuration(element)
 
   let pending = panel ? 2 : 1
@@ -194,16 +217,27 @@ function runPanelTransition(phase: 'enter' | 'leave', element: Element, done: ()
   else
     finish()
 
-  if (panel)
-    originTransition[phase](panel, finish)
+  if (panel) {
+    originTransition[phase](panel, () => {
+      // Its animation is over before the veil: it must not show up again in the meantime
+      if (phase === 'leave' && !isSync)
+        panel.style.opacity = '0'
+
+      finish()
+    })
+  }
 
   isSync = false
 }
 
 const transitionHooks = computed(() => growFromOrigin
   ? {
+      onBeforeEnter: (element: Element) => setPanelTransition(element, originTransition.prepareEnter(getPanel(element))),
       onEnter: (element: Element, done: () => void) => runPanelTransition('enter', element, done),
-      onLeave: (element: Element, done: () => void) => runPanelTransition('leave', element, done),
+      onLeave: (element: Element, done: () => void) => {
+        setPanelTransition(element, originTransition.canLeaveToOrigin(getPanel(element)))
+        runPanelTransition('leave', element, done)
+      },
     }
   : {})
 
@@ -384,7 +418,7 @@ defineExpose({
         ref="backdrop"
         class="m-backdrop --present m-reset-css maz:fixed maz:inset-0 maz:z-default-backdrop maz:bg-overlay/25 maz:backdrop-blur-sm"
         v-bind="$attrs"
-        :class="[backdropClass, variant && `--variant-${variant}`, { '--persistent': persistent, '--grow': growFromOrigin }]"
+        :class="[backdropClass, variant && `--variant-${variant}`, { '--persistent': persistent }]"
       >
         <div
           :role="hasOwnDialogRole ? 'dialog' : undefined"
@@ -542,8 +576,8 @@ html.--backdrop-present.--has-scrollbar {
     transform: translateY(100%);
   }
 
-  &.modal-anim-enter-from:not(.--grow) .m-backdrop-content > *,
-  &.modal-anim-leave-to:not(.--grow) .m-backdrop-content > * {
+  &.modal-anim-enter-from:not(.--grow, .--fade) .m-backdrop-content > *,
+  &.modal-anim-leave-to:not(.--grow, .--fade) .m-backdrop-content > * {
     transform: scale(0.5);
   }
 

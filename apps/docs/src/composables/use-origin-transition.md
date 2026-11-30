@@ -69,9 +69,9 @@ function open(event: MouseEvent) {
 }
 ```
 
-Without an origin, the element under the last `pointerdown` is used (a button, a link... when the pointerdown is less than one second old). This works when a dialog is opened by code after a click. [useDialog](./use-dialog) and MazDialog will pass their trigger.
+Without an origin, the button, the link or the image under the last `pointerdown` is used (when the pointerdown is less than one second old). This works when a dialog is opened by code after a click. [useDialog](./use-dialog) and MazDialog will pass their trigger.
 
-The element is opaque early on enter, so its growth from the origin is seen. On leave it takes the same time, eases in and out, and stays opaque until it reaches its origin. It goes back to its origin on leave if this one is still in the page and visible. Otherwise it fades and scales to `0.97`.
+The element is opaque early on enter, so its growth from the origin is seen. On leave it takes the same time, eases in and out, and stays opaque until it reaches its origin. It goes back to its origin on leave if this one is still in the page and visible (for an event, its target). Otherwise it fades and scales to `0.97`. To run your own exit in that case, check `canLeaveToOrigin(el)`, and `prepareEnter(el)` in `@before-enter`: both tell whether there is an origin to grow from.
 
 ## Reduced motion
 
@@ -90,6 +90,8 @@ function useOriginTransition(options?: {
 }): {
   enter: (el: Element, done: () => void) => void
   leave: (el: Element, done: () => void) => void
+  prepareEnter: (el: Element) => boolean
+  canLeaveToOrigin: (el: Element) => boolean
   setOrigin: (origin: OriginTransitionOrigin | undefined) => void
   captureLastPointer: () => void
 }
