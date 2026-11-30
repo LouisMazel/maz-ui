@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
 }
 
 .m-carousel__items {
-  @apply maz:scroll-smooth maz:scrollbar-thin maz:scrollbar-thumb-surface-600 maz:scrollbar-track-transparent;
+  @apply maz:scroll-smooth maz:scrollbar-themed;
 
   &::-webkit-scrollbar {
     inline-size: 0.1875rem;
@@ -410,8 +410,7 @@ onBeforeUnmount(() => {
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply maz:bg-surface-600 maz:dark:bg-surface-400;
-
+    background-color: color-mix(in oklab, currentcolor 28%, transparent);
     border-radius: 1000px;
   }
 }

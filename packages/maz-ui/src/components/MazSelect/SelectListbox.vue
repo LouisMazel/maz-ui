@@ -431,7 +431,7 @@ defineExpose({
 .m-select-list__scroll-wrapper {
   @apply maz:relative maz:flex maz:flex-1 maz:flex-col maz:gap-[var(--maz-menu-gap,0.25rem)] maz:overflow-auto maz:scrollbar-themed maz:p-[var(--maz-menu-padding,0.5rem)];
 
-  /* Custom scrollbar for webkit browsers (Chrome, Safari, Edge) */
+  /* Browsers without `scrollbar-color` (Safari before 18.2) */
   &::-webkit-scrollbar {
     inline-size: 0.1875rem;
   }
@@ -441,13 +441,9 @@ defineExpose({
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply maz:bg-surface-600 maz:dark:bg-surface-400;
-
+    background-color: color-mix(in oklab, currentcolor 28%, transparent);
     border-radius: 1000px;
   }
-
-  /* Modern CSS for all browsers (fallback) */
-  @apply maz:scrollbar-thin maz:scrollbar-track-transparent maz:scrollbar-thumb-surface-600;
 }
 
 .m-select-list-optgroup {
