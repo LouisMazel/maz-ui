@@ -130,6 +130,7 @@ export class DialogHandler {
         // Only destroy if this entry is still the active one for this identifier
         if (this.activeDialogs.get(props.identifier) === entry) {
           destroy()
+          removeDialogFromState(props.identifier)
           this.activeDialogs.delete(props.identifier)
         }
       }, 700)
@@ -173,6 +174,7 @@ export class DialogHandler {
         }
         destroy()
         if (this.activeDialogs.get(props.identifier) === entry) {
+          removeDialogFromState(props.identifier)
           this.activeDialogs.delete(props.identifier)
         }
       },

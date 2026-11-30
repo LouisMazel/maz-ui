@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { MazBtnProps } from '../MazBtn.vue'
 import type { MazDialogConfirmInternalProps } from '../MazDialogConfirm.vue'
-import { ref } from 'vue'
+import { ref, toRaw } from 'vue'
 
 export interface MazDialogConfirmState {
   id: string
@@ -87,7 +87,7 @@ function responseDialog(type: 'accept' | 'reject', currentDialog: MazDialogConfi
   currentDialog.isActive = false
 
   setTimeout(() => {
-    removeDialogFromState(currentDialog.id)
+    dialogState.value = dialogState.value.filter(dialog => toRaw(dialog) !== toRaw(currentDialog))
   }, 500)
 
   return response
