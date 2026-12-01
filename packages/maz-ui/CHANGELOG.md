@@ -1,5 +1,44 @@
 # Change Log
 
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+### 🚀 Features
+
+- **maz-ui:** Add the `start-actions` slot to MazListItem ([9a3d2c24b](https://github.com/LouisMazel/maz-ui/commit/9a3d2c24b))
+
+  Put a checkbox or a favorite button at the start of a clickable, collapsible or link row: the slot is outside of the clickable element, so a click on it does not trigger the row. See [Selectable rows](https://maz-ui.com/components/maz-list#selectable-rows).
+
+### 🩹 Fixes
+
+- **maz-ui:** A MazDialogConfirm opened just after the answer to another one with the same identifier is no longer removed ([ee64c03cc](https://github.com/LouisMazel/maz-ui/commit/ee64c03cc))
+- **maz-ui:** Hide the native arrows of MazInputNumber ([dcd1cd7e2](https://github.com/LouisMazel/maz-ui/commit/dcd1cd7e2))
+
+  They were always visible in Safari, and on hover and focus in Chrome.
+
+- **maz-ui:** Make the scrollbars of MazCarousel and MazSelect visible in light and dark mode ([383b3d542](https://github.com/LouisMazel/maz-ui/commit/383b3d542))
+
+  They use the `scrollbar-themed` utility, like the other scrollable components.
+
+- **maz-ui:** MazTicker fades on any background, loops without a jump and fills its width ([4eda5234d](https://github.com/LouisMazel/maz-ui/commit/4eda5234d))
+
+  - The edges become transparent instead of being covered with the surface color, so the fade works on any background
+  - The `overlay-start` and `overlay-end` slots replace the fade of their edge, and the `.m-ticker-overlay` elements only exist with these slots
+  - The loop no longer jumps by one `gap` at each turn
+  - The scrolling area takes all the space available, and copies are added when the content is too short: `repeat` is now a minimum
+
+- **maz-ui:** Component type resolve for vite ([d440df7ba](https://github.com/LouisMazel/maz-ui/commit/d440df7ba))
+- **maz-ui:** MazAlert aligns its icon and close button with the first line of text ([b96a88ede](https://github.com/LouisMazel/maz-ui/commit/b96a88ede))
+
+### 🧪 Tests
+
+- **maz-ui:** Freeze the clock of the MazLightbox drag tests ([fc5519186](https://github.com/LouisMazel/maz-ui/commit/fc5519186))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.4 (2026-11-29)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)

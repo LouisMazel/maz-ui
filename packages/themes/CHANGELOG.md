@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+### 🩹 Fixes
+
+- **themes:** Apply the `colorMode` option before the first paint ([5b318fcb1](https://github.com/LouisMazel/maz-ui/commit/5b318fcb1))
+
+  With `colorMode: 'dark'` or `'light'`, a visitor who has not chosen a color mode gets this mode: the blocking script no longer replaces it with the system preference, which also broke the hydration. `auto` still follows the system.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.4 (2026-11-29)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)

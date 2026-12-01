@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+### 🧪 Tests
+
+- **mcp:** Cover the dynamic and indirect presets ([53c2f093b](https://github.com/LouisMazel/maz-ui/commit/53c2f093b))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.4 (2026-11-29)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)
