@@ -182,6 +182,7 @@ const contentId = computed(() => `m-alert-content-${instanceId}`)
 
 const hasTitle = computed(() => !!title || !!slots.title)
 const hasContent = computed(() => !!content || !!slots.default)
+const firstLineClass = computed(() => hasTitle.value ? 'maz:type-title-4' : 'maz:type-body')
 
 const colorStyles = computed<CSSProperties>(() => ({
   '--m-alert-bg': `var(--maz-${color})`,
@@ -234,7 +235,7 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
       },
     ]"
   >
-    <div v-if="hasIcon" class="m-alert-icon maz:flex maz:shrink-0 maz:flex-center" aria-hidden="true">
+    <div v-if="hasIcon" class="m-alert-icon maz:flex maz:min-h-lh maz:shrink-0 maz:flex-center" :class="firstLineClass" aria-hidden="true">
       <MazDrawnIcon
         v-if="drawnIcon"
         :name="drawnIcon"
@@ -248,28 +249,31 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
       />
     </div>
 
-    <div class="m-alert-body maz:flex maz:flex-1 maz:flex-col maz:gap-1">
-      <p v-if="hasTitle" :id="headingId" class="m-alert-title maz:m-0 maz:type-title-4">
-        <!-- @slot Title slot - overrides title prop -->
-        <slot name="title">
-          {{ title }}
-        </slot>
-      </p>
-      <div v-if="hasContent" :id="contentId" class="m-alert-content maz:type-body">
-        <!-- @slot Default slot for alert content - overrides content prop -->
-        <slot>{{ content }}</slot>
+    <div class="maz:flex maz:flex-1 maz:items-start maz:gap-3 maz:self-center">
+      <div class="m-alert-body maz:flex maz:flex-1 maz:flex-col maz:gap-1">
+        <p v-if="hasTitle" :id="headingId" class="m-alert-title maz:m-0 maz:type-title-4">
+          <!-- @slot Title slot - overrides title prop -->
+          <slot name="title">
+            {{ title }}
+          </slot>
+        </p>
+        <div v-if="hasContent" :id="contentId" class="m-alert-content maz:type-body">
+          <!-- @slot Default slot for alert content - overrides content prop -->
+          <slot>{{ content }}</slot>
+        </div>
       </div>
-    </div>
 
-    <button
-      v-if="dismissible"
-      type="button"
-      class="m-alert-close maz:inline-flex maz:shrink-0 maz:cursor-pointer maz:rounded-sm maz:border-0 maz:bg-transparent maz:p-1 maz:text-inherit maz:opacity-70 maz:focus-ring maz:hover:opacity-100"
-      :aria-label="t('aria.close')"
-      @click="dismiss"
-    >
-      <MazIcon :icon="MazXMark" size="sm" aria-hidden="true" />
-    </button>
+      <button
+        v-if="dismissible"
+        type="button"
+        class="m-alert-close maz:my-[calc((1lh-1.75rem)/2)] maz:inline-flex maz:shrink-0 maz:cursor-pointer maz:rounded-sm maz:border-0 maz:bg-transparent maz:p-1 maz:text-inherit maz:opacity-70 maz:focus-ring maz:hover:opacity-100"
+        :class="firstLineClass"
+        :aria-label="t('aria.close')"
+        @click="dismiss"
+      >
+        <MazIcon :icon="MazXMark" size="sm" aria-hidden="true" />
+      </button>
+    </div>
   </div>
 </template>
 
