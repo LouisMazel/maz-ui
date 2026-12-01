@@ -47,7 +47,10 @@
     },
     "./components/types": {
       "monorepo:dev": "./src/components/types.ts",
-      "types": "./dist/components/types.d.mts"
+      "types": "./dist/components/types.d.mts",
+      "import": "./dist/components/types.js",
+      "module": "./dist/components/types.js",
+      "default": "./dist/components/types.js"
     },
     "./components/*": {
       "monorepo:dev": "./src/components/*.vue",
@@ -328,7 +331,10 @@
         "default": "./dist/components/index.js"
       },
       "./components/types": {
-        "types": "./dist/components/types.d.mts"
+        "types": "./dist/components/types.d.mts",
+        "import": "./dist/components/types.js",
+        "module": "./dist/components/types.js",
+        "default": "./dist/components/types.js"
       },
       "./components/*": {
         "types": "./dist/components/*.vue.d.mts",
