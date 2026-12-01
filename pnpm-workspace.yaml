@@ -9,7 +9,7 @@ minimumReleaseAgeExclude:
   - '@tsconfig/node22@22.0.7'
   - '@vitejs/plugin-vue@6.0.11'
   - glob@14.0.6
-  - '@relizy/core@2.6.0-beta.3'
+  - '@relizy/core@2.6.0-beta.11'
   - '@vue/compiler-core@3.5.46'
   - '@vue/compiler-dom@3.5.46'
   - '@vue/compiler-sfc@3.5.46'
