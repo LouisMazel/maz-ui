@@ -214,15 +214,59 @@ function getOriginState(resolved: ResolvedOrigin | null, el: Element, rect: DOMR
 
   const dx = originRect.left - rect.left
   const dy = originRect.top - rect.top
+  const scaleX = originRect.width / rect.width
+  const scaleY = originRect.height / rect.height
+  const borderRadius = getScaledBorderRadius(resolved.element, originRect, scaleX, scaleY)
 
   return {
     hidden: {
-      transform: `translate(${dx}px, ${dy}px) scale(${originRect.width / rect.width}, ${originRect.height / rect.height})`,
+      transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`,
       opacity: '0',
-      borderRadius: getComputedStyle(resolved.element).borderRadius,
+      ...(borderRadius && { borderRadius }),
     },
     origin: '0 0',
   }
+}
+
+function toPx(value: string, size: number): number {
+  const number = Number.parseFloat(value)
+  if (value.endsWith('%'))
+    return number * size / 100
+
+  return value.endsWith('px') || number === 0 ? number : Number.NaN
+}
+
+/**
+ * Border radius of the origin for the element at its full size, scaled down to the origin: each corner
+ * reduced like the browser does when the corners overlap (a `9999px` pill keeps half of its smaller side),
+ * then divided by the scale of each axis. `undefined` when a radius cannot be read in px or % (`calc()`).
+ */
+function getScaledBorderRadius(origin: Element, { width, height }: DOMRect, scaleX: number, scaleY: number): string | undefined {
+  const style = getComputedStyle(origin)
+  const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
+    .map((value) => {
+      const [horizontal = '0px', vertical = horizontal] = (value || '0px').trim().split(/\s+/)
+      return [toPx(horizontal, width), toPx(vertical, height)] as const
+    })
+
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners
+  if (!topLeft || !topRight || !bottomRight || !bottomLeft || corners.flat().some(Number.isNaN))
+    return undefined
+
+  const factor = Math.min(
+    1,
+    width / (topLeft[0] + topRight[0]),
+    width / (bottomLeft[0] + bottomRight[0]),
+    height / (topLeft[1] + bottomLeft[1]),
+    height / (topRight[1] + bottomRight[1]),
+  )
+
+  const toScaledPx = (radius: number, scale: number) => `${Math.round(radius * factor / scale * 1000) / 1000}px`
+  const horizontal = corners.map(([radius]) => toScaledPx(radius, scaleX))
+  const vertical = corners.map(([, radius]) => toScaledPx(radius, scaleY))
+  const uniform = new Set(horizontal).size === 1 && new Set(vertical).size === 1
+
+  return uniform ? `${horizontal[0]} / ${vertical[0]}` : `${horizontal.join(' ')} / ${vertical.join(' ')}`
 }
 
 function getHiddenState(

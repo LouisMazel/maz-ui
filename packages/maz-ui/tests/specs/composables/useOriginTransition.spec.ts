@@ -110,7 +110,7 @@ describe('useOriginTransition', () => {
         expect(animation.keyframes[0]).toMatchObject({
           transform: 'translate(-200px, -100px) scale(0.1, 0.05)',
           opacity: '0',
-          borderRadius: '8px',
+          borderRadius: '80px / 160px',
         })
         expect(animation.keyframes.at(-1)).toMatchObject({ transform: 'none', opacity: '1', borderRadius: '16px' })
         expect(element.style.transformOrigin).toBe('0px 0px')
@@ -143,6 +143,55 @@ describe('useOriginTransition', () => {
 
         expect(element.getBoundingClientRect).toHaveBeenCalledTimes(1)
         expect(origin.getBoundingClientRect).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    describe('when the origin is a pill', () => {
+      it('then its radius is bounded to half of its smaller side and divided by the scale of each axis', () => {
+        const origin = createElement(rect(100, 100, 50, 20), '9999px')
+        const element = createElement(rect(300, 200, 500, 400))
+        const { result } = setup({ origin })
+
+        result.enter(element, vi.fn())
+
+        expect(lastAnimation().keyframes[0]).toMatchObject({ borderRadius: '100px / 200px' })
+      })
+    })
+
+    describe('when the origin has a percentage radius and different corners', () => {
+      it('then each corner is resolved on the origin and scaled', () => {
+        const origin = createElement(rect(100, 100, 50, 20), '50% 0 0 0')
+        const element = createElement(rect(300, 200, 500, 400))
+        const { result } = setup({ origin })
+
+        result.enter(element, vi.fn())
+
+        expect(lastAnimation().keyframes[0]).toMatchObject({ borderRadius: '250px 0px 0px 0px / 200px 0px 0px 0px' })
+      })
+    })
+
+    describe('when the rounded corners of the origin overlap on one side only', () => {
+      it('then all the corners are reduced by the same factor, like the browser does', () => {
+        const origin = createElement(rect(100, 100, 50, 20), '9999px 9999px 0 0')
+        const element = createElement(rect(300, 200, 600, 400))
+        const { result } = setup({ origin })
+
+        result.enter(element, vi.fn())
+
+        expect(lastAnimation().keyframes[0]).toMatchObject({ borderRadius: '240px 240px 0px 0px / 400px 400px 0px 0px' })
+      })
+    })
+
+    describe('when the radius of the origin is not in px nor %', () => {
+      it('then the hidden state has no radius', () => {
+        const origin = createElement(rect(100, 100, 50, 20))
+        origin.style.borderTopLeftRadius = 'calc(10% + 2px)'
+        const element = createElement(rect(300, 200, 500, 400))
+        const { result } = setup({ origin })
+
+        result.enter(element, vi.fn())
+
+        expect(lastAnimation().keyframes[0]).not.toHaveProperty('borderRadius')
       })
     })
 

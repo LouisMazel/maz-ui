@@ -51,6 +51,32 @@ const { enter, leave } = useOriginTransition({ origin: () => button.value?.$el }
 
 `done` is always called once, and the exit is shorter than the entrance (70 %). Closing during the entrance starts from where the element is, with no jump.
 
+### From a round trigger
+
+A round trigger (a `fab` button or `rounded-size="full"`) gives its shape to the start of the animation: the panel starts round and becomes a rectangle as it grows, it is never a disc.
+
+<div class="origin-demo">
+  <MazBtn ref="originRoundDemoButton" fab icon="plus" :aria-label="originRoundDemoOpen ? 'Close the panel' : 'Open the panel'" @click="originRoundDemoOpen = !originRoundDemoOpen" />
+
+  <Transition :css="false" @enter="originRoundDemo.enter" @leave="originRoundDemo.leave">
+    <div v-if="originRoundDemoOpen" class="origin-demo-panel">
+      This panel grows from the round button and goes back into it.
+    </div>
+  </Transition>
+</div>
+
+```vue
+<template>
+  <MazBtn ref="button" fab icon="plus" aria-label="Open the panel" @click="isOpen = !isOpen" />
+
+  <Transition :css="false" @enter="enter" @leave="leave">
+    <div v-if="isOpen" class="rounded-lg bg-surface-400 p-4">
+      This panel grows from the round button.
+    </div>
+  </Transition>
+</template>
+```
+
 ## The origin
 
 `origin` is one of:
@@ -127,6 +153,10 @@ import { useOriginTransition } from 'maz-ui/composables/useOriginTransition'
 const originDemoOpen = ref(false)
 const originDemoButton = useTemplateRef('originDemoButton')
 const originDemo = useOriginTransition({ origin: () => originDemoButton.value?.$el })
+
+const originRoundDemoOpen = ref(false)
+const originRoundDemoButton = useTemplateRef('originRoundDemoButton')
+const originRoundDemo = useOriginTransition({ origin: () => originRoundDemoButton.value?.$el })
 </script>
 
 <style>
