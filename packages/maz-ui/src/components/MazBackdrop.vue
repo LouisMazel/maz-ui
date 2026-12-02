@@ -4,6 +4,7 @@ import type { OriginTransitionTarget } from '../composables/useOriginTransition.
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useOriginTransition } from '../composables/useOriginTransition.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
+import { useScrollLock } from '../composables/useScrollLock.ts'
 import { getFocusableElements, trapTabKey } from '../utils/focusable.ts'
 import { holdInertBackground, releaseInertBackground } from '../utils/inertBackground.ts'
 import { addOverlayLayer, isTopOverlayLayer, removeOverlayLayer } from '../utils/overlayLayers.ts'
@@ -46,29 +47,18 @@ const emits = defineEmits<{
 
 const MODAL_OPENED_CLASS = '--backdrop-present'
 
-function getScrollbarWidth() {
-  return window.innerWidth - document.documentElement.clientWidth
-}
+const scrollLock = useScrollLock()
 
 function addClassToDocument() {
-  const scrollbarWidth = getScrollbarWidth()
-
-  if (scrollbarWidth > 0) {
-    document.documentElement.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
-    document.documentElement.classList.add('--has-scrollbar')
-  }
-
+  scrollLock.lock()
   document.documentElement.classList.add(MODAL_OPENED_CLASS)
 }
 
 function removeClassFromDocument() {
-  const backdropPresents = document.querySelector('.m-backdrop.--present')
+  scrollLock.unlock()
 
-  if (!backdropPresents) {
+  if (!document.querySelector('.m-backdrop.--present'))
     document.documentElement.classList.remove(MODAL_OPENED_CLASS)
-    document.documentElement.classList.remove('--has-scrollbar')
-    document.documentElement.style.removeProperty('--scrollbar-width')
-  }
 }
 
 export interface MazBackdropProps {
@@ -464,10 +454,6 @@ defineExpose({
 html.--backdrop-present {
   overflow-y: hidden;
   block-size: 100vh !important;
-}
-
-html.--backdrop-present.--has-scrollbar {
-  padding-inline-end: var(--scrollbar-width);
 }
 </style>
 

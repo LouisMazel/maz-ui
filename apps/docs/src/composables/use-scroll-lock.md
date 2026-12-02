@@ -69,9 +69,10 @@ const { lock, unlock } = useScrollLock(panel)
 ## Behavior
 
 - The default target is the page (`document.documentElement`).
-- The width of the scrollbar is kept as a `padding-inline-end`: the content does not move. It is also set as `--scrollbar-width`, for your fixed elements.
+- The space of the scrollbar is kept with `scrollbar-gutter: stable`: neither the content nor the fixed elements (a header, a nav bar) move. The strip of the scrollbar stays empty while the scroll is locked.
+- In browsers without `scrollbar-gutter` (Safari before 18.2), the width of the scrollbar is kept as a `padding-inline-end` and set as `--scrollbar-width`: add it to the padding of your fixed elements.
 - Several locks can be held at once on the same element: it scrolls again when the last one is released.
-- The lock is released when the component is unmounted. The previous `overflow` and padding are restored.
+- The lock is released when the component is unmounted. The previous `overflow`, `scrollbar-gutter` and padding are restored.
 - On the server, nothing is locked.
 
 ## Types

@@ -140,7 +140,7 @@ describe('given an open backdrop', () => {
       getWrapper({ modelValue: true, growFromOrigin: false })
       await nextTick()
 
-      expect(document.documentElement.classList.contains('--has-scrollbar')).toBe(false)
+      expect(document.documentElement.style.scrollbarGutter).toBe('')
       expect(document.documentElement.classList.contains('--backdrop-present')).toBe(true)
 
       delete (document.documentElement as Partial<HTMLElement>).clientWidth
@@ -148,16 +148,41 @@ describe('given an open backdrop', () => {
   })
 
   describe('when the page has a scrollbar', () => {
-    it('then its width is exposed', async () => {
+    it('then its space is kept, so nothing moves', async () => {
       Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: globalThis.innerWidth - 15 })
+      vi.spyOn(CSS, 'supports').mockReturnValue(true)
 
       getWrapper({ modelValue: true, growFromOrigin: false })
       await nextTick()
 
-      expect(document.documentElement.classList.contains('--has-scrollbar')).toBe(true)
-      expect(document.documentElement.style.getPropertyValue('--scrollbar-width')).toBe('15px')
+      expect(document.documentElement.style.scrollbarGutter).toBe('stable')
+      expect(document.documentElement.style.overflow).toBe('hidden')
 
       delete (document.documentElement as Partial<HTMLElement>).clientWidth
+    })
+  })
+
+  describe('when two backdrops are open and the first one closes', () => {
+    it('then the page stays locked until the last one closes', async () => {
+      Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: globalThis.innerWidth - 15 })
+      vi.spyOn(CSS, 'supports').mockReturnValue(true)
+      const first = getWrapper({ modelValue: true, growFromOrigin: false })
+      const second = getWrapper({ modelValue: true, growFromOrigin: false })
+      await nextTick()
+
+      await first.setProps({ modelValue: false })
+      await nextTick()
+
+      expect(document.documentElement.style.scrollbarGutter).toBe('stable')
+      expect(document.documentElement.classList.contains('--backdrop-present')).toBe(true)
+
+      await second.setProps({ modelValue: false })
+      await nextTick()
+
+      expect(document.documentElement.style.scrollbarGutter).toBe('')
+      expect(document.documentElement.style.overflow).toBe('')
+      delete (document.documentElement as Partial<HTMLElement>).clientWidth
+      vi.restoreAllMocks()
     })
   })
 

@@ -9,6 +9,7 @@ interface LockedElement {
   count: number
   overflow: string
   paddingInlineEnd: string
+  scrollbarGutter: string
 }
 
 const lockedElements = new Map<HTMLElement, LockedElement>()
@@ -22,6 +23,10 @@ function toElement(value: ScrollLockTarget): HTMLElement | undefined {
     : value
 }
 
+function supportsScrollbarGutter() {
+  return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('scrollbar-gutter', 'stable')
+}
+
 function lockElement(element: HTMLElement) {
   const locked = lockedElements.get(element)
 
@@ -30,21 +35,31 @@ function lockElement(element: HTMLElement) {
     return
   }
 
+  const style = getComputedStyle(element)
   const isPage = element === document.documentElement
   const scrollbarWidth = isPage
     ? window.innerWidth - element.clientWidth
-    : element.offsetWidth - element.clientWidth
+    : element.offsetWidth - element.clientWidth - (Number.parseFloat(style.borderLeftWidth) || 0) - (Number.parseFloat(style.borderRightWidth) || 0)
 
-  lockedElements.set(element, { count: 1, overflow: element.style.overflow, paddingInlineEnd: element.style.paddingInlineEnd })
+  const { overflow, paddingInlineEnd, scrollbarGutter } = element.style
+  lockedElements.set(element, { count: 1, overflow, paddingInlineEnd, scrollbarGutter })
   element.style.overflow = 'hidden'
 
-  // The scrollbar disappears: the padding keeps the content in place
-  if (scrollbarWidth > 0) {
-    const currentPadding = Number.parseFloat(getComputedStyle(element).paddingInlineEnd) || 0
+  // Nothing to keep: no scrollbar, or a gutter already reserved by the page
+  if (scrollbarWidth <= 0 || style.scrollbarGutter?.includes('stable'))
+    return
 
-    element.style.paddingInlineEnd = `${currentPadding + scrollbarWidth}px`
-    element.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
+  // The space of the scrollbar stays: neither the content nor the fixed elements move
+  if (supportsScrollbarGutter()) {
+    element.style.scrollbarGutter = 'stable'
+    return
   }
+
+  // Older browsers: the padding keeps the content in place, the fixed elements use `--scrollbar-width`
+  const currentPadding = Number.parseFloat(style.paddingInlineEnd) || 0
+
+  element.style.paddingInlineEnd = `${currentPadding + scrollbarWidth}px`
+  element.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
 }
 
 function unlockElement(element: HTMLElement) {
@@ -60,14 +75,15 @@ function unlockElement(element: HTMLElement) {
 
   element.style.overflow = locked.overflow
   element.style.paddingInlineEnd = locked.paddingInlineEnd
+  element.style.scrollbarGutter = locked.scrollbarGutter
   element.style.removeProperty('--scrollbar-width')
   lockedElements.delete(element)
 }
 
 /**
  * Locks the scroll of the page (by default) or of an element: a mobile menu, an overlay, a fullscreen panel.
- * The width of the scrollbar is kept as a padding, so the content does not move, and exposed as `--scrollbar-width`
- * for the fixed elements. Several locks can be held at once: the page scrolls again when the last one is released,
+ * The space of the scrollbar is kept with `scrollbar-gutter: stable`, so neither the content nor the fixed elements move.
+ * In browsers without `scrollbar-gutter`, it is kept as a padding and exposed as `--scrollbar-width` for the fixed elements. Several locks can be held at once: the page scrolls again when the last one is released,
  * and a lock is released when its component unmounts.
  */
 export function useScrollLock(target?: MaybeRefOrGetter<ScrollLockTarget>, initialValue = false) {
