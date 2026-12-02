@@ -6,6 +6,7 @@
 version: 2
 updates:
   - package-ecosystem: npm # See documentation for possible values
+    open-pull-requests-limit: 0
     directory: / # Location of package manifests
     target-branch: develop
     schedule:
