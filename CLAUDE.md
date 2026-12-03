@@ -79,6 +79,7 @@ Within individual packages (e.g., `packages/maz-ui/`):
 - Complex components have dedicated subdirectories (e.g., `MazDatePicker/`, `MazInputPhoneNumber/`)
 - All components support theming via CSS custom properties
 - Components follow a consistent size/color system (`MazSize`, `MazColor` types)
+- Component styles are Tailwind classes in the template first (shared between components and purged), states included as variants (`maz:hover:`, `maz:group-hover:`, `maz:data-[state=open]:`, `maz:dark:`); the `<style>` keeps only what a class cannot express (keyframes, transitions on `--maz-motion-*`, `:deep()` on slot or `v-html` content), with `@apply` where possible, and never sets a property that a class of the same element already sets (`tests/specs/components/style-conflicts.spec.ts` checks it).
 
 ### Testing
 
