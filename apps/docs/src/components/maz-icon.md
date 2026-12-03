@@ -139,6 +139,13 @@ When the URL fetch fails or the name is unknown, an `error` event is emitted and
 
 ## Sizing
 
+Without `size`, the icon takes the font size of its text (`1em`): size it with a text class (`text-xl`) or the `size` prop. The size classes (`size-6`, `w-6`) have no effect.
+
+```vue
+<MazIcon icon="star" class="text-xl" />
+<MazIcon icon="star" size="1.5rem" />
+```
+
 ### Predefined sizes (`'xs' | 'sm' | 'md' | 'lg' | 'xl'`)
 
 <ComponentDemo>
