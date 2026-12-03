@@ -11,6 +11,8 @@ pnpm -F nuxt-app test:visual          # compare with the baselines
 pnpm -F nuxt-app test:visual:update   # rewrite the baselines
 ```
 
+The same baselines must pass with the components in their opt-in cascade layer: `MAZ_UI_COMPONENTS_LAYER=1 pnpm -F nuxt-app test:visual` (stop a preview server already running on the port first, it is reused).
+
 The config builds and previews the app (`nuxi build` then `nuxi preview` on port 3401, `VISUAL_PORT` to change it); a server already running on that port is reused. Build the packages first (`pnpm build:packages`) so the app sees the current maz-ui.
 
 First time: `pnpm -F nuxt-app exec playwright install chromium`.
