@@ -201,13 +201,14 @@ watch(
 
     if (isActive.value && element)
       menu?.setActive(element)
+    else
+      menu?.unsetActive(element)
   },
   { flush: 'post' },
 )
 
 onBeforeUnmount(() => {
-  if (isActive.value)
-    menu?.setActive(undefined)
+  menu?.unsetActive(getButtonElement())
 })
 
 const hasPill = computed(() => isActive.value && !!menu?.hasPill.value)
