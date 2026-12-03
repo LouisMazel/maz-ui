@@ -1,11 +1,10 @@
-const DEFAULT_OPTIONS: Intl.NumberFormatOptions = {
-  minimumFractionDigits: 2,
-}
+const DEFAULT_MINIMUM_FRACTION_DIGITS = 2
 
 export function formatNumber(number: number | string, locale: string, options?: Intl.NumberFormatOptions): string {
-  const filterOptions = {
-    ...DEFAULT_OPTIONS,
-    ...options,
+  const filterOptions: Intl.NumberFormatOptions = { ...options }
+
+  if (!options || !('minimumFractionDigits' in options)) {
+    filterOptions.minimumFractionDigits = Math.min(DEFAULT_MINIMUM_FRACTION_DIGITS, options?.maximumFractionDigits ?? DEFAULT_MINIMUM_FRACTION_DIGITS)
   }
 
   if (number === undefined) {
