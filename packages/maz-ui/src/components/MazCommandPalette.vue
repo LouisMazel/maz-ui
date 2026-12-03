@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FuzzySearchResult } from '@maz-ui/utils/helpers/fuzzySearch'
+import type { FuzzySearchResult, FuzzySearchSegment } from '@maz-ui/utils/helpers/fuzzySearch'
 import type { CSSProperties } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { MazIconLike } from '../composables/useMazIconProps.ts'
@@ -46,6 +46,8 @@ export interface MazCommandPaletteGroup {
   items: MazCommandPaletteItem[]
 }
 
+export type MazCommandPaletteSortGroups = 'order' | 'relevance'
+
 export interface MazCommandPaletteProps {
   /**
    * The groups of commands
@@ -78,6 +80,16 @@ export interface MazCommandPaletteProps {
    */
   animated?: boolean
   /**
+   * Maximum number of commands shown per group, with or without a search (`0` or less: no limit)
+   * @default undefined
+   */
+  groupLimit?: number
+  /**
+   * Order of the groups when something is typed: `order` keeps the order of `groups`, `relevance` puts the group of the best match first
+   * @default 'order'
+   */
+  sortGroups?: MazCommandPaletteSortGroups
+  /**
    * Id of the palette
    */
   id?: string
@@ -94,6 +106,8 @@ const {
   closeOnSelect = true,
   maxWidth = '40rem',
   animated = true,
+  groupLimit,
+  sortGroups = 'order',
   id,
 } = defineProps<MazCommandPaletteProps>()
 
@@ -115,8 +129,13 @@ defineSlots<{
    * Replaces the content of a command
    * @binding {MazCommandPaletteItem} item the command
    * @binding {boolean} is-active `true` when the command is highlighted
+   * @binding {FuzzySearchSegment[]} segments the label cut in pieces, the typed letters have `match: true` (`[{ text, match }]`)
    */
-  item?: (props: { item: MazCommandPaletteItem, isActive: boolean }) => unknown
+  item?: (props: { item: MazCommandPaletteItem, isActive: boolean, segments: FuzzySearchSegment[] }) => unknown
+  /**
+   * Shown at the bottom of the window, under the list (keyboard help...)
+   */
+  footer?: () => unknown
   /**
    * Shown when no command matches
    * @binding {string} query the text typed
@@ -179,7 +198,10 @@ const visibleGroups = computed<VisibleGroup[]>(() => {
   const hasQuery = !!query.value.trim()
   let index = 0
 
-  return groups
+  const limit = groupLimit !== undefined && groupLimit > 0 ? Math.floor(groupLimit) : Number.POSITIVE_INFINITY
+  const bestRank = (items: MazCommandPaletteItem[]) => ranking.get(items[0]!)!
+
+  const matched = groups
     .map((group) => {
       const items = group.items.filter(item => ranking.has(item))
 
@@ -189,6 +211,12 @@ const visibleGroups = computed<VisibleGroup[]>(() => {
       return { label: group.label, items }
     })
     .filter(group => group.items.length > 0)
+
+  if (hasQuery && sortGroups === 'relevance')
+    matched.sort((first, second) => bestRank(first.items) - bestRank(second.items))
+
+  return matched
+    .map(group => ({ label: group.label, items: group.items.slice(0, limit) }))
     .map(group => ({
       label: group.label,
       items: group.items.map(item => ({ item, index: index++ })),
@@ -210,6 +238,9 @@ function getSegments(item: MazCommandPaletteItem) {
     ? highlightMatches(item.label, match.indexes)
     : [{ text: item.label, match: false }]
 }
+
+/** Cut once per search, not at each render (the highlighted command changes with the keyboard) */
+const segmentsByItem = computed(() => new Map(flatItems.value.map(item => [item, getSegments(item)])))
 
 function isEnabled(item: MazCommandPaletteItem | undefined) {
   return !!item && !item.disabled
@@ -465,8 +496,9 @@ defineExpose({
               @slot Replaces the content of a command
               @binding {MazCommandPaletteItem} item the command
               @binding {boolean} is-active `true` when the command is highlighted
+              @binding {FuzzySearchSegment[]} segments the label cut in pieces, the typed letters have `match: true` (`[{ text, match }]`)
             -->
-            <slot name="item" :item :is-active="activeIndex === index">
+            <slot name="item" :item :is-active="activeIndex === index" :segments="segmentsByItem.get(item) ?? []">
               <MazIcon
                 v-if="resolveMazIconProps(item.icon, { size: '1.25rem' })"
                 v-bind="resolveMazIconProps(item.icon, { size: '1.25rem' })"
@@ -474,7 +506,7 @@ defineExpose({
               />
               <span class="maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
                 <span class="maz:truncate">
-                  <template v-for="(segment, segmentIndex) in getSegments(item)" :key="segmentIndex">
+                  <template v-for="(segment, segmentIndex) in segmentsByItem.get(item)" :key="segmentIndex">
                     <mark v-if="segment.match" class="m-command-palette__mark">{{ segment.text }}</mark>
                     <template v-else>{{ segment.text }}</template>
                   </template>
@@ -493,6 +525,11 @@ defineExpose({
           {{ emptyText }}
         </p>
       </slot>
+
+      <div v-if="$slots.footer" class="m-command-palette__footer maz:border-t maz:border-divider maz:px-4 maz:py-2 maz:text-sm maz:text-muted">
+        <!-- @slot Shown at the bottom of the window, under the list (keyboard help...) -->
+        <slot name="footer" />
+      </div>
 
       <span class="maz:sr-only" role="status" aria-live="polite">{{ resultsText }}</span>
     </div>
