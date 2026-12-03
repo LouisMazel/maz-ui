@@ -3,9 +3,10 @@ import type { CSSProperties } from 'vue'
 import type { MazColor, MazColorOrFree, MazFillVariant, MazNeutralColor, MazSize } from './types.ts'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, Text, useSlots } from 'vue'
+import { computed, Text } from 'vue'
 import { useGlobalConfig, useInstanceFillVariant } from '../composables/useGlobalConfig.ts'
 import { isFreeColor, resolveColorForeground } from '../utils/freeColor.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 import MazIcon from './MazIcon.vue'
 import MazRollingText from './MazRollingText.vue'
@@ -96,7 +97,7 @@ const emits = defineEmits<{
 
 const { t } = useTranslations()
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const NUMBER_PATTERN = /^-?\d+(?:\.\d+)?$/
 
 function getRollingValue() {

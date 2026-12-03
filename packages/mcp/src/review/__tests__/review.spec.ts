@@ -2,7 +2,7 @@ import type { Finding } from '../index.ts'
 
 import { join } from 'node:path'
 import { cleanTempDirs, createTempDir, getKnowledge, writeFile } from '../../__tests__/helpers.ts'
-import { dependsOnPackages, detectFramework, displayPath, expandPaths, findProjectRoot, isMazUiSource, MAX_REVIEWED_FILES, projectIconNames, reviewFiles } from '../files.ts'
+import { dependsOnPackages, detectFramework, displayPath, expandPaths, findProjectRoot, isMazUiSource, MAX_REVIEWED_FILES, projectComponentNames, projectIconNames, reviewFiles } from '../files.ts'
 import { countBySeverity, detectKind, filterBySeverity, formatFindings, reviewCode } from '../index.ts'
 
 function review(code: string, filename?: string): Finding[] {
@@ -311,6 +311,71 @@ describe('given the file helpers', () => {
       expect(projectIconNames(project, getKnowledge())?.registered).toBe(false)
       expect(findProjectRoot('/')).toBeUndefined()
       expect(projectIconNames('/', getKnowledge())).toBeUndefined()
+    })
+  })
+
+  describe('when a project has its own components named Maz*', () => {
+    const generated = [
+      'export {}',
+      'export const MazBtnRainbow: typeof import("../app/components/maz-ui/MazBtnRainbow.vue")[\'default\']',
+      'export const MazBtn: typeof import("../../node_modules/maz-ui/dist/components/MazBtn.vue")[\'default\']',
+      'export const MazCard: typeof import("../../../packages/maz-ui/src/components/MazCard.vue")[\'default\']',
+      'export const LazyMazBtnRainbow: LazyComponent<typeof import("../app/components/maz-ui/MazBtnRainbow.vue")[\'default\']>',
+      'export const AppHeader: typeof import("../app/components/AppHeader.vue")[\'default\']',
+    ].join('\n')
+
+    it('then the Nuxt generated types give the names, without the ones of maz-ui', () => {
+      const project = createTempDir()
+      writeFile(project, 'package.json', '{}')
+      writeFile(project, '.nuxt/components.d.ts', generated)
+
+      expect([...projectComponentNames(project, getKnowledge())!]).toEqual(['MazBtnRainbow'])
+    })
+
+    it('then the unplugin-vue-components types give the names', () => {
+      const project = createTempDir()
+      writeFile(project, 'package.json', '{}')
+      writeFile(project, 'components.d.ts', [
+        'declare module \'vue\' {',
+        '  export interface GlobalComponents {',
+        '    MazBtn: typeof import(\'maz-ui/components/MazBtn\')[\'default\']',
+        '    MazBtnRainbow: typeof import(\'./src/components/MazBtnRainbow.vue\')[\'default\']',
+        '  }',
+        '}',
+      ].join('\n'))
+
+      expect([...projectComponentNames(project, getKnowledge())!]).toEqual(['MazBtnRainbow'])
+    })
+
+    it('then the Maz*.vue files give the names without generated types, except the ones of maz-ui', () => {
+      const project = createTempDir()
+      writeFile(project, 'package.json', '{}')
+      writeFile(project, 'app/components/maz-ui/MazBtnRainbow.vue', '<template><div /></template>')
+      writeFile(project, 'app/components/MazBtn.vue', '<template><div /></template>')
+      writeFile(project, 'node_modules/x/MazOther.vue', '<template><div /></template>')
+
+      expect([...projectComponentNames(project, getKnowledge())!]).toEqual(['MazBtnRainbow'])
+    })
+
+    it('then a directory outside of a project has none', () => {
+      expect(projectComponentNames('/', getKnowledge())).toBeUndefined()
+    })
+
+    it('then a tag of the project is not reported nor checked, a unknown one still is', async () => {
+      const project = createTempDir()
+      writeFile(project, 'package.json', '{}')
+      writeFile(project, 'nuxt.config.ts', 'export default {}')
+      writeFile(project, '.nuxt/components.d.ts', generated)
+      writeFile(project, 'app/A.vue', '<template><MazBtnRainbow colour="x" /><LazyMazBtnRainbow /><maz-btn-rainbow /><MazNope /></template>')
+
+      const { reviews } = await reviewFiles(['app'], {
+        knowledge: getKnowledge(),
+        cwd: project,
+      })
+
+      expect(reviews[0].findings.map(finding => finding.message)).toEqual([
+        expect.stringContaining('`<MazNope>` is neither a maz-ui component'),
+      ])
     })
   })
 

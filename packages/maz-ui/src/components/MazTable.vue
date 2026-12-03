@@ -318,23 +318,11 @@ import { MazChevronLeft } from '@maz-ui/icons/lazy/MazChevronLeft'
 import { MazChevronRight } from '@maz-ui/icons/lazy/MazChevronRight'
 import { MazMagnifyingGlass } from '@maz-ui/icons/lazy/MazMagnifyingGlass'
 
-import {
-  computed,
-  defineAsyncComponent,
-  onBeforeMount,
-  onMounted,
-  provide,
-  ref,
-  shallowRef,
-  toRef,
-  TransitionGroup,
-  useSlots,
-  useTemplateRef,
-  watch,
-} from 'vue'
+import { computed, defineAsyncComponent, onBeforeMount, onMounted, provide, ref, shallowRef, toRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 
 const {
   tableClass,
@@ -676,7 +664,7 @@ const rowsFiltered = computed<T[]>(() => {
   return getSortedRows(filteredResults as T[])
 })
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const hasHeader = computed<boolean>((): boolean => !!(search || title || slots.title))
 const hasFooter = computed<boolean>(() => !!pagination)

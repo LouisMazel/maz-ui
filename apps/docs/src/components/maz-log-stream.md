@@ -43,11 +43,35 @@ Pass the lines of the log. A string is a plain line. Append lines to the array a
 
 Set `max-height` (any CSS length) so the log scrolls in its block. Once you scroll up, following stops and a button scrolls back to the last line; scrolling back to the bottom follows again. `:follow="false"` never scrolls by itself, and the exposed `scrollToBottom()` method scrolls to the last line and follows again.
 
+To fill the height of its parent instead (a panel, a flex or grid cell), set `fill`: the parent needs a height.
+
+<ComponentDemo>
+  <div class="maz:grid maz:h-64 maz:grid-cols-1 maz:gap-4 maz:md:grid-cols-[12rem_1fr]">
+    <div class="maz:rounded-md maz:border maz:border-divider maz:p-4 maz:text-sm maz:text-muted">
+      A side panel, as high as the log
+    </div>
+    <MazLogStream :lines="structured" size="sm" fill />
+  </div>
+
+  <template #code>
+
+```vue
+<template>
+  <div class="grid h-64 grid-cols-[12rem_1fr] gap-4">
+    <aside>A side panel, as high as the log</aside>
+    <MazLogStream :lines size="sm" fill />
+  </div>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Structured lines
 
 An object sets what a string cannot:
 
-- `type`: `default`, `muted` (secondary lines, dimmed), `error`, `warning`, `success` or `info`.
+- `type`: `default`, `muted` (secondary lines, dimmed while keeping a readable contrast), `error`, `warning`, `success` or `info`.
 - `label`: a short text on the left of the line (a source or a kind: `read`, `stderr`, `build`), aligned for every line. `labelColor` colors it (`muted` by default, or `primary`, `secondary`, `accent`, `info`, `success`, `warning`, `destructive`).
 - `id`: a stable key, when the rank of the line in `lines` can change.
 

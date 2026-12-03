@@ -5,8 +5,9 @@ import type { MazSizeUnit } from './types.ts'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 
-import { computed, defineAsyncComponent, ref, useAttrs, useSlots } from 'vue'
+import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { readTranslate, useSheetDrag } from '../utils/sheetDrag.ts'
 import { shouldDismiss } from '../utils/sheetSnap.ts'
 import MazBackdrop from './MazBackdrop.vue'
@@ -100,7 +101,7 @@ const align = computed(() => {
   return 'none'
 })
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const attrs = useAttrs()
 
 const backdrop = ref<ComponentPublicInstance<typeof MazBackdrop>>()

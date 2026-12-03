@@ -293,6 +293,19 @@ async function removeUser() {
 </script>
 ```
 
+## Ask for a value with prompt
+
+`dialog.prompt(options)` takes the options of `confirm` plus `label`, `placeholder`, `defaultValue` and `validate`. It returns a `Promise<string | undefined>`: the typed value on accept, `undefined` otherwise (same cases as `confirm`). The field has the focus when the dialog opens and Enter accepts. `validate` can be async: return `true` to accept, or an error message shown under the field. See the [demo of `useDialog`](../composables/use-dialog.md#ask-for-a-value).
+
+```ts
+const name = await dialog.prompt({
+  title: 'Rename',
+  label: 'Name',
+  defaultValue: 'My project',
+  validate: value => value.trim() !== '' || 'The name is required',
+})
+```
+
 ## Rich content
 
 Use `content` to render a component (or a functional component / render function) in the body instead of the `message`. It receives the props of `contentProps`, plus the `accept` and `reject` functions of the dialog. `contentProps` can be a ref, a getter or a reactive object: the content stays up to date while the dialog is open.

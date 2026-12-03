@@ -26,7 +26,7 @@ describe('given MazLogStream component', () => {
     it('then the type sets the color of the line', () => {
       const rendered = wrapper.findAll('.m-log-stream__line')
 
-      expect(rendered[1]!.classes()).toContain('maz:opacity-60')
+      expect(rendered[1]!.classes()).toContain('m-log-stream__muted')
       expect(rendered[2]!.classes()).toContain('maz:text-destructive')
     })
 
@@ -247,6 +247,16 @@ describe('given MazLogStream component', () => {
 
       expect(wrapper.classes()).toContain('--dark')
       wrapper.unmount()
+    })
+  })
+})
+
+describe('given a MazLogStream with fill', () => {
+  describe('when it is rendered', () => {
+    it('then the block fills the height of its parent', () => {
+      const wrapper = mount(MazLogStream, { props: { lines: ['one'], fill: true } })
+
+      expect(wrapper.classes()).toContain('--fill')
     })
   })
 })

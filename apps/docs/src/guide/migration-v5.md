@@ -654,6 +654,8 @@ The `maz-ui` root now exposes **types only** (zero runtime cost), so shared type
 import type { MazColor, MazSize } from 'maz-ui'
 ```
 
+The types of the components are there too (`MazBtnProps`, `MazCommandPaletteItem`), as in `maz-ui/components`.
+
 ### 19. ESM-only
 
 `maz-ui` and its `@maz-ui/*` packages ship **ESM only** (no CommonJS build). This was already the case in v4, but if you consume the library from a CommonJS context (old Jest without ESM, `require()`), use a bundler/test runner with ESM support (Vitest, Jest ≥ 29 with ESM, or native `import`).

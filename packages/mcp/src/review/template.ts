@@ -1173,6 +1173,13 @@ function childAncestry(element: ElementNode, name: string, ancestry: Ancestry): 
   }
 }
 
+/** A `Maz*` component of the project itself (auto-imported), not one of maz-ui */
+function isProjectComponent(pascal: string | undefined, context: ReviewContext): boolean {
+  return !!pascal
+    && !context.localComponents?.has(pascal)
+    && !!context.projectComponents?.has(pascal.replace(/^Lazy(?=Maz)/, ''))
+}
+
 /** Walks the template with what the parents of the node set */
 function walk(node: ElementNode | RootNode, source: string, context: ReviewContext, ancestry: Ancestry = {}): void {
   const buttons: ElementNode[] = []
@@ -1187,20 +1194,21 @@ function walk(node: ElementNode | RootNode, source: string, context: ReviewConte
     const mazName = pascal && context.localComponents?.has(pascal)
       ? mazTagName(context.localComponents.get(pascal) ?? '')
       : mazTagName(child.tag)
+    const ownComponent = isProjectComponent(pascal, context)
 
     if (pascal && context.rawIcons?.has(pascal))
       checkRawIconTag(child, pascal, context)
-    else if (mazName)
+    else if (mazName && !ownComponent)
       checkMazTag(child, mazName, source, context, ancestry)
     else
       checkNativeElement(child, context)
 
-    if (mazName === 'MazBtn')
+    if (mazName === 'MazBtn' && !ownComponent)
       buttons.push(child)
 
     checkManualMarkdown(child, context)
     checkClassBindings(child, source, context, ancestry.background)
-    walk(child, source, context, childAncestry(child, mazName ?? pascal ?? child.tag, ancestry))
+    walk(child, source, context, childAncestry(child, (ownComponent ? undefined : mazName) ?? pascal ?? child.tag, ancestry))
   }
 
   checkActionHierarchy(buttons, context)

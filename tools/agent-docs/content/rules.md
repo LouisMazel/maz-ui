@@ -22,7 +22,7 @@ Never guess an API: only use documented props, events, slots and imports.
 
 ### Feedback, overlays and forms
 
-- `useToast()` for notifications, `useDialog()` or `MazDialogConfirm` for confirmations, `useWait()` for a loading state shared between components, `MazSkeleton` / `MazSpinner` while data loads.
+- `useToast()` for notifications, `useDialog()` or `MazDialogConfirm` for confirmations (`useDialog().prompt()` to ask for a value), `useWait()` for a loading state shared between components, `MazSkeleton` / `MazSpinner` while data loads.
 - These composables work without plugin. Their global options go in the MazUi plugin: `app.use(MazUi, { theme, toast: { position: 'top-right' }, dialog: { acceptText: 'Yes' } })` (Nuxt: `mazUi: { toast: {...}, dialog: {...} }`). Outside of a component (store, router guard), `useToast` and `useDialog` need the MazUi plugin, `useWait` works anywhere.
 - Animations on scroll: `v-reveal` (`maz-ui/directives/vReveal`), `MazReveal` or `useReveal` for HTML you do not control; the AOS (`aos`, `useAos`, `data-maz-aos`) is deprecated. The directives are off by default with Nuxt (`mazUi.directives.vReveal`, `vTooltip`, or import the directive).
 - Forms: `useFormValidator` / `useFormField` with your Standard Schema library (Zod, Valibot, ArkType).

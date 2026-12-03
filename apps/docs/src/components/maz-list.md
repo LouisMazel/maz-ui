@@ -875,11 +875,11 @@ const clicked = ref('none')
 
 ## Sizes
 
-`size` sets the density of the rows (`sm`, `md` default, `lg`). The items inherit it, and a single item can override it with its own `size`.
+`size` sets the density of the rows (`sm`, `md` default, `lg`, `xl` for airy page lists with two lines of text). The items inherit it, and a single item can override it with its own `size`.
 
 <ComponentDemo>
-  <div class="maz:grid maz:gap-4 maz:md:grid-cols-3">
-    <MazList v-for="size in ['sm', 'md', 'lg']" :key="size" :size="size" :title="`size=${size}`">
+  <div class="maz:grid maz:gap-4 maz:md:grid-cols-2">
+    <MazList v-for="size in ['sm', 'md', 'lg', 'xl']" :key="size" :size="size" :title="`size=${size}`">
       <MazListItem title="Inbox" clickable><template #end>12</template></MazListItem>
       <MazListItem title="Drafts" clickable><template #end>3</template></MazListItem>
       <MazListItem title="Archive" clickable />
