@@ -81,6 +81,8 @@ export interface ReviewOptions {
   framework?: Framework
   /** The icon names of the project, the ones of maz-ui by default */
   icons?: IconNames
+  /** The `Maz*` components of the project itself (auto-imported by Nuxt or unplugin-vue-components): not checked as maz-ui */
+  projectComponents?: ReadonlySet<string>
   /** The code of the maz-ui repository (the library, its docs and demo apps): its internal `maz:` prefix is not reported */
   internalSource?: boolean
 }

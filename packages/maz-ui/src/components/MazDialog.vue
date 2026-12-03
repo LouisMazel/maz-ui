@@ -8,17 +8,10 @@ import type { MazBackdropProps } from './MazBackdrop.vue'
 
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import {
-  computed,
-  defineAsyncComponent,
-  nextTick,
-  ref,
-  useAttrs,
-  useSlots,
-  watch,
-} from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, useAttrs, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazBackdrop from './MazBackdrop.vue'
 
 defineOptions({
@@ -151,7 +144,7 @@ const wrapperAttrs = computed<{
 
 const dialogContent = ref<HTMLElement>()
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const hasFooter = computed(() => !!slots.footer)
 
 const { t } = useTranslations()

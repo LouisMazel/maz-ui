@@ -67,3 +67,5 @@ export interface FilterCurrencyOptions extends Intl.NumberFormatOptions {
   round?: boolean
 }
 ```
+
+The default is 2 fraction digits. When you set `maximumFractionDigits` without `minimumFractionDigits`, the minimum is lowered to that maximum: `formatCurrency(1000, 'fr', { currency: 'EUR', maximumFractionDigits: 0 })` gives `1 000 €`.

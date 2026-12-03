@@ -522,4 +522,165 @@ describe('given a MazCommandPalette', () => {
       expect(wrapper.find('.m-command-palette__empty').exists()).toBe(true)
     })
   })
+
+  describe('when the item slot is given and the user types', () => {
+    it('then the slot receives the highlighted segments of the label', async () => {
+      const wrapper = mountPalette({}, {
+        item: `<template #item="{ segments }"><span class="custom-item"><b v-for="(segment, index) in segments" :key="index" :data-match="segment.match">{{ segment.text }}</b></span></template>`,
+      })
+
+      await type(wrapper, 'docs')
+
+      const parts = wrapper.findAll('.custom-item b').map(part => [part.element.textContent, part.attributes('data-match')])
+
+      expect(parts.map(([text]) => text).join('')).toBe('Open the docs')
+      expect(parts.some(([, match]) => match === 'true')).toBe(true)
+    })
+
+    it('then the segments are a single unmatched one without a query', async () => {
+      const wrapper = mountPalette({}, {
+        item: `<template #item="{ segments }"><span class="custom-item">{{ JSON.stringify(segments) }}</span></template>`,
+      })
+
+      await flushPromises()
+
+      expect(wrapper.find('.custom-item').text()).toBe('[{"text":"Go home","match":false}]')
+    })
+  })
+
+  describe('when the footer slot is given', () => {
+    it('then it is rendered below the list', async () => {
+      const wrapper = mountPalette({}, { footer: '<p class="custom-footer">Esc to close</p>' })
+
+      await flushPromises()
+
+      const list = wrapper.find('[role="listbox"]').element
+      const footer = wrapper.find('.custom-footer').element
+
+      expect(wrapper.find('.m-command-palette__footer').exists()).toBe(true)
+      expect(footer.textContent).toBe('Esc to close')
+      expect(list.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('then it stays when nothing matches', async () => {
+      const wrapper = mountPalette({}, { footer: '<p class="custom-footer">Esc to close</p>' })
+
+      await type(wrapper, 'zzzzzzzz')
+
+      expect(wrapper.find('.custom-footer').exists()).toBe(true)
+    })
+
+    it('then no footer element exists without the slot', async () => {
+      const wrapper = mountPalette()
+
+      await flushPromises()
+
+      expect(wrapper.find('.m-command-palette__footer').exists()).toBe(false)
+    })
+  })
+
+  describe('when group-limit is set', () => {
+    it('then each group is cut without a query', async () => {
+      const wrapper = mountPalette({ groupLimit: 1 })
+
+      await flushPromises()
+
+      expect(options(wrapper).map(option => option.text())).toEqual(['Go homeBack to the startG H', 'Change the theme'])
+      expect(wrapper.find('[role="status"]').text()).toBe('2 results')
+    })
+
+    it('then each group is cut with a query and keeps the best matches', async () => {
+      const wrapper = mountPalette({ groupLimit: 1 })
+
+      await type(wrapper, 'the')
+
+      const texts = options(wrapper).map(option => option.text())
+
+      expect(texts).toHaveLength(2)
+      expect(wrapper.find('[role="status"]').text()).toBe('2 results')
+    })
+
+    it('then the keyboard only walks the shown commands', async () => {
+      const wrapper = mountPalette({ groupLimit: 1 })
+
+      await flushPromises()
+      await press(wrapper, 'ArrowDown')
+
+      expect(options(wrapper)[1]!.attributes('aria-selected')).toBe('true')
+
+      await press(wrapper, 'ArrowDown')
+
+      expect(options(wrapper)[0]!.attributes('aria-selected')).toBe('true')
+      expect(input(wrapper).attributes('aria-activedescendant')).toBe(options(wrapper)[0]!.attributes('id'))
+    })
+
+    it('then Enter chooses a shown command', async () => {
+      const wrapper = mountPalette({ groupLimit: 1 })
+
+      await flushPromises()
+      await press(wrapper, 'ArrowDown')
+      await press(wrapper, 'Enter')
+
+      expect(toggleTheme).toHaveBeenCalledTimes(1)
+    })
+
+    it('then the empty state still shows when nothing matches', async () => {
+      const wrapper = mountPalette({ groupLimit: 1 })
+
+      await type(wrapper, 'zzzzzzzz')
+
+      expect(wrapper.find('.m-command-palette__empty').exists()).toBe(true)
+    })
+
+    it('then a limit of zero or less is ignored', async () => {
+      const wrapper = mountPalette({ groupLimit: 0 })
+
+      await flushPromises()
+
+      expect(options(wrapper)).toHaveLength(6)
+    })
+  })
+
+  describe('when sort-groups is relevance', () => {
+    function getTwoGroups(): MazCommandPaletteGroup[] {
+      return [
+        { label: 'Weak', items: [{ id: 'weak', label: 'Some long label with a deploy inside somewhere' }] },
+        { label: 'Strong', items: [{ id: 'strong', label: 'Deploy' }] },
+      ]
+    }
+
+    it('then the groups keep their order without a query', async () => {
+      const wrapper = mountPalette({ groups: getTwoGroups(), sortGroups: 'relevance' })
+
+      await flushPromises()
+
+      expect(wrapper.findAll('.m-command-palette__group-label').map(label => label.text())).toEqual(['Weak', 'Strong'])
+    })
+
+    it('then the groups are ordered by their best match with a query', async () => {
+      const wrapper = mountPalette({ groups: getTwoGroups(), sortGroups: 'relevance' })
+
+      await type(wrapper, 'deploy')
+
+      expect(wrapper.findAll('.m-command-palette__group-label').map(label => label.text())).toEqual(['Strong', 'Weak'])
+      expect(options(wrapper)[0]!.attributes('id')).toContain('option-0')
+      expect(input(wrapper).attributes('aria-activedescendant')).toBe(options(wrapper)[0]!.attributes('id'))
+    })
+
+    it('then the default order keeps the groups as given with a query', async () => {
+      const wrapper = mountPalette({ groups: getTwoGroups() })
+
+      await type(wrapper, 'deploy')
+
+      expect(wrapper.findAll('.m-command-palette__group-label').map(label => label.text())).toEqual(['Weak', 'Strong'])
+    })
+
+    it('then the limit applies after the groups are sorted', async () => {
+      const wrapper = mountPalette({ groups: getTwoGroups(), sortGroups: 'relevance', groupLimit: 1 })
+
+      await type(wrapper, 'deploy')
+
+      expect(options(wrapper).map(option => option.text())).toEqual(['Deploy', 'Some long label with a deploy inside somewhere'])
+    })
+  })
 })

@@ -7,21 +7,14 @@ import { MazEyeSlash } from '@maz-ui/icons/lazy/MazEyeSlash'
 import { MazXMark } from '@maz-ui/icons/lazy/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { debounce as debounceFn } from '@maz-ui/utils/helpers/debounce'
-import {
-  computed,
-  defineAsyncComponent,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useAttrs,
-  useSlots,
-} from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 import { useFieldTopLabel, useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { onAutofillSync, readInitialAutofillValue } from '../utils/autofillSync.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS, SIZE_TEXT_CLASS } from './constants.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 import MazFieldMessage from './MazField/MazFieldMessage.vue'
@@ -415,7 +408,7 @@ function getDescribedBy() {
   return (attrs['aria-describedby'] as string | undefined) ?? (assistiveText ? messageId.value : undefined)
 }
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const debounceEmitValue = debounceFn(
   (value?: T) => {

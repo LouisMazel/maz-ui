@@ -7,6 +7,10 @@ export interface MazSidebarMenuContext {
    */
   setActive: (element: HTMLElement | undefined) => void
   /**
+   * A button that is no longer active: the pill hides when it was under it
+   */
+  unsetActive: (element: HTMLElement | undefined) => void
+  /**
    * `true` once the pill is placed: the active button then leaves its background to the pill
    */
   hasPill: Readonly<Ref<boolean>>
@@ -36,6 +40,10 @@ const { style, isReady } = useSlidingIndicator({
 provide(mazSidebarMenuKey, {
   setActive: (element) => {
     activeElement.value = element
+  },
+  unsetActive: (element) => {
+    if (activeElement.value === element)
+      activeElement.value = undefined
   },
   hasPill: computed(() => isReady.value && !!activeElement.value),
 })

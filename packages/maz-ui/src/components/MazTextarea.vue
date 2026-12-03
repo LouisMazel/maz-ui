@@ -113,11 +113,12 @@ export interface MazTextareaProps<T extends string | undefined | null> {
 
 <script lang="ts" setup generic="T extends string | undefined | null">
 import type { HTMLAttributes } from 'vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { useFieldTopLabel, useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { onAutofillSync, readInitialAutofillValue } from '../utils/autofillSync.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 import MazFieldMessage from './MazField/MazFieldMessage.vue'
 import { getFieldFocusColor, useFieldState } from './MazField/useFieldState.ts'
@@ -212,7 +213,7 @@ function change(event: Event) {
   emits('change', event)
 }
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const attrs = useAttrs()
 const { shouldReduceMotion } = useReducedMotion()

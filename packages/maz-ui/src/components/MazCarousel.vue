@@ -4,9 +4,10 @@ import type { DeepPartial } from '@maz-ui/utils/ts-helpers/DeepPartial'
 import { MazChevronLeft } from '@maz-ui/icons/raw/MazChevronLeft'
 import { MazChevronRight } from '@maz-ui/icons/raw/MazChevronRight'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useSlots } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { useResizeObserver } from '../composables/useResizeObserver.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazIcon from './MazIcon.vue'
 
 const {
@@ -61,7 +62,7 @@ export interface MazCarouselProps {
   dragScroll?: boolean
 }
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const isScrolled = ref(false)
 const isScrolledMax = ref(false)

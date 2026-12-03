@@ -52,6 +52,11 @@ export interface MazLogStreamProps {
    */
   maxHeight?: string
   /**
+   * Fill the height of the parent: the log scrolls inside the block. The parent needs a height (a flex or grid cell, `h-80`).
+   * @default false
+   */
+  fill?: boolean
+  /**
    * Keeps only the last lines of the log in the DOM (the older ones stay in the copied text). Use it for logs that grow
    * without end.
    */
@@ -100,6 +105,7 @@ const {
   maxLines,
   copyValue,
   maxHeight,
+  fill = false,
   translations,
   follow = true,
 } = defineProps<MazLogStreamProps>()
@@ -184,7 +190,7 @@ const visibleLines = computed(() => hiddenCount.value > 0
 
 const LINE_TYPE_CLASSES: Record<MazLogStreamLineType, string> = {
   default: '',
-  muted: 'maz:opacity-60',
+  muted: 'm-log-stream__muted',
   error: 'maz:text-destructive',
   warning: 'maz:text-warning',
   success: 'maz:text-success',
@@ -192,7 +198,7 @@ const LINE_TYPE_CLASSES: Record<MazLogStreamLineType, string> = {
 }
 
 const LABEL_COLOR_CLASSES: Record<MazLogStreamLabelColor, string> = {
-  muted: 'maz:opacity-60',
+  muted: 'm-log-stream__muted',
   primary: 'maz:text-primary',
   secondary: 'maz:text-secondary',
   accent: 'maz:text-accent',
@@ -271,7 +277,7 @@ defineExpose({
   <div
     ref="rootRef"
     class="m-log-stream m-reset-css maz:group maz:relative"
-    :class="[`--size-${size}`, { '--no-rounded': !rounded, '--wrap': wrap, 'dark': colorMode === 'dark', 'light': colorMode === 'light', '--dark': isDark }]"
+    :class="[`--size-${size}`, { '--no-rounded': !rounded, '--wrap': wrap, '--fill': fill, 'dark': colorMode === 'dark', 'light': colorMode === 'light', '--dark': isDark }]"
     :style="rootStyle"
   >
     <div
@@ -346,6 +352,19 @@ defineExpose({
   max-block-size: var(--m-log-stream-max-height, none);
   background-color: var(--m-log-stream-bg);
   color: var(--m-log-stream-fg);
+}
+
+.m-log-stream.--fill {
+  @apply maz:flex maz:h-full maz:flex-col;
+
+  .m-log-stream__content {
+    @apply maz:min-h-0 maz:flex-1;
+  }
+}
+
+/* A mix of the text and the background, not an opacity: it keeps the AA contrast on the themes of MazCodeHighlight */
+.m-log-stream__muted {
+  color: color-mix(in srgb, var(--m-log-stream-fg) 75%, var(--m-log-stream-bg));
 }
 
 .m-log-stream__line {
