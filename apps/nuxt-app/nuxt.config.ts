@@ -110,7 +110,8 @@ export default defineNuxtConfig({
     defaults: {
       MazPopover: { collisionPadding: { top: 88 } },
     },
-    css: { injectCss: !isDev },
+    // `MAZ_UI_COMPONENTS_LAYER=1` checks the opt-in cascade layer of the components (visual tests)
+    css: { injectCss: !isDev, componentsLayer: process.env.MAZ_UI_COMPONENTS_LAYER === '1' },
     icons: { prefix: 'app' },
     theme: {
       preset: 'maz-ui',
