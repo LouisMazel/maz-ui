@@ -61,7 +61,7 @@ export type { MazDatePickerPartialRangeValue, MazDatePickerProps, MazDatePickerR
 export { default as MazDialog } from './MazDialog.vue'
 export type { MazDialogProps } from './MazDialog.vue'
 export { default as MazDialogConfirm, useMazDialogConfirm } from './MazDialogConfirm.vue'
-export type { MazDialogConfirmButton, MazDialogConfirmData, MazDialogConfirmProps } from './MazDialogConfirm.vue'
+export type { MazDialogConfirmButton, MazDialogConfirmData, MazDialogConfirmPrompt, MazDialogConfirmProps } from './MazDialogConfirm.vue'
 export { default as MazDrawer } from './MazDrawer.vue'
 export type { MazDrawerProps } from './MazDrawer.vue'
 export { default as MazDrawnIcon } from './MazDrawnIcon.vue'

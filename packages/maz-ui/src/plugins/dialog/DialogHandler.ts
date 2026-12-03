@@ -1,5 +1,5 @@
 import type { App, Component, MaybeRefOrGetter } from 'vue'
-import type { MazDialogConfirmProps } from '../../components/MazDialogConfirm.vue'
+import type { MazDialogConfirmPrompt, MazDialogConfirmProps } from '../../components/MazDialogConfirm.vue'
 import { isClient } from '@maz-ui/utils/helpers/isClient'
 import MazDialogConfirm from '../../components/MazDialogConfirm.vue'
 import { useMazDialogConfirm } from '../../components/MazDialogConfirm/useMazDialogConfirm.ts'
@@ -30,7 +30,8 @@ export type DialogOptions = Partial<Omit<MazDialogConfirmProps, 'modelValue' | '
   onAccept?: (response: unknown) => unknown
   onReject?: (response: unknown) => unknown
 }
-export type DialogConfirmOptions = Omit<DialogOptions, 'onAccept' | 'onReject' | 'onClose'>
+export type DialogConfirmOptions = Omit<DialogOptions, 'onAccept' | 'onReject' | 'onClose' | 'prompt'>
+export type DialogPromptOptions = DialogConfirmOptions & MazDialogConfirmPrompt
 type RequiredDialogOptions = DialogOptions & { identifier: string }
 
 const DEFAULT_OPTIONS = {
@@ -65,6 +66,27 @@ export class DialogHandler {
           onClose: () => resolve(false),
         },
         () => resolve(false),
+      )
+    })
+  }
+
+  /**
+   * Open a dialog with a field and wait for the value typed by the user
+   * @returns a promise resolved with the value on accept (`validate`, if any, must pass), and `undefined` on reject, close (button, escape, backdrop, programmatic), destroy or replacement by a dialog with the same identifier. It never rejects.
+   */
+  public prompt(options: DialogPromptOptions = {}): Promise<string | undefined> {
+    const { label, placeholder, defaultValue, validate, ...dialogOptions } = options
+
+    return new Promise<string | undefined>((resolve) => {
+      this.mount(
+        {
+          ...dialogOptions,
+          prompt: { label, placeholder, defaultValue, validate },
+          onAccept: response => resolve(response as string),
+          onReject: () => resolve(undefined),
+          onClose: () => resolve(undefined),
+        },
+        () => resolve(undefined),
       )
     })
   }
