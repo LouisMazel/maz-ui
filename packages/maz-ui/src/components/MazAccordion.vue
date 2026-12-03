@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { ClassValue } from 'vue'
-import { computed, ref, useSlots } from 'vue'
+import { computed, ref } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
-import MazCardSpotlight from './MazCardSpotlight.vue'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 
+import MazCardSpotlight from './MazCardSpotlight.vue'
 import MazExpandAnimation from './MazExpandAnimation.vue'
 import MazMorphIcon from './MazMorphIcon.vue'
 
@@ -37,7 +38,7 @@ const instanceId = useInstanceUniqId({
   providedId: id,
 })
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const stepCount = computed<number>(
   (): number => Object.keys(slots).filter(slot => slot.startsWith('title-')).length,

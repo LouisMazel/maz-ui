@@ -5,10 +5,11 @@ import type { GrammarState, ThemedToken, TokensResult } from 'shiki/core'
 import type { VNode } from 'vue'
 import type { MazSize } from './types.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useClipboard } from '../composables/useClipboard.ts'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { escapeHtml } from '../utils/escapeHtml.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { tokensHtml } from './MazCodeHighlight/html.ts'
 import MazCodeFrameButtons from './MazCodeHighlight/MazCodeFrameButtons.vue'
 import { loadShiki } from './MazCodeHighlight/shiki.ts'
@@ -154,7 +155,7 @@ const copyLabel = computed(() => translations?.copyToClipboard ?? t('codeHighlig
 const copiedLabel = computed(() => translations?.copiedToClipboard ?? t('codeHighlight.copiedToClipboard'))
 const scrollToBottomLabel = computed(() => translations?.scrollToBottom ?? t('codeHighlight.scrollToBottom'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const rootRef = useTemplateRef<HTMLElement>('rootRef')
 const { isDark } = useCodeColorMode(() => rootRef.value, () => colorMode.value)
 const { copy: copyText, copied } = useClipboard()

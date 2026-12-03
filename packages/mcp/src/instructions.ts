@@ -20,7 +20,7 @@ Workflow:
 Other tools: get_doc (pages and guides: guide/tailwind, ecosystem/themes, ecosystem/translations, ecosystem/nuxt, guide/vue, guide/migration-v5...), list_docs (catalog), get_setup_guide (install in Vue or Nuxt).
 
 Rules:
-- Maz* components instead of native or hand-made elements (MazBtn, MazInput, MazSelect, MazDialog, MazDialogConfirm, MazCard, MazTable, MazAvatar, MazBadge, MazAlert, MazSkeleton, MazDatePicker, MazDropzone...). useToast for notifications, useDialog for confirmations.
+- Maz* components instead of native or hand-made elements (MazBtn, MazInput, MazSelect, MazDialog, MazDialogConfirm, MazCard, MazTable, MazAvatar, MazBadge, MazAlert, MazSkeleton, MazDatePicker, MazDropzone...). useToast for notifications, useDialog for confirmations and to ask for a value (prompt).
 - @maz-ui/utils and maz-ui composables instead of lodash, VueUse or custom code. Before a state shared between components (loading: useWait), a timer (debounce, useTimer), a browser API call, an event listener, an observer or a formatter (formatCurrency, formatDate): read the "ecosystem by need" list of the maz-ui rule (.claude/rules/maz-ui.md, AGENTS.md) when the project has it, else search_docs the need.
 - Tailwind: never the default palette (bg-blue-500, text-gray-600, bg-white) nor hard-coded colors; theme colors already handle dark mode (no dark: color overrides); never the internal \`maz:\` prefix. Custom CSS uses var(--maz-*).
 - Theme through a @maz-ui/themes preset and useTheme() (toggleDarkMode, setColorMode), never by hand.

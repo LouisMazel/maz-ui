@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import type { SVGAttributes } from 'vue'
 import type { MazColorOrFree, MazSizeUnit } from './types.ts'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useIntersectionObserver } from '../composables/useIntersectionObserver.ts'
 import { shiftColorLightness } from '../utils/freeColor.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 
 export interface MazCircularProgressBarProps {
   /**
@@ -129,7 +130,7 @@ const MazAnimatedCounter = defineAsyncComponent(() => import('./MazAnimatedCount
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 const MazDrawnIcon = defineAsyncComponent(() => import('./MazDrawnIcon.vue'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const hasPrefix = computed(() => !!prefix || !!slots.prefix)
 const hasSuffix = computed(() => !!suffix || !!slots.suffix)

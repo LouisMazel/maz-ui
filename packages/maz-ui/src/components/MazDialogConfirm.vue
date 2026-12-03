@@ -15,7 +15,7 @@ import type {
   MazDialogConfirmState,
 } from './MazDialogConfirm/useMazDialogConfirm.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 
 import MazDialog from './MazDialog.vue'
 import { defaultData, useMazDialogConfirm } from './MazDialogConfirm/useMazDialogConfirm.ts'
@@ -85,11 +85,36 @@ export interface MazDialogConfirmInternalProps {
    * @example 'my-project'
    */
   confirmation?: string
+
+  /**
+   * Ask the user for a value: the dialog shows a field and the accept response is its value
+   */
+  prompt?: MazDialogConfirmPrompt
+}
+
+export interface MazDialogConfirmPrompt {
+  /**
+   * Label of the field
+   */
+  label?: string
+  /**
+   * Placeholder of the field
+   */
+  placeholder?: string
+  /**
+   * Initial value of the field
+   * @default ''
+   */
+  defaultValue?: string
+  /**
+   * Validation of the value, run on accept: return `true` to accept, an error message (shown under the field) or `false` to block. It can be async.
+   */
+  validate?: (value: string) => boolean | string | Promise<boolean | string>
 }
 
 export type MazDialogConfirmProps = MazDialogConfirmInternalProps & MazDialogConfirmData & MazDialogProps
 
-const { identifier, message, buttons, title, modelValue, closeOnEscape = true, rejectText, acceptText, rejectProps, acceptProps, hideRejectButton = undefined, hideAcceptButton = undefined, confirmation, animated = true, contentPadding = true, ...dialogProps } = defineProps<MazDialogConfirmProps>()
+const { identifier, message, buttons, title, modelValue, closeOnEscape = true, rejectText, acceptText, rejectProps, acceptProps, hideRejectButton = undefined, hideAcceptButton = undefined, confirmation, prompt, animated = true, contentPadding = true, ...dialogProps } = defineProps<MazDialogConfirmProps>()
 
 defineEmits<{
   /**
@@ -109,7 +134,7 @@ const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 
 const { t } = useTranslations()
 
-const { dialogState, reject, accept, data } = useMazDialogConfirm()
+const { dialogState, reject, accept: acceptDialog, data } = useMazDialogConfirm()
 
 // eslint-disable-next-line complexity
 const currentData = computed<MazDialogConfirmData>(() => {
@@ -180,12 +205,63 @@ defineExpose<{
 type AnyButton = MazDialogConfirmButton | MazDialogConfirmButtonOptions
 
 const typedConfirmation = ref('')
+const promptValue = ref('')
+const promptError = ref<string>()
+const promptInvalid = ref(false)
+const promptField = ref<HTMLElement>()
+const isValidating = ref(false)
 
 const isConfirmed = computed(() => !confirmation || typedConfirmation.value.trim() === confirmation)
 
 watch(() => currentModal.value?.isActive ?? modelValue, () => {
   typedConfirmation.value = ''
+  promptValue.value = prompt?.defaultValue ?? ''
+  promptError.value = undefined
+  promptInvalid.value = false
+}, { immediate: true })
+
+watch(promptValue, () => {
+  promptError.value = undefined
+  promptInvalid.value = false
 })
+
+function focusPromptField() {
+  nextTick(() => promptField.value?.querySelector('input')?.focus())
+}
+
+async function isPromptValid(value: string) {
+  const result = await prompt?.validate?.(value) ?? true
+
+  if (result === true)
+    return true
+
+  promptError.value = typeof result === 'string' ? result : undefined
+  promptInvalid.value = true
+
+  return false
+}
+
+async function accept(currentModal: MazDialogConfirmState, response?: unknown, onClick?: () => unknown) {
+  if (!prompt)
+    return acceptDialog(currentModal, response, onClick)
+
+  if (isValidating.value)
+    return
+
+  const value = promptValue.value
+
+  isValidating.value = true
+
+  try {
+    if (!await isPromptValid(value) || currentModal.isActive === false)
+      return
+  }
+  finally {
+    isValidating.value = false
+  }
+
+  return acceptDialog(currentModal, value, onClick)
+}
 
 function isAcceptButton(button: AnyButton | undefined) {
   return !isPromiseButton(button) || button.type === 'accept'
@@ -200,8 +276,8 @@ function guardedAccept(reason?: unknown) {
     accept(currentModal.value, reason)
 }
 
-function submitConfirmation() {
-  if (!isConfirmed.value)
+function submit(event: KeyboardEvent) {
+  if (event.isComposing || !isConfirmed.value)
     return
 
   if (currentButtons.value) {
@@ -283,7 +359,20 @@ function buttonClick(currentModal: MazDialogConfirmState, button: MazDialogConfi
           :label="t('dialogConfirm.confirmationLabel', { text: confirmation })"
           autocomplete="off"
           name="confirmation"
-          @keydown.enter.prevent="submitConfirmation"
+          @keydown.enter.prevent="submit($event)"
+        />
+      </div>
+      <div v-if="prompt" ref="promptField" class="m-dialog-confirm-prompt maz:mt-4">
+        <MazInput
+          v-model="promptValue"
+          :label="prompt.label"
+          :placeholder="prompt.placeholder"
+          :error="promptInvalid"
+          :assistive-text="promptError"
+          autocomplete="off"
+          name="prompt"
+          @vue:mounted="focusPromptField"
+          @keydown.enter.prevent="submit($event)"
         />
       </div>
     </template>
@@ -322,6 +411,7 @@ function buttonClick(currentModal: MazDialogConfirmState, button: MazDialogConfi
                 ...currentData.acceptProps,
                 type: 'button',
                 disabled: isButtonDisabled(currentData.acceptProps),
+                loading: isValidating || currentData.acceptProps?.loading,
                 text: currentData.acceptText ?? currentData.acceptProps?.text,
               }"
               @click="

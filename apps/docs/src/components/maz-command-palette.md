@@ -74,6 +74,9 @@ const groups = [
   import { ref } from 'vue'
 
   const open = ref(false)
+  const openFooter = ref(false)
+  const openSegments = ref(false)
+  const openMany = ref(false)
   const last = ref('none')
 
   const groups = [
@@ -90,6 +93,25 @@ const groups = [
         { id: 'star', label: 'Add to favorites', icon: MazStar, keywords: ['star'] },
         { id: 'delete', label: 'Delete the project (unavailable)', disabled: true },
       ],
+    },
+  ]
+
+  const PACKAGE_NAMES = ['react', 'vue', 'svelte', 'lodash', 'axios', 'dayjs', 'zod', 'valibot', 'vite', 'vitest', 'eslint', 'prettier', 'typescript', 'tailwindcss', 'pinia']
+  const BRANCHES = ['main', 'develop', 'feat/search', 'fix/login', 'chore/deps']
+
+  const manyGroups = [
+    {
+      label: 'Runs',
+      items: Array.from({ length: 120 }, (_, index) => ({ id: `run-${index + 1}`, label: `Run ${index + 1}`, description: BRANCHES[index % BRANCHES.length] })),
+    },
+    {
+      label: 'Packages',
+      items: Array.from({ length: 300 }, (_, index) => {
+        const name = PACKAGE_NAMES[index % PACKAGE_NAMES.length]
+        const suffix = index < PACKAGE_NAMES.length ? '' : `-plugin-${Math.floor(index / PACKAGE_NAMES.length)}`
+
+        return { id: `package-${index}`, label: `${name}${suffix}` }
+      }),
     },
   ]
 </script>
@@ -129,10 +151,124 @@ The search looks at the `label`, then at the `keywords` and at the `description`
 </MazCommandPalette>
 ```
 
+## Footer
+
+The `footer` slot adds a line at the bottom of the window, under the list. It is shown only when you give it, also when nothing matches. Use it for the keyboard help.
+
+<ComponentDemo>
+  <MazCommandPalette v-model:open="openFooter" :groups="groups">
+    <template #trigger="{ open: show }">
+      <MazBtn @click="show">
+        Open with a footer
+      </MazBtn>
+    </template>
+    <template #footer>
+      ↑↓ to navigate, ↵ to select, Esc to close
+    </template>
+  </MazCommandPalette>
+
+<template #code>
+
+```vue
+<MazCommandPalette v-model:open="open" :groups>
+  <template #footer>
+    ↑↓ to navigate, ↵ to select, Esc to close
+  </template>
+</MazCommandPalette>
+```
+
+  </template>
+</ComponentDemo>
+
+## Highlighted letters in a custom item
+
+The `item` slot receives `segments`: the label cut in pieces, as `[{ text, match }]`. The pieces with `match: true` are the letters found by the search. Without a search, there is one piece with `match: false`. Only the label is cut: the description is not highlighted.
+
+<ComponentDemo>
+  <MazCommandPalette v-model:open="openSegments" :groups="groups">
+    <template #trigger="{ open: show }">
+      <MazBtn @click="show">
+        Open with custom items
+      </MazBtn>
+    </template>
+    <template #item="{ item, segments }">
+      <span class="maz:flex maz:w-full maz:items-center maz:justify-between maz:gap-3">
+        <span>
+          <template v-for="(segment, index) in segments" :key="index">
+            <mark v-if="segment.match" class="maz:rounded-sm maz:bg-primary/30 maz:font-semibold maz:text-foreground">{{ segment.text }}</mark>
+            <template v-else>{{ segment.text }}</template>
+          </template>
+        </span>
+        <MazBadge v-if="item.shortcut" size="sm" color="neutral">{{ item.shortcut }}</MazBadge>
+      </span>
+    </template>
+  </MazCommandPalette>
+
+  <template #code>
+
+```vue
+<MazCommandPalette v-model:open="open" :groups>
+  <template #item="{ item, segments }">
+    <span class="flex w-full items-center justify-between gap-3">
+      <span>
+        <template v-for="(segment, index) in segments" :key="index">
+          <mark v-if="segment.match" class="rounded-sm bg-primary/30 font-semibold text-foreground">{{ segment.text }}</mark>
+          <template v-else>{{ segment.text }}</template>
+        </template>
+      </span>
+      <MazBadge v-if="item.shortcut" size="sm" color="neutral">{{ item.shortcut }}</MazBadge>
+    </span>
+  </template>
+</MazCommandPalette>
+```
+
+  </template>
+</ComponentDemo>
+
+## Many commands
+
+With hundreds of commands, use `group-limit` to show only the first commands of each group. With a search, they are the best matches. Without a search, they are the first of the group. A limit of `0` or less means no limit.
+
+With a search, `sort-groups="relevance"` puts the group with the best match first. The default is `order`: the groups keep the order of `groups`. Without a search, the order is never changed.
+
+Here, 300 packages and 120 runs: type `react` or `run 42`.
+
+<ComponentDemo>
+  <MazCommandPalette v-model:open="openMany" :groups="manyGroups" :group-limit="5" sort-groups="relevance">
+    <template #trigger="{ open: show }">
+      <MazBtn @click="show">
+        Search 420 commands
+      </MazBtn>
+    </template>
+  </MazCommandPalette>
+
+  <template #code>
+
+```vue
+<script setup lang="ts">
+import type { MazCommandPaletteGroup } from 'maz-ui'
+
+const groups: MazCommandPaletteGroup[] = [
+  { label: 'Packages', items: packages.map(name => ({ id: name, label: name })) },
+  { label: 'Runs', items: runs.map(run => ({ id: run.id, label: `Run ${run.number}`, description: run.branch })) },
+]
+</script>
+
+<template>
+  <MazCommandPalette v-model:open="open" :groups :group-limit="5" sort-groups="relevance" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+The keyboard and the count of results follow what is shown.
+
 ## Options
 
 - `close-on-select` (default `true`): set `:close-on-select="false"` to keep the palette open after a command.
 - `animated` (default `true`): the highlight slides between the commands under the pointer.
+- `group-limit` and `sort-groups`: see above.
 - `max-width` (default `40rem`) and `placeholder`.
 
 ## Accessibility and motion

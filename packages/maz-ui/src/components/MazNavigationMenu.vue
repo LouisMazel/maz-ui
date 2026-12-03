@@ -3,11 +3,12 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { MazIconLike } from '../composables/useMazIconProps.ts'
 import { MazChevronDown } from '@maz-ui/icons/raw/MazChevronDown'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { useResizeObserver } from '../composables/useResizeObserver.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { getFocusableElements } from '../utils/focusable.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazIcon from './MazIcon.vue'
 import MazLink from './MazLink.vue'
 
@@ -127,7 +128,7 @@ defineSlots<{
 
 const { t } = useTranslations()
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 function hasContentSlot(id: string) {
   return `content-${id}` in slots

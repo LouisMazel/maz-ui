@@ -413,6 +413,18 @@ describe('given MazListItem component', () => {
       expect(wrapper.find('.m-list-item__main').classes()).toContain('maz:min-h-14')
     })
   })
+
+  describe('when rendered with the xl size and controls outside of the clickable area', () => {
+    it('then the row and its controls follow the larger padding', () => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Row', subtitle: 'Details', size: 'xl', collapsible: true, chevronPosition: 'end' },
+        slots: { 'start-actions': '<input type="checkbox">' },
+      })
+
+      expect(wrapper.find('.m-list-item__main').classes()).toEqual(expect.arrayContaining(['maz:min-h-16', 'maz:px-5']))
+      expect(wrapper.find('.m-list-item__start-actions').classes()).toContain('maz:ms-5')
+    })
+  })
 })
 
 describe('given a MazList with static, clickable and collapsible items', () => {

@@ -89,6 +89,31 @@ describe('given a sidebar menu with an active button', () => {
       expect(buttons[0].classes()).not.toContain('--pill')
     })
   })
+
+  describe('when the active button turns off and no other one turns on', () => {
+    it('then the pill is hidden', async () => {
+      const { wrapper, active } = mountMenu('home')
+
+      await settle()
+      active.value = 'none'
+      await settle()
+
+      expect(wrapper.get<HTMLElement>('ul.m-sidebar-menu').element.style.getPropertyValue('--m-pill-opacity')).toBe('0')
+    })
+
+    it('then the pill comes back on the next active button', async () => {
+      const { wrapper, active } = mountMenu('home')
+
+      await settle()
+      active.value = 'none'
+      await settle()
+      active.value = 'docs'
+      await settle()
+
+      expect(wrapper.get<HTMLElement>('ul.m-sidebar-menu').element.style.getPropertyValue('--m-pill-opacity')).toBe('1')
+      expect(wrapper.findAll('.m-sidebar-menu-btn')[1].classes()).toContain('--pill')
+    })
+  })
 })
 
 describe('given a button outside of a menu', () => {

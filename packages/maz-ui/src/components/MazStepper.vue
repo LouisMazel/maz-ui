@@ -4,14 +4,9 @@ import type { MazDrawnIconName } from './MazDrawnIcon.vue'
 import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazIconString } from './types.ts'
 import { MazExclamationTriangle } from '@maz-ui/icons/lazy/MazExclamationTriangle'
-import {
-  computed,
-  defineAsyncComponent,
-  ref,
-  useSlots,
-  watch,
-} from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 
 const {
@@ -81,7 +76,7 @@ const roundStepBgColor = computed(() => `var(--maz-${color})`)
 const roundStepBorderColor = computed(() => color === 'neutral' ? 'var(--maz-divider)' : 'transparent')
 const roundStepTextColor = computed(() => `var(--maz-${color}-foreground)`)
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const stepCount = computed<number>(
   (): number => Object.keys(slots).filter(slot => slot.startsWith('content-')).length || steps?.filter(step => step.content).length || 0,
