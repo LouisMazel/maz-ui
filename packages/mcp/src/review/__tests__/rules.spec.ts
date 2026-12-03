@@ -1269,34 +1269,6 @@ describe('given the before-close-event rule', () => {
   })
 })
 
-describe('given the btn-important-text rule', () => {
-  describe('when a MazBtn has an important text class', () => {
-    it.each([
-      '<MazBtn class="!text-warning">Save</MazBtn>',
-      '<MazBtn class="px-2 text-warning!">Save</MazBtn>',
-      '<MazBtn class="hover:!text-primary">Save</MazBtn>',
-    ])('then %s is reported', (markup) => {
-      const finding = review(template(markup)).find(item => item.rule === 'btn-important-text')
-
-      expect(finding).toMatchObject({ severity: 'warning' })
-      expect(finding?.suggestion).toContain('text-color')
-    })
-  })
-
-  describe('when a MazBtn has a plain text class', () => {
-    it.each([
-      '<MazBtn class="text-warning">Save</MazBtn>',
-      '<MazBtn text-color="success">Save</MazBtn>',
-      '<div class="!text-warning">Save</div>',
-      '<MazBtn class="!text-sm">Save</MazBtn>',
-      '<MazBtn class="text-center!">Save</MazBtn>',
-      '<MazBtn class="text-[14px]!">Save</MazBtn>',
-    ])('then %s is not reported', (markup) => {
-      expect(rulesOf(template(markup))).not.toContain('btn-important-text')
-    })
-  })
-})
-
 describe('given the prefer-input-secret rule', () => {
   describe('when a password MazInput has a bullet placeholder', () => {
     it.each([

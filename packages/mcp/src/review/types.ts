@@ -45,7 +45,6 @@ export type RuleId
     | 'table-part-outside-table'
     | 'prefer-dialog-confirm'
     | 'before-close-event'
-    | 'btn-important-text'
     | 'prefer-input-secret'
     | 'prefer-markdown'
     | 'prefer-open-external'

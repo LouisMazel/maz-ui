@@ -324,7 +324,6 @@ The command exits with an error code when it finds errors (or more warnings than
 | `native-dialog` | warning | `alert()`, `confirm()`, `prompt()` instead of `useToast()` and `useDialog()` |
 | `prefer-dialog-confirm` | warning | A `MazDialog` with a cancel and a confirm button: use `useDialog().confirm()` or `MazDialogConfirm` |
 | `before-close-event` | warning | `@before-close` on `MazDialog`, `MazDrawer`, `MazBottomSheet` or `MazBackdrop`: the event cannot cancel the close, use the `before-close` prop returning `false` |
-| `btn-important-text` | warning | An important text class on `MazBtn` (`!text-red-500`): its text colors are plain utilities now, drop the `!` |
 | `prefer-input-secret` | warning | A password `MazInput` with a bullet placeholder: use `MazInputSecret` for a saved secret |
 | `prefer-markdown` | warning | `MazMarkdownEditor mode="preview"` or `v-html` of `marked(...)` used as a markdown renderer: use `MazMarkdown` |
 | `prefer-open-external` | warning | A `MazLink as="button"` whose click opens a URL (`openExternal`, `openUrl`, `window.open`): keep the `href` and set the `openExternal` option of the MazUi plugin |
