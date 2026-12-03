@@ -2,12 +2,13 @@
 import type { StyleValue } from 'vue'
 import type { MazLinkProps } from './MazLink.vue'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMutationObserver } from '../composables/useMutationObserver.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { useResizeObserver } from '../composables/useResizeObserver.ts'
 import { readMotionDuration } from '../utils/motionTokens.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazLink from './MazLink.vue'
 
 export interface MazReadMoreProps {
@@ -88,7 +89,7 @@ const collapseTextValue = computed(() => collapseText || t('readMore.collapse'))
 const expandTextValue = computed(() => expandText || t('readMore.expand'))
 const ariaLabelValue = computed(() => ariaLabel || t('readMore.ariaLabel'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const contentRef = ref<HTMLElement>()
 const hiddenSlotRef = ref<HTMLElement>()
 const isExpanded = ref(false)

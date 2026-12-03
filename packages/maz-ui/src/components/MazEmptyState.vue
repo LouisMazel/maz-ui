@@ -4,11 +4,12 @@ import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
 import { MazInbox } from '@maz-ui/icons/lazy/MazInbox'
 import { MazMagnifyingGlass } from '@maz-ui/icons/lazy/MazMagnifyingGlass'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, ref, useSlots } from 'vue'
+import { computed, ref } from 'vue'
 import { useMediaQuery } from '../composables/useMediaQuery.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { resolveColor } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazIcon from './MazIcon.vue'
 
 export interface MazEmptyStateProps {
@@ -90,7 +91,7 @@ const { t } = useTranslations()
 
 const MAX_SHIFT = 8
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const { shouldReduceMotion } = useReducedMotion()
 const { matches: hasHover } = useMediaQuery('(hover: hover) and (pointer: fine)')
 

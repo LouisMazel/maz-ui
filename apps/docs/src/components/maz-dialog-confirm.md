@@ -183,6 +183,60 @@ For a destructive action, set `confirmation`: the accept button stays disabled u
 
 With [useDialog](./../composables/use-dialog.md#reinforced-confirmation): `dialog.confirm({ confirmation: 'my-project' })`. The label of the field is translated (`dialogConfirm.confirmationLabel`).
 
+## Ask for a value
+
+Set `prompt` to show a field: the accept response is the typed value. It takes `label`, `placeholder`, `defaultValue` and `validate` (run on accept, it can be async: return `true` to accept, or an error message shown under the field). The field has the focus when the dialog opens and Enter accepts.
+
+<ComponentDemo>
+  <MazBtn @click="askVersion">Change the version range</MazBtn>
+  <MazDialogConfirm
+    identifier="version-range"
+    title="Version range"
+    accept-text="Save"
+    :prompt="versionPrompt"
+  />
+
+  <template #code>
+
+```vue
+<script setup lang="ts">
+import MazDialogConfirm, { useMazDialogConfirm } from 'maz-ui/components/MazDialogConfirm'
+import { useToast } from 'maz-ui/composables/useToast'
+
+const { showDialogAndWaitChoice } = useMazDialogConfirm()
+const toast = useToast()
+
+const prompt = {
+  label: 'Range',
+  defaultValue: '^5.0.0',
+  validate: (value: string) => /^[~^]?\d+(\.\d+){0,2}$/.test(value.trim()) || 'Use a range like ^5.0.0',
+}
+
+async function askVersion() {
+  try {
+    const range = await showDialogAndWaitChoice('version-range')
+    toast.success(`Saved ${range}`)
+  }
+  catch {
+    toast.info('Cancelled')
+  }
+}
+</script>
+
+<template>
+  <MazBtn @click="askVersion">
+    Change the version range
+  </MazBtn>
+
+  <MazDialogConfirm identifier="version-range" title="Version range" accept-text="Save" :prompt />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+With [useDialog](./../composables/use-dialog.md#ask-for-a-value): `await dialog.prompt({ label: 'Range' })`.
+
 ## Motion
 
 The dialog grows from the element that opened it (the last pressed one, or the `origin` prop) and goes back into it. `:animated="false"` and reduced motion give a plain fade. See [MazDialog](./maz-dialog.md#motion).
@@ -251,6 +305,22 @@ type Size = 'mini' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   const { showDialogAndWaitChoice, data } = useMazDialogConfirm()
   const confirmDialog = ref(false)
   const toast = useToast()
+
+  const versionPrompt = {
+    label: 'Range',
+    defaultValue: '^5.0.0',
+    validate: (value: string) => /^[~^]?\d+(\.\d+){0,2}$/.test(value.trim()) || 'Use a range like ^5.0.0',
+  }
+
+  async function askVersion () {
+    try {
+      const range = await showDialogAndWaitChoice('version-range')
+      toast.success(`Saved ${range}`, { position: 'top-right' })
+    }
+    catch {
+      toast.info('Cancelled', { position: 'top-right' })
+    }
+  }
 
   async function askToUser () {
     try {

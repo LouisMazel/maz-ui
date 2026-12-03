@@ -5,10 +5,11 @@ import type { MazIconProps, MazIconValue } from './MazIcon.vue'
 import type { MazColor } from './types.ts'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, ref, useId, useSlots, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { readMotionDuration, readMotionEasing } from '../utils/motionTokens.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 
@@ -174,7 +175,7 @@ const { roundedSize } = useGlobalConfig<{ roundedSize: MazAlertRoundedSize }>('M
 
 const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const instanceId = useId()
 
 const headingId = computed(() => `m-alert-heading-${instanceId}`)
@@ -249,8 +250,8 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
       />
     </div>
 
-    <div class="maz:flex maz:flex-1 maz:items-start maz:gap-3 maz:self-center">
-      <div class="m-alert-body maz:flex maz:flex-1 maz:flex-col maz:gap-1">
+    <div class="maz:flex maz:min-w-0 maz:flex-1 maz:items-start maz:gap-3 maz:self-center">
+      <div class="m-alert-body maz:flex maz:min-w-0 maz:flex-1 maz:flex-col maz:gap-1">
         <p v-if="hasTitle" :id="headingId" class="m-alert-title maz:m-0 maz:type-title-4">
           <!-- @slot Title slot - overrides title prop -->
           <slot name="title">
