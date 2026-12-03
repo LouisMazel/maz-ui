@@ -363,6 +363,12 @@ function decrement() {
   currentValue.value = (currentValue.value ?? 0) - 1 * step
 }
 
+const TEXT_CENTER_CLASS = [
+  'maz:[&_input]:p-0 maz:[&_input]:text-center',
+  'maz:[&_.m-input-label]:inset-s-0! maz:[&_.m-input-label]:w-full! maz:[&_.m-input-label]:p-0! maz:[&_.m-input-label]:text-center!',
+  'maz:[&.--should-up_.m-input-label]:w-[calc(125%)]!',
+]
+
 const stateColor = computed(() => {
   if (error)
     return 'maz:text-destructive-600!'
@@ -398,7 +404,7 @@ const stateColor = computed(() => {
         color="transparent"
         :size
         :aria-label="t('aria.decrement')"
-        class="m-input-number__button m-input-number__decrement-button"
+        class="m-input-number__button m-input-number__decrement-button maz:rounded-e-none! maz:border-divider! maz:px-3! maz:py-0!"
         :disabled="decrementDisabled || disabled"
         @pointerdown="startHold($event, -1)"
         @click="onButtonClick(-1)"
@@ -412,7 +418,11 @@ const stateColor = computed(() => {
         :model-value="currentValue"
         type="number"
         class="m-input-number__input"
-        :class="{ '--no-buttons': hideButtons, '--text-center': textCenter }"
+        :class="[
+          { '--no-buttons': hideButtons, '--text-center': textCenter },
+          !hideButtons && 'maz:[&_.m-input-wrapper]:rounded-none!',
+          textCenter && TEXT_CENTER_CLASS,
+        ]"
         :disabled
         :min
         :max
@@ -450,7 +460,7 @@ const stateColor = computed(() => {
         color="transparent"
         :size
         :aria-label="t('aria.increment')"
-        class="m-input-number__button m-input-number__increment-button"
+        class="m-input-number__button m-input-number__increment-button maz:rounded-s-none! maz:border-divider! maz:px-3! maz:py-0!"
         :disabled="incrementDisabled || disabled"
         @pointerdown="startHold($event, 1)"
         @click="onButtonClick(1)"
@@ -465,24 +475,6 @@ const stateColor = computed(() => {
 @reference "../tailwindcss/tailwind.css";
 
 .m-input-number__input {
-  &:not(.--no-buttons) :deep(.m-input-wrapper) {
-    @apply maz:z-1 maz:rounded-none!;
-  }
-
-  &.--text-center {
-    &:deep(input) {
-      @apply maz:p-0 maz:text-center;
-    }
-
-    &:deep(.m-input-label) {
-      @apply maz:text-center! maz:w-full! maz:p-0! maz:inset-s-0!;
-    }
-
-    &.--should-up:deep(.m-input-label) {
-      @apply maz:w-[calc(125%)]!;
-    }
-  }
-
   /* Chrome, Safari, Edge, Opera: a pseudo-element inside a list of `:deep()` is built as an empty `:is()` */
   &:deep(input)::-webkit-outer-spin-button,
   &:deep(input)::-webkit-inner-spin-button {
@@ -500,29 +492,15 @@ const stateColor = computed(() => {
   }
 }
 
-.m-input-number__button {
-  &.m-btn {
-    &::before {
-      content: none !important;
-    }
+.m-input-number__decrement-button {
+  margin-inline-end: -2px;
+}
 
-    &:first-child,
-    &:last-child {
-      @apply maz:border maz:border-divider;
-      @apply maz:px-3 maz:py-0;
-    }
+.m-input-number__increment-button {
+  margin-inline-start: -2px;
+}
 
-    &:first-child {
-      @apply maz:rounded-e-none!;
-
-      margin-inline-end: calc(-1 * 2px);
-    }
-
-    &:last-child {
-      @apply maz:rounded-s-none!;
-
-      margin-inline-start: calc(-1 * 2px);
-    }
-  }
+.m-input-number__button.m-btn::before {
+  content: none !important;
 }
 </style>

@@ -422,7 +422,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
   <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
   <div
     :style="[wrapperStyle, sliderStyle, { fontSize: size }]"
-    class="m-slider m-reset-css"
+    class="m-slider m-reset-css maz:px-6 maz:py-[1em]"
     :class="[`m-slider--${color}`, { 'm-slider--labels': labels, 'm-slider--static': !animated }]"
     @mousemove.passive="handleMousemove"
     @mouseup.passive="handleMouseup"
@@ -431,17 +431,17 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
   >
     <div
       ref="MazSlider"
-      class="m-slider__bar maz:relative maz:flex maz:flex-center maz:rounded-full"
+      class="m-slider__bar maz:relative maz:flex maz:h-[0.5em] maz:flex-center maz:rounded-full maz:bg-(--m-slider-color)"
     >
       <div
         v-if="tickList.length"
-        class="m-slider__ticks"
+        class="m-slider__ticks maz:pointer-events-none maz:absolute maz:inset-x-0 maz:inset-bs-[calc(100%+0.35em)] maz:h-[0.4em]"
         aria-hidden="true"
       >
         <span
           v-for="tick in tickList"
           :key="`tick-${tick.key}`"
-          class="m-slider__tick"
+          class="m-slider__tick maz:absolute maz:inset-bs-0 maz:h-full maz:bg-divider maz:data-[passed=true]:bg-(--m-slider-color,var(--maz-foreground))"
           :data-passed="tick.passed"
           :style="tick.style"
         />
@@ -451,7 +451,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
         v-for="(div, i) in dividers"
         :key="`divider-${i}`"
         :style="[div]"
-        class="m-slider__divider"
+        class="m-slider__divider maz:absolute maz:h-full maz:rounded-[2em]"
       />
 
       <button
@@ -467,10 +467,10 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
         :data-label="getLabel(i)"
         :data-value="tmpValues?.[i]"
         :data-state="i === activeCursor ? 'active' : 'idle'"
-        class="m-slider__btn maz:flex maz:flex-center maz:rounded-full maz:border maz:border-solid maz:border-divider maz:bg-surface maz:shadow-md maz:hover:bg-surface-200"
-        :class="{
-          'active-cursor maz:z-2 maz:border maz:shadow-lg': i === activeCursor && cursorAnim,
-        }"
+        class="m-slider__btn maz:absolute maz:flex maz:cursor-interactive maz:flex-center maz:rounded-full maz:border maz:border-solid maz:bg-surface maz:px-[0.5em] maz:py-[0.25em] maz:text-[0.8em] maz:leading-none maz:font-bold maz:shadow-md maz:select-none maz:before:absolute maz:before:inset-bs-[-1.5em] maz:before:text-[0.8em] maz:before:font-medium maz:before:text-(--maz-foreground) maz:before:content-[attr(data-label)] maz:hover:bg-surface-200 maz:active:scale-[0.94]"
+        :class="i === activeCursor && cursorAnim
+          ? 'active-cursor maz:z-1 maz:transform-[scale(1.3)] maz:border-(--m-slider-color) maz:shadow-lg'
+          : 'maz:z-1 maz:border-divider'"
         :style="[buttonStyles[i]]"
         @mousedown.passive="handleMousedown($event, i)"
         @touchstart.passive="handleMousedown($event, i)"
@@ -479,7 +479,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
         @touchend.passive="blurCursor(i)"
         @keydown="cursorKeyDown($event, i)"
       >
-        <span class="maz:flex maz:items-center maz:text-foreground">
+        <span class="maz:mx-[0.25em] maz:flex maz:items-center maz:text-foreground">
           {{ tmpValues?.[i] }}
         </span>
       </button>
@@ -488,36 +488,13 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
 </template>
 
 <style scoped>
-.m-slider {
-  padding-block: 1em;
-  padding-inline: 1.5rem;
-}
-
 .m-slider__btn {
-  position: absolute;
   outline: none;
-  cursor: var(--maz-interactive-cursor, pointer);
-  font-size: 0.8em;
-  font-weight: bold;
-  line-height: 1;
   transition:
     box-shadow calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     transform calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     scale calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-bounce, ease-out),
     background-color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-  z-index: 1;
-  user-select: none;
-  padding-block: 0.25em;
-  padding-inline: 0.5em;
-
-  & span {
-    margin-inline: 0.25em;
-  }
-
-  &.active-cursor {
-    transform: scale(1.3);
-    border-color: var(--m-slider-color);
-  }
 
   &:focus-visible {
     outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
@@ -525,17 +502,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
   }
 
   &:active {
-    scale: 0.94;
     transition-duration: calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1));
-  }
-
-  &::before {
-    content: attr(data-label);
-    position: absolute;
-    inset-block-start: -1.5em;
-    font-size: 0.8em;
-    font-weight: 500;
-    color: var(--maz-foreground);
   }
 
   &::after {
@@ -583,38 +550,11 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
   transition: none;
 }
 
-.m-slider__ticks {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: calc(100% + 0.35em);
-  block-size: 0.4em;
-  pointer-events: none;
-}
-
 .m-slider__tick {
-  position: absolute;
-  inset-block-start: 0;
   inline-size: 2px;
-  block-size: 100%;
   margin-inline-start: -1px;
   border-radius: 1px;
-  background-color: var(--maz-divider);
   transition: background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
-
-  &[data-passed='true'] {
-    background-color: var(--m-slider-color, var(--maz-foreground));
-  }
-}
-
-.m-slider__divider {
-  position: absolute;
-  border-radius: 2em;
-  block-size: 100%;
-}
-
-.m-slider__bar {
-  block-size: 0.5em;
-  background-color: var(--m-slider-color);
 }
 </style>

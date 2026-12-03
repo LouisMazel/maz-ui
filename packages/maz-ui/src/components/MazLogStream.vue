@@ -188,9 +188,20 @@ const visibleLines = computed(() => hiddenCount.value > 0
   ? lines.slice(hiddenCount.value)
   : lines)
 
+const MUTED_CLASS = 'maz:text-[color-mix(in_srgb,var(--m-log-stream-fg)_75%,var(--m-log-stream-bg))]'
+
+const SIZE_CLASSES: Record<NonNullable<MazLogStreamProps['size']>, string> = {
+  mini: 'maz:p-2 maz:text-[0.6875rem]',
+  xs: 'maz:p-2.5 maz:text-xs',
+  sm: 'maz:p-3 maz:text-[0.8125rem]',
+  md: 'maz:p-4 maz:text-sm',
+  lg: 'maz:p-5 maz:text-base',
+  xl: 'maz:p-6 maz:text-lg',
+}
+
 const LINE_TYPE_CLASSES: Record<MazLogStreamLineType, string> = {
   default: '',
-  muted: 'm-log-stream__muted',
+  muted: `m-log-stream__muted ${MUTED_CLASS}`,
   error: 'maz:text-destructive',
   warning: 'maz:text-warning',
   success: 'maz:text-success',
@@ -198,7 +209,7 @@ const LINE_TYPE_CLASSES: Record<MazLogStreamLineType, string> = {
 }
 
 const LABEL_COLOR_CLASSES: Record<MazLogStreamLabelColor, string> = {
-  muted: 'm-log-stream__muted',
+  muted: `m-log-stream__muted ${MUTED_CLASS}`,
   primary: 'maz:text-primary',
   secondary: 'maz:text-secondary',
   accent: 'maz:text-accent',
@@ -277,12 +288,13 @@ defineExpose({
   <div
     ref="rootRef"
     class="m-log-stream m-reset-css maz:group maz:relative"
-    :class="[`--size-${size}`, { '--no-rounded': !rounded, '--wrap': wrap, '--fill': fill, 'dark': colorMode === 'dark', 'light': colorMode === 'light', '--dark': isDark }]"
+    :class="[`--size-${size}`, { 'maz:flex maz:h-full maz:flex-col': fill, '--no-rounded': !rounded, '--wrap': wrap, '--fill': fill, 'dark': colorMode === 'dark', 'light': colorMode === 'light', '--dark': isDark }]"
     :style="rootStyle"
   >
     <div
       ref="scrollerRef"
-      class="m-log-stream__content"
+      class="m-log-stream__content maz:flex maz:max-h-(--m-log-stream-max-height,none) maz:scrollbar-themed maz:flex-col maz:gap-0.5 maz:overflow-auto maz:bg-(--m-log-stream-bg) maz:type-code maz:text-(--m-log-stream-fg)"
+      :class="[rounded ? 'maz:rounded-md' : 'maz:rounded-none', SIZE_CLASSES[size], fill && 'maz:min-h-0 maz:flex-1']"
       role="log"
       tabindex="0"
       @scroll.passive="onScroll"
@@ -291,11 +303,11 @@ defineExpose({
         v-for="(line, index) in visibleLines"
         :key="keyOf(line, index)"
         v-memo="[line, textOf(line), typeOf(line), labelOf(line), labelColorOf(line), isMarkdown(line), hiddenCount]"
-        class="m-log-stream__line"
+        class="m-log-stream__line maz:flex maz:min-w-max maz:items-baseline maz:gap-2 maz:group-[.--wrap]:min-w-0"
         :class="LINE_TYPE_CLASSES[typeOf(line) ?? 'default']"
       >
-        <span v-if="labelOf(line)" class="m-log-stream__label" :class="LABEL_COLOR_CLASSES[labelColorOf(line) ?? 'muted']">{{ labelOf(line) }}</span>
-        <div class="m-log-stream__text">
+        <span v-if="labelOf(line)" class="m-log-stream__label maz:w-16 maz:shrink-0" :class="LABEL_COLOR_CLASSES[labelColorOf(line) ?? 'muted']">{{ labelOf(line) }}</span>
+        <div class="m-log-stream__text maz:min-w-0 maz:whitespace-pre maz:group-[.--wrap]:break-all maz:group-[.--wrap]:whitespace-pre-wrap">
           <slot v-if="isMarkdown(line)" name="markdown" :line="objectOf(line)" :text="textOf(line)" :index="hiddenCount + index">
             {{ textOf(line) }}
           </slot>
@@ -324,15 +336,9 @@ defineExpose({
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-log-stream {
   --m-log-stream-bg: var(--maz-log-stream-light-bg, #fff);
   --m-log-stream-fg: var(--maz-log-stream-light-fg, #24292e);
-
-  &.--no-rounded .m-log-stream__content {
-    @apply maz:rounded-none;
-  }
 }
 
 .m-log-stream.--dark,
@@ -344,68 +350,5 @@ defineExpose({
 .m-log-stream.light:not(.--dark) {
   --m-log-stream-bg: var(--maz-log-stream-light-bg, #fff);
   --m-log-stream-fg: var(--maz-log-stream-light-fg, #24292e);
-}
-
-.m-log-stream__content {
-  @apply maz:flex maz:flex-col maz:gap-0.5 maz:rounded-md maz:overflow-auto maz:scrollbar-themed maz:p-4 maz:type-code maz:text-sm;
-
-  max-block-size: var(--m-log-stream-max-height, none);
-  background-color: var(--m-log-stream-bg);
-  color: var(--m-log-stream-fg);
-}
-
-.m-log-stream.--fill {
-  @apply maz:flex maz:h-full maz:flex-col;
-
-  .m-log-stream__content {
-    @apply maz:min-h-0 maz:flex-1;
-  }
-}
-
-/* A mix of the text and the background, not an opacity: it keeps the AA contrast on the themes of MazCodeHighlight */
-.m-log-stream__muted {
-  color: color-mix(in srgb, var(--m-log-stream-fg) 75%, var(--m-log-stream-bg));
-}
-
-.m-log-stream__line {
-  @apply maz:flex maz:items-baseline maz:gap-2 maz:min-w-max;
-}
-
-.m-log-stream__label {
-  @apply maz:w-16 maz:shrink-0;
-}
-
-.m-log-stream__text {
-  @apply maz:min-w-0 maz:whitespace-pre;
-}
-
-.m-log-stream.--wrap {
-  .m-log-stream__line {
-    @apply maz:min-w-0;
-  }
-
-  .m-log-stream__text {
-    @apply maz:break-all maz:whitespace-pre-wrap;
-  }
-}
-
-.m-log-stream.--size-mini .m-log-stream__content {
-  @apply maz:p-2 maz:text-[0.6875rem];
-}
-
-.m-log-stream.--size-xs .m-log-stream__content {
-  @apply maz:p-2.5 maz:text-xs;
-}
-
-.m-log-stream.--size-sm .m-log-stream__content {
-  @apply maz:p-3 maz:text-[0.8125rem];
-}
-
-.m-log-stream.--size-lg .m-log-stream__content {
-  @apply maz:p-5 maz:text-base;
-}
-
-.m-log-stream.--size-xl .m-log-stream__content {
-  @apply maz:p-6 maz:text-lg;
 }
 </style>

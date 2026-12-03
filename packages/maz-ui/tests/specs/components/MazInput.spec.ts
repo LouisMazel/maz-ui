@@ -249,3 +249,24 @@ describe('components/MazInput.vue', () => {
     })
   })
 })
+
+describe('given a MazInput with the border active', () => {
+  describe('when it has an error', () => {
+    it('then the focused border replaces the border color of the state', () => {
+      const wrapper = mount(MazInput, { props: { borderActive: true, error: true } })
+      const classes = wrapper.find('.m-input-wrapper').classes()
+
+      expect(classes).toContain('maz:field-focused')
+      expect(classes.filter(name => /^maz:(?:dark:)?border-(?:divider|destructive)/.test(name))).toEqual([])
+    })
+  })
+
+  describe('when it is not active', () => {
+    it('then the border has the color of the state', () => {
+      const wrapper = mount(MazInput, { props: { error: true } })
+
+      expect(wrapper.find('.m-input-wrapper').classes()).not.toContain('maz:field-focused')
+      expect(wrapper.find('.m-input-wrapper').classes().some(name => name.startsWith('maz:border-'))).toBe(true)
+    })
+  })
+})

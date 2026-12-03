@@ -453,8 +453,8 @@ function onBlurTrigger(event: FocusEvent) {
                 <MazIcon
                   v-if="dropdownIconProps"
                   v-bind="dropdownIconProps"
-                  :class="[{ '--open': isOpen && dropdownIconAnimation }, iconClassSize]"
-                  class="m-dropdown__icon"
+                  :class="[{ '--open maz:rotate-180': isOpen && dropdownIconAnimation }, iconClassSize]"
+                  class="m-dropdown__icon maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring"
                 />
               </slot>
             </template>
@@ -518,7 +518,7 @@ function onBlurTrigger(event: FocusEvent) {
                 :target="isLinkItem(item) ? item.target ?? '_self' : undefined"
                 :to="isLinkItem(item) ? item.to : undefined"
                 :href="isLinkItem(item) ? item.href : undefined"
-                class="menuitem maz:relative"
+                class="menuitem maz:relative maz:text-start maz:whitespace-nowrap"
                 :class="[{ 'menuitem--hoverable': hasLinkOrAction(item) }, item.class, isLinkItem(item) ? 'menuitem__link' : 'menuitem__button', `menuitem--${item.color}`]"
                 :justify="item.justify ?? 'start'"
                 :color="item.color ?? 'transparent'"
@@ -560,20 +560,10 @@ function onBlurTrigger(event: FocusEvent) {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-dropdown__icon {
-  @apply maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring;
-
-  &.--open {
-    @apply maz:rotate-180;
-  }
-}
-
 .m-dropdown__menu {
   --maz-focus-ring-offset: -2px;
 
   .menuitem {
-    @apply maz:text-start maz:whitespace-nowrap;
-
     /* The highlight that slides under the pointer replaces the hover background of the rows */
     &.menuitem--hoverable.--transparent:not(:disabled):hover {
       background-color: transparent;

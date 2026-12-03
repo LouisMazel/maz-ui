@@ -666,18 +666,18 @@ watch(
       >
         <span
           v-if="selectedIndicatorKey"
-          class="maz-picker-calendar-grid__indicator"
+          class="maz-picker-calendar-grid__indicator maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:z-0 maz:rounded-full"
           aria-hidden="true"
           :style="indicatorInlineStyle"
         />
         <Transition name="maz-picker-count">
           <span
             v-if="range && heldRangeDaysCount"
-            class="maz-picker-calendar-grid__count"
+            class="maz-picker-calendar-grid__count maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:z-2 maz:flex maz:items-start maz:justify-center"
             aria-hidden="true"
             :style="rangeCountInlineStyle"
           >
-            <span class="maz-picker-calendar-grid__count-chip">
+            <span class="maz-picker-calendar-grid__count-chip maz:flex-none maz:translate-y-[calc(-100%-0.125rem)] maz:rounded-full maz:bg-contrast maz:px-2 maz:text-[0.6875rem] maz:leading-[1.125rem] maz:whitespace-nowrap maz:text-contrast-foreground">
               <MazRollingText :value="heldRangeDaysCount" :format="DAY_UNIT_FORMAT" :locale="locale" />
             </span>
           </span>
@@ -701,8 +701,13 @@ watch(
                 :aria-label="getDayLabel(day.date)"
                 :aria-current="isToday(day.date) ? 'date' : undefined"
                 :tabindex="tabbableDateKey === getDateKey(day.date) ? 0 : -1"
-                class="maz:relative maz:z-1 maz:size-8 maz:cursor-interactive maz:rounded-full"
+                class="maz:relative maz:z-1 maz:size-8 maz:cursor-interactive maz:rounded-full maz:disabled:disabled-cursor"
                 :class="{
+                  'maz:w-full!': range,
+                  'maz:size-8! maz:justify-self-center': !range,
+                  'maz:rounded-e-none!': isFirstDay(day.date) && isSelectedOrBetween(day.date) === DaySelect.SELECTED,
+                  'maz:rounded-s-none!': (isLastDay(day.date) && isSelectedOrBetween(day.date) === DaySelect.SELECTED) || isLastDayHoverred(day.date),
+                  'maz:rounded-none!': isSelectedOrBetween(day.date) === DaySelect.BETWEEN || (range && isBetweenHoverred(day.date) === DaySelect.BETWEEN_HOVERRED),
                   '--is-first': isFirstDay(day.date) && isSelectedOrBetween(day.date) === DaySelect.SELECTED,
                   '--is-last': isLastDay(day.date) && isSelectedOrBetween(day.date) === DaySelect.SELECTED,
                   '--is-last-hoverred': isLastDayHoverred(day.date),
@@ -735,32 +740,13 @@ watch(
 @reference "../../../tailwindcss/tailwind.css";
 
 .maz-picker-calendar-grid__container {
-  &.--is-range {
-    button {
-      @apply maz:w-full;
-    }
-  }
-
-  &:not(.--is-range) button {
-    @apply maz:size-8! maz:justify-self-center;
-  }
-
   & button {
     &:hover:not(.--is-selected, .--is-between, .--is-between-hoverred) {
       background-color: v-bind('hoverColor');
     }
 
-    &.--is-first {
-      @apply maz:rounded-e-none!;
-    }
-
-    &.--is-last-hoverred,
-    &.--is-last {
-      @apply maz:rounded-s-none!;
-    }
-
     &.--is-between-hoverred {
-      @apply maz:rounded-none! maz:bg-(--m-range-band) maz:text-foreground maz:dark:bg-(--m-range-band-dark);
+      @apply maz:bg-(--m-range-band) maz:text-foreground maz:dark:bg-(--m-range-band-dark);
 
       &:hover {
         @apply maz:bg-(--m-range-band-hover) maz:text-foreground maz:dark:bg-(--m-range-band-dark-hover);
@@ -768,7 +754,7 @@ watch(
     }
 
     &.--is-between {
-      @apply maz:rounded-none! maz:bg-(--m-range-band) maz:text-foreground maz:dark:bg-(--m-range-band-dark);
+      @apply maz:bg-(--m-range-band) maz:text-foreground maz:dark:bg-(--m-range-band-dark);
 
       &:hover {
         @apply maz:bg-(--m-range-band-hover) maz:text-foreground maz:dark:bg-(--m-range-band-dark-hover);
@@ -780,7 +766,7 @@ watch(
     }
 
     &:disabled {
-      @apply maz:disabled-cursor maz:border-transparent;
+      @apply maz:border-transparent;
 
       &.--is-selected {
         @apply maz:bg-surface-600! maz:dark:bg-surface-400 maz:text-muted!;
@@ -820,40 +806,8 @@ watch(
 }
 
 /* The mark of the selected day travels between days: the day keeps its text, the background is the indicator */
-.maz-picker-calendar-grid__indicator,
-.maz-picker-calendar-grid__count {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  pointer-events: none;
-}
-
-.maz-picker-calendar-grid__indicator {
-  z-index: 0;
-  border-radius: 9999px;
-}
-
 .maz-picker-calendar-grid__container.--has-indicator button.--is-selected:not(:disabled) {
   background-color: transparent !important;
-}
-
-.maz-picker-calendar-grid__count {
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.maz-picker-calendar-grid__count-chip {
-  flex: none;
-  padding-inline: 0.5rem;
-  border-radius: 9999px;
-  background-color: var(--maz-contrast);
-  color: var(--maz-contrast-foreground);
-  font-size: 0.6875rem;
-  line-height: 1.125rem;
-  white-space: nowrap;
-  translate: 0 calc(-100% - 0.125rem);
 }
 
 .maz-picker-count-enter-active {

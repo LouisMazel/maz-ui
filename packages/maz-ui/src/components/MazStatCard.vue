@@ -130,6 +130,18 @@ const markerAlign = computed(() => {
     : 'center'
 })
 
+const TREND_CLASS = {
+  good: 'maz:text-[color-mix(in_srgb,var(--maz-success)_70%,var(--maz-foreground))]',
+  bad: 'maz:text-[color-mix(in_srgb,var(--maz-destructive)_85%,var(--maz-foreground))]',
+  neutral: 'maz:text-muted',
+} as const
+
+const BUBBLE_ALIGN_CLASS = {
+  center: 'maz:-translate-x-1/2 maz:-translate-y-[calc(100%+0.625rem)]',
+  start: 'maz:-translate-x-2 maz:-translate-y-[calc(100%+0.625rem)]',
+  end: 'maz:-translate-x-[calc(100%-0.5rem)] maz:-translate-y-[calc(100%+0.625rem)]',
+} as const
+
 const markerStyle = computed(() => activePoint.value
   ? { transform: `translate(${activePoint.value.x}px, ${activePoint.value.y}px)` }
   : undefined)
@@ -244,14 +256,14 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
   <MazCard
-    class="m-stat-card"
+    class="m-stat-card maz:min-w-44"
     :padding="false"
     overflow-hidden
     :scale="false"
     role="group"
     :aria-label="label"
   >
-    <div class="m-stat-card__body maz:relative maz:flex maz:flex-col" :class="{ 'm-stat-card__body--chart': hasChart }" :style="{ '--m-stat-card-color': accent }">
+    <div class="m-stat-card__body maz:relative maz:flex maz:w-full maz:flex-col" :class="{ 'm-stat-card__body--chart': hasChart }" :style="{ '--m-stat-card-color': accent }">
       <div class="m-stat-card__content maz:relative maz:z-1 maz:flex maz:flex-col maz:gap-1 maz:p-4">
         <p class="m-stat-card__label maz:text-sm maz:font-medium maz:text-muted">
           <!-- @slot label - Replaces the label -->
@@ -265,7 +277,7 @@ function onKeydown(event: KeyboardEvent) {
         </p>
 
         <p v-if="deltaText" class="m-stat-card__delta maz:flex maz:flex-wrap maz:items-center maz:gap-x-1 maz:text-sm">
-          <span class="m-stat-card__trend maz:inline-flex maz:items-center maz:gap-0.5 maz:font-semibold" :class="`m-stat-card__trend--${deltaTone}`">
+          <span class="m-stat-card__trend maz:inline-flex maz:items-center maz:gap-0.5 maz:font-semibold" :class="[`m-stat-card__trend--${deltaTone}`, TREND_CLASS[deltaTone]]">
             <MazIcon v-if="delta" :icon="delta > 0 ? MazArrowUp : MazArrowDown" aria-hidden="true" />
             <bdi>{{ deltaText }}</bdi>
           </span>
@@ -279,7 +291,7 @@ function onKeydown(event: KeyboardEvent) {
       <div
         v-if="hasChart"
         ref="chartRef"
-        class="m-stat-card__chart maz:relative maz:focus-ring"
+        class="m-stat-card__chart maz:relative maz:-mt-2 maz:h-18 maz:cursor-crosshair maz:touch-pan-y maz:focus-ring maz:[direction:ltr]"
         role="slider"
         tabindex="0"
         :aria-label="t('statCard.chart', { label })"
@@ -309,14 +321,14 @@ function onKeydown(event: KeyboardEvent) {
         />
 
         <div
-          class="m-stat-card__marker"
-          :class="{ 'm-stat-card__marker--visible': !!activePoint }"
+          class="m-stat-card__marker maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0"
+          :class="activePoint ? 'm-stat-card__marker--visible maz:opacity-100' : 'maz:opacity-0'"
           :style="markerStyle"
           aria-hidden="true"
         >
-          <span class="m-stat-card__marker-line" :style="{ height: `${size.height}px` }" />
-          <span class="m-stat-card__marker-dot" />
-          <span class="m-stat-card__marker-bubble" :class="`m-stat-card__marker-bubble--${markerAlign}`">{{ markerText }}</span>
+          <span class="m-stat-card__marker-line maz:absolute maz:inset-s-0 maz:top-0 maz:w-px maz:origin-top maz:-translate-x-1/2 maz:bg-[color-mix(in_srgb,var(--m-stat-card-color)_40%,transparent)]" :style="{ height: `${size.height}px` }" />
+          <span class="m-stat-card__marker-dot maz:absolute maz:inset-s-0 maz:top-0 maz:size-2.5 maz:-translate-1/2 maz:rounded-full maz:border-2 maz:border-(--m-stat-card-color) maz:bg-(--maz-container-bg,var(--maz-surface))" />
+          <span class="m-stat-card__marker-bubble maz:absolute maz:inset-s-0 maz:top-0 maz:rounded-[0.375rem] maz:bg-contrast maz:px-2 maz:py-0.5 maz:text-xs maz:leading-5 maz:font-semibold maz:whitespace-nowrap maz:text-contrast-foreground" :class="[`m-stat-card__marker-bubble--${markerAlign}`, BUBBLE_ALIGN_CLASS[markerAlign]]">{{ markerText }}</span>
         </div>
       </div>
     </div>
@@ -324,95 +336,9 @@ function onKeydown(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.m-stat-card {
-  min-inline-size: 11rem;
-}
-
-.m-stat-card__body {
-  inline-size: 100%;
-}
-
-.m-stat-card__trend--good {
-  color: color-mix(in srgb, var(--maz-success) 70%, var(--maz-foreground));
-}
-
-.m-stat-card__trend--bad {
-  color: color-mix(in srgb, var(--maz-destructive) 85%, var(--maz-foreground));
-}
-
-.m-stat-card__trend--neutral {
-  color: var(--maz-muted);
-}
-
-.m-stat-card__chart {
-  block-size: 4.5rem;
-  margin-block-start: -0.5rem;
-  direction: ltr;
-  touch-action: pan-y;
-  cursor: crosshair;
-}
-
 .m-stat-card__marker {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  opacity: 0;
-  pointer-events: none;
   transition:
     transform calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-stat-card__marker--visible {
-  opacity: 1;
-}
-
-.m-stat-card__marker-line {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 1px;
-  translate: -0.5px 0;
-  background: color-mix(in srgb, var(--m-stat-card-color) 40%, transparent);
-  transform-origin: top;
-}
-
-.m-stat-card__marker-dot {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  translate: -50% -50%;
-  background: var(--maz-container-bg, var(--maz-surface));
-  border: 2px solid var(--m-stat-card-color);
-  border-radius: 9999px;
-}
-
-.m-stat-card__marker-bubble {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  padding-block: 0.125rem;
-  padding-inline: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  color: var(--maz-contrast-foreground);
-  white-space: nowrap;
-  background: var(--maz-contrast);
-  border-radius: 0.375rem;
-}
-
-.m-stat-card__marker-bubble--center {
-  translate: -50% calc(-100% - 0.625rem);
-}
-
-.m-stat-card__marker-bubble--start {
-  translate: -0.5rem calc(-100% - 0.625rem);
-}
-
-.m-stat-card__marker-bubble--end {
-  translate: calc(-100% + 0.5rem) calc(-100% - 0.625rem);
 }
 </style>

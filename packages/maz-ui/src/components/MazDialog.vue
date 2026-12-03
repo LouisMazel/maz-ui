@@ -205,7 +205,7 @@ if (scrollable) {
     @update:model-value="onUpdateModelValue"
   >
     <div
-      class="m-dialog maz:flex maz:max-w-full maz:min-w-full maz:origin-center maz:flex-col maz:rounded-xl maz:bg-container maz:text-foreground maz:shadow-elevation maz:tab-s:my-8 maz:dark:border maz:dark:border-divider"
+      class="m-dialog maz:flex maz:max-w-full maz:min-w-full maz:origin-center maz:flex-col maz:rounded-xl maz:bg-container maz:text-foreground maz:shadow-elevation maz:tab-s:my-8 maz:tab-s:max-w-(--max-width) maz:tab-s:min-w-(--min-width) maz:dark:border maz:dark:border-divider"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="backdropProps.ariaLabelledby ?? (hasTitle ? titleId : undefined)"
@@ -287,14 +287,3 @@ if (scrollable) {
     </div>
   </MazBackdrop>
 </template>
-
-<style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-dialog {
-  @variant tab-s {
-    max-inline-size: var(--max-width);
-    min-inline-size: var(--min-width);
-  }
-}
-</style>

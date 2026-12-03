@@ -252,6 +252,12 @@ const counterState = computed(() => {
 
 const counterLabel = computed(() => (maxLength.value ? `${characterCount.value}/${maxLength.value}` : `${characterCount.value}`))
 
+const COUNTER_COLOR_CLASS = {
+  normal: 'maz:text-muted',
+  near: 'maz:text-warning-600',
+  full: 'maz:text-destructive-600',
+} as const
+
 const hasAppend = computed(() => !!slots.append)
 
 // Removed in v6 (plans/ROADMAP.md): `border` is an alias of `bordered`
@@ -334,7 +340,7 @@ watch(() => modelValue, () => nextTick(resizeToContent))
       {{ topLabelText }}
     </label>
     <label
-      class="m-textarea maz:relative maz:flex maz:flex-col maz:align-top maz:text-foreground"
+      class="m-textarea maz:relative maz:flex maz:flex-col maz:align-top maz:text-foreground maz:has-[textarea:-webkit-autofill]:bg-[color-mix(in_oklab,var(--maz-primary)_12%,var(--maz-input-bg,var(--maz-surface)))]"
       :for="instanceId"
       :class="[
         {
@@ -348,6 +354,7 @@ watch(() => modelValue, () => nextTick(resizeToContent))
           'maz:border maz:border-solid maz:field-focus': hasBorder && !disabled,
           'maz:focus-within-ring maz:field-transition': !hasBorder,
           'maz:bg-input': !transparent && !disabled,
+          'maz:px-[calc(var(--mt-padding-inline,1rem)*var(--maz-density-ratio,1))] maz:py-(--mt-padding-block)': padding,
           'maz:disabled-cursor maz:border-divider maz:bg-surface-600 maz:text-muted maz:dark:border-divider-400 maz:dark:bg-surface-400': disabled,
         },
         sizeTextClass,
@@ -361,9 +368,9 @@ watch(() => modelValue, () => nextTick(resizeToContent))
       <label
         v-if="hasLabelOrHint"
         :for="instanceId"
-        class="m-textarea__label"
+        class="m-textarea__label maz:pointer-events-none maz:absolute maz:inset-s-[calc(var(--mt-padding-inline,1rem)*var(--maz-density-ratio,1))] maz:top-(--mt-padding-block) maz:flex maz:w-max maz:origin-top-left maz:flex-center maz:truncate maz:leading-(--mt-line-height,1.5rem)"
         :class="[
-          ...stateLabelColor,
+          !disabled && [...stateLabelColor, { 'maz:text-muted': !hasState }],
           {
             '--has-state': hasState,
           },
@@ -393,18 +400,21 @@ watch(() => modelValue, () => nextTick(resizeToContent))
         :disabled
         :readonly
         :required
-        :class="{ '--has-append': hasAppend }"
+        class="maz:w-full maz:bg-transparent maz:leading-(--mt-line-height,1.5rem) maz:outline-hidden" :class="[
+          autogrow ? 'maz:field-sizing-content maz:min-h-[calc(var(--maz-textarea-min-rows,3)*1lh)] maz:resize-none' : 'maz:resize-y',
+          { '--has-append maz:pb-4': hasAppend },
+        ]"
         v-on="{
           blur,
           focus,
           change,
         }"
       />
-      <div v-if="hasAppend" class="m-textarea__append maz:inline-flex">
+      <div v-if="hasAppend" class="m-textarea__append maz:inline-flex maz:[justify-content:var(--append-justify)]">
         <!-- @slot Append - Replace the append -->
         <slot name="append" />
       </div>
-      <MazDrawnIcon v-if="showValidCheck" name="check" class="m-textarea__valid maz:text-xl maz:text-success-600" />
+      <MazDrawnIcon v-if="showValidCheck" name="check" class="m-textarea__valid maz:absolute maz:inset-e-[calc(var(--mt-padding-inline,1rem)*var(--maz-density-ratio,1))] maz:top-(--mt-padding-block) maz:text-xl maz:leading-(--mt-line-height,1.5rem)" :class="{ 'maz:text-success-600': !disabled }" />
     </label>
 
     <div v-if="counter" class="m-textarea__footer maz:-mt-1 maz:flex maz:items-start maz:gap-2">
@@ -417,11 +427,11 @@ watch(() => modelValue, () => nextTick(resizeToContent))
         class="m-textarea__bottom-text maz:flex-1"
       />
       <span v-else class="maz:flex-1" />
-      <span class="m-textarea__counter maz:flex maz:items-center maz:gap-1 maz:text-body-sm" :class="`--${counterState}`">
-        <svg v-if="maxLength" class="m-textarea__counter-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true" :class="{ '--animated': animated && !shouldReduceMotion }">
-          <circle class="m-textarea__counter-track" cx="12" cy="12" r="9" stroke-width="3" />
+      <span class="m-textarea__counter maz:flex maz:items-center maz:gap-1 maz:text-body-sm maz:tabular-nums" :class="[`--${counterState}`, COUNTER_COLOR_CLASS[counterState]]">
+        <svg v-if="maxLength" class="m-textarea__counter-ring maz:size-4.5 maz:-rotate-90" viewBox="0 0 24 24" fill="none" aria-hidden="true" :class="{ '--animated': animated && !shouldReduceMotion }">
+          <circle class="m-textarea__counter-track maz:stroke-current maz:opacity-20" cx="12" cy="12" r="9" stroke-width="3" />
           <circle
-            class="m-textarea__counter-progress"
+            class="m-textarea__counter-progress maz:stroke-current maz:[stroke-dasharray:1]"
             cx="12"
             cy="12"
             r="9"
@@ -454,11 +464,6 @@ watch(() => modelValue, () => nextTick(resizeToContent))
     (var(--mt-field-height) - var(--mt-line-height, 1.5rem) - (var(--maz-border-width) * 2)) / 2
   );
 
-  &.--padding {
-    padding-inline: calc(var(--mt-padding-inline, 1rem) * var(--maz-density-ratio, 1));
-    padding-block: var(--mt-padding-block);
-  }
-
   &.--has-placeholder.--has-label textarea,
   &.--has-label:has(textarea:not(:placeholder-shown)) textarea,
   &.--has-label:has(textarea:-webkit-autofill) textarea {
@@ -466,15 +471,8 @@ watch(() => modelValue, () => nextTick(resizeToContent))
   }
 
   textarea {
-    @apply maz:w-full maz:outline-hidden maz:bg-transparent;
-
-    line-height: var(--mt-line-height, 1.5rem);
     transition: padding calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
       var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1));
-
-    &.--has-append {
-      @apply maz:pb-4;
-    }
 
     &:-webkit-autofill {
       -webkit-text-fill-color: var(--maz-foreground);
@@ -484,11 +482,6 @@ watch(() => modelValue, () => nextTick(resizeToContent))
         background-color 0s 600000s,
         color 0s 600000s;
     }
-  }
-
-  /* The browsers only paint the autofilled <textarea>: the whole field gets an autofill tint instead */
-  &:has(textarea:-webkit-autofill) {
-    background-color: color-mix(in oklab, var(--maz-primary) 12%, var(--maz-input-bg, var(--maz-surface)));
   }
 
   &.--is-disabled {
@@ -506,78 +499,15 @@ watch(() => modelValue, () => nextTick(resizeToContent))
   &:has(textarea:-webkit-autofill) .m-textarea__label {
     transform: scale(0.8) translateY(calc(-1 * var(--mt-padding-block)));
   }
-
-  &.--autogrow textarea {
-    @apply maz:resize-none;
-
-    field-sizing: content;
-    min-block-size: calc(var(--maz-textarea-min-rows, 3) * 1lh);
-  }
-
-  &:not(.--autogrow) textarea {
-    @apply maz:resize-y;
-  }
 }
 
 .m-textarea__label {
-  @apply maz:pointer-events-none maz:absolute maz:block maz:w-max maz:origin-top-left maz:truncate;
-  @apply maz:flex maz:flex-center;
-
-  inset-inline-start: calc(var(--mt-padding-inline, 1rem) * var(--maz-density-ratio, 1));
-  inset-block-start: var(--mt-padding-block);
-  line-height: var(--mt-line-height, 1.5rem);
   transition: transform calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1));
-
-  &:not(.--has-state) {
-    @apply maz:text-muted;
-  }
 }
 
-.m-textarea__valid {
-  position: absolute;
-  inset-block-start: var(--mt-padding-block);
-  inset-inline-end: calc(var(--mt-padding-inline, 1rem) * var(--maz-density-ratio, 1));
-  line-height: var(--mt-line-height, 1.5rem);
-}
-
-.m-textarea__counter {
-  font-variant-numeric: tabular-nums;
-  color: var(--maz-muted);
-
-  &.--near {
-    color: var(--maz-warning-600);
-  }
-
-  &.--full {
-    color: var(--maz-destructive-600);
-  }
-}
-
-.m-textarea__counter-ring {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  transform: rotate(-90deg);
-
-  & circle {
-    stroke: currentcolor;
-  }
-
-  &.--animated .m-textarea__counter-progress {
-    transition: stroke-dashoffset calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1))
-      var(--maz-easing-out, ease-out);
-  }
-}
-
-.m-textarea__counter-track {
-  opacity: 0.2;
-}
-
-.m-textarea__counter-progress {
-  stroke-dasharray: 1;
-}
-
-.m-textarea__append {
-  justify-content: var(--append-justify);
+.m-textarea__counter-ring.--animated .m-textarea__counter-progress {
+  transition: stroke-dashoffset calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-out, ease-out);
 }
 </style>

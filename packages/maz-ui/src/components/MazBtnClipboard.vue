@@ -161,6 +161,53 @@ const SIZE_CLASS = {
   xl: 'maz:text-lg',
 } as const satisfies Record<MazBtnClipboardSize, string>
 
+type ColorGroup = 'color' | 'surface' | 'neutral'
+type VariantKey = 'soft' | 'solid' | 'outlined' | 'ghost'
+
+const VARIANT_CLASS: Record<ColorGroup, Record<VariantKey, string>> = {
+  color: {
+    soft: 'maz:border-transparent maz:bg-(--m-btn-clipboard-tint) maz:text-(--m-btn-clipboard-tint-fg) maz:not-disabled:hover:bg-(--m-btn-clipboard-tint-strong)',
+    solid: 'maz:border-(--m-btn-clipboard-color) maz:bg-(--m-btn-clipboard-color) maz:text-(--m-btn-clipboard-color-fg) maz:not-disabled:hover:bg-(--m-btn-clipboard-bg-hover)',
+    outlined: 'maz:border-(--m-btn-clipboard-border-soft) maz:bg-transparent maz:text-(--m-btn-clipboard-tint-fg) maz:not-disabled:hover:border-(--m-btn-clipboard-color) maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+    ghost: 'maz:border-transparent maz:bg-transparent maz:text-(--m-btn-clipboard-tint-fg) maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+  },
+  surface: {
+    soft: 'maz:border-transparent maz:bg-(--m-btn-clipboard-tint) maz:text-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-tint-strong)',
+    solid: 'maz:border-foreground maz:bg-foreground maz:text-(--m-btn-clipboard-bg) maz:not-disabled:hover:bg-(--m-btn-clipboard-bg-hover)',
+    outlined: 'maz:border-divider maz:bg-transparent maz:text-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+    ghost: 'maz:border-transparent maz:bg-transparent maz:text-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+  },
+  neutral: {
+    soft: 'maz:border-divider maz:bg-neutral maz:text-neutral-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-bg-hover)',
+    solid: 'maz:border-divider maz:bg-neutral maz:text-neutral-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-bg-hover)',
+    outlined: 'maz:border-divider maz:bg-transparent maz:text-neutral-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+    ghost: 'maz:border-transparent maz:bg-transparent maz:text-neutral-foreground maz:not-disabled:hover:bg-(--m-btn-clipboard-tint)',
+  },
+}
+
+const colorGroup = computed<ColorGroup>(() => {
+  if (resolvedColor.value === 'neutral')
+    return 'neutral'
+
+  return resolvedColor.value === 'surface' || resolvedColor.value === 'container' ? 'surface' : 'color'
+})
+
+const variantKey = computed<VariantKey>(() => (variant === 'outline' ? 'outlined' : variant))
+
+const variantClass = computed(() => VARIANT_CLASS[colorGroup.value][variantKey.value])
+
+const iconClass = computed(() => {
+  const keepsTextColor = variantKey.value === 'solid' && colorGroup.value !== 'neutral'
+
+  if (state.value === 'idle')
+    return iconOnly ? 'maz:opacity-100' : 'maz:opacity-60 maz:group-focus-visible:opacity-100 maz:group-[:not(:disabled):hover]:opacity-100'
+
+  if (keepsTextColor)
+    return 'maz:opacity-100'
+
+  return state.value === 'copied' ? 'maz:text-success maz:opacity-100' : 'maz:text-destructive maz:opacity-100'
+})
+
 const style = computed<CSSProperties | undefined>(() => {
   const current = resolvedColor.value
 
@@ -184,7 +231,7 @@ async function onClick() {
 <template>
   <button
     type="button"
-    class="m-btn-clipboard m-reset-css maz:group maz:relative maz:inline-flex maz:max-w-full maz:cursor-pointer maz:items-center maz:border maz:align-middle maz:leading-tight maz:disabled:disabled-state"
+    class="m-btn-clipboard m-reset-css maz:group maz:relative maz:inline-flex maz:max-w-full maz:cursor-pointer maz:items-center maz:gap-[0.5em] maz:border maz:text-start maz:align-middle maz:leading-tight maz:not-disabled:active:scale-97 maz:disabled:disabled-state"
     :class="[
       `--${variant === 'outline' ? 'outlined' : variant}`,
       `--${resolvedColor}`,
@@ -192,11 +239,13 @@ async function onClick() {
       `--${state}`,
       ROUNDED_CLASS[roundedSize],
       SIZE_CLASS[size],
+      variantClass,
+      iconOnly ? 'maz:p-[0.45em]' : 'maz:px-[0.7em] maz:py-[0.4em]',
       {
         '--icon-only': iconOnly,
         '--block': block,
         'maz:font-mono': mono,
-        'maz:flex maz:w-full': block,
+        'maz:flex maz:w-full maz:justify-between': block,
       },
     ]"
     :style
@@ -204,7 +253,7 @@ async function onClick() {
     :title="copied ? resolvedCopiedLabel : resolvedCopyLabel"
     @click="onClick"
   >
-    <span v-if="prompt && !iconOnly" class="m-btn-clipboard__prompt maz:shrink-0 maz:select-none" aria-hidden="true">{{ prompt }}</span>
+    <span v-if="prompt && !iconOnly" class="m-btn-clipboard__prompt maz:shrink-0 maz:opacity-55 maz:select-none" aria-hidden="true">{{ prompt }}</span>
 
     <span
       v-if="!iconOnly"
@@ -224,7 +273,11 @@ async function onClick() {
       </slot>
     </span>
 
-    <span class="m-btn-clipboard__icon maz:relative maz:inline-flex maz:shrink-0 maz:flex-center" aria-hidden="true">
+    <span
+      class="m-btn-clipboard__icon maz:relative maz:inline-flex maz:shrink-0 maz:flex-center maz:text-[1.1em]"
+      :class="[iconClass, { 'maz:ms-auto': block }]"
+      aria-hidden="true"
+    >
       <MazIcon v-if="state === 'error'" :icon="MazExclamationCircle" />
       <MazMorphIcon v-else name="copy-check" :active="copied" />
     </span>
@@ -234,13 +287,15 @@ async function onClick() {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-btn-clipboard {
   --m-btn-clipboard-color: var(--maz-contrast);
   --m-btn-clipboard-color-fg: var(--maz-contrast-foreground);
   --m-btn-clipboard-tint: color-mix(in srgb, var(--m-btn-clipboard-color) 12%, transparent);
   --m-btn-clipboard-tint-strong: color-mix(in srgb, var(--m-btn-clipboard-color) 20%, transparent);
+  --m-btn-clipboard-border-soft: color-mix(in srgb, var(--m-btn-clipboard-color) 45%, transparent);
+  --m-btn-clipboard-bg-hover: oklch(
+    from var(--m-btn-clipboard-color) clamp(0, calc(l - 0.05), 1) c h
+  ); /* ↔ scale -600 */
 
   /* ↔ scale -700, at most 0.5 of lightness: the light colors (success, warning) stay readable on a light background */
   --m-btn-clipboard-tint-fg: oklch(from var(--m-btn-clipboard-color) clamp(0, min(calc(l - 0.1), 0.5), 1) c h);
@@ -251,15 +306,11 @@ async function onClick() {
     ); /* ↔ scale -300 */
   }
 
-  gap: 0.5em;
   transition:
     background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     border-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     scale calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-bounce, ease-out);
-  padding-block: 0.4em;
-  padding-inline: 0.7em;
-  text-align: start;
   outline: var(--maz-focus-ring-width, 2px) solid transparent;
   outline-offset: var(--maz-focus-ring-offset, 2px);
 
@@ -268,101 +319,13 @@ async function onClick() {
   }
 
   &:not(:disabled):active {
-    scale: 0.97;
     transition-duration: calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1));
   }
 
-  &.--icon-only {
-    padding: 0.45em;
-  }
-
-  &.--block {
-    justify-content: space-between;
-  }
-
-  & .m-btn-clipboard__prompt {
-    opacity: 0.55;
-  }
-
   & .m-btn-clipboard__icon {
-    font-size: 1.1em;
-    opacity: 0.6;
     transition:
       opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
       color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-  }
-
-  &:not(:disabled):hover .m-btn-clipboard__icon,
-  &:focus-visible .m-btn-clipboard__icon,
-  &.--copied .m-btn-clipboard__icon,
-  &.--error .m-btn-clipboard__icon {
-    opacity: 1;
-  }
-
-  &.--icon-only .m-btn-clipboard__icon {
-    opacity: 1;
-  }
-
-  &.--block .m-btn-clipboard__icon {
-    margin-inline-start: auto;
-  }
-
-  &.--copied .m-btn-clipboard__icon {
-    color: var(--maz-success);
-  }
-
-  &.--error .m-btn-clipboard__icon {
-    color: var(--maz-destructive);
-  }
-
-  /* Soft: a tint of the color */
-  &.--soft {
-    background-color: var(--m-btn-clipboard-tint);
-    border-color: transparent;
-    color: var(--m-btn-clipboard-tint-fg);
-
-    &:not(:disabled):hover {
-      background-color: var(--m-btn-clipboard-tint-strong);
-    }
-  }
-
-  /* Solid: the full color */
-  &.--solid {
-    background-color: var(--m-btn-clipboard-color);
-    border-color: var(--m-btn-clipboard-color);
-    color: var(--m-btn-clipboard-color-fg);
-
-    &:not(:disabled):hover {
-      background-color: oklch(from var(--m-btn-clipboard-color) clamp(0, calc(l - 0.05), 1) c h); /* ↔ scale -600 */
-    }
-
-    &.--copied .m-btn-clipboard__icon,
-    &.--error .m-btn-clipboard__icon {
-      color: inherit;
-    }
-  }
-
-  /* Outlined: a border of the color */
-  &.--outlined {
-    background-color: transparent;
-    border-color: color-mix(in srgb, var(--m-btn-clipboard-color) 45%, transparent);
-    color: var(--m-btn-clipboard-tint-fg);
-
-    &:not(:disabled):hover {
-      background-color: var(--m-btn-clipboard-tint);
-      border-color: var(--m-btn-clipboard-color);
-    }
-  }
-
-  /* Ghost: no background until hovered */
-  &.--ghost {
-    background-color: transparent;
-    border-color: transparent;
-    color: var(--m-btn-clipboard-tint-fg);
-
-    &:not(:disabled):hover {
-      background-color: var(--m-btn-clipboard-tint);
-    }
   }
 
   /* Neutral colors: the foreground text and a foreground tint on hover */
@@ -370,60 +333,10 @@ async function onClick() {
   &.--container {
     --m-btn-clipboard-tint: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
     --m-btn-clipboard-tint-strong: color-mix(in oklab, var(--maz-foreground) 10%, transparent);
-
-    color: var(--maz-foreground);
+    --m-btn-clipboard-bg-hover: color-mix(in oklab, var(--maz-foreground) 85%, var(--m-btn-clipboard-bg));
 
     &:focus-visible {
       outline-color: var(--maz-primary);
-    }
-
-    &.--soft {
-      color: var(--maz-foreground);
-    }
-
-    /* Solid neutral: inverted, like a terminal */
-    &.--solid {
-      background-color: var(--maz-foreground);
-      border-color: var(--maz-foreground);
-      color: var(--m-btn-clipboard-bg);
-    }
-
-    &.--solid:not(:disabled):hover {
-      background-color: color-mix(in oklab, var(--maz-foreground) 85%, var(--m-btn-clipboard-bg));
-    }
-
-    &.--outlined {
-      @apply maz:border-divider;
-
-      color: var(--maz-foreground);
-
-      &:not(:disabled):hover {
-        @apply maz:border-divider;
-
-        background-color: var(--m-btn-clipboard-tint);
-      }
-    }
-
-    &.--ghost {
-      color: var(--maz-foreground);
-    }
-
-    &.--solid .m-btn-clipboard__icon {
-      color: inherit;
-    }
-
-    &.--copied .m-btn-clipboard__icon {
-      color: var(--maz-success);
-    }
-
-    &.--error .m-btn-clipboard__icon {
-      color: var(--maz-destructive);
-    }
-
-    /* Inverted background: the check keeps the text color, a green one is unreadable on the light background of the dark mode */
-    &.--solid.--copied .m-btn-clipboard__icon,
-    &.--solid.--error .m-btn-clipboard__icon {
-      color: inherit;
     }
   }
 
@@ -432,45 +345,10 @@ async function onClick() {
     --m-btn-clipboard-tint: color-mix(in oklab, var(--maz-neutral-foreground) 8%, transparent);
     --m-btn-clipboard-tint-strong: color-mix(in oklab, var(--maz-neutral-foreground) 14%, transparent);
     --m-btn-clipboard-tint-fg: var(--maz-neutral-foreground);
+    --m-btn-clipboard-bg-hover: color-mix(in oklab, var(--maz-neutral-foreground) 10%, var(--maz-neutral));
 
     &:focus-visible {
       outline-color: var(--maz-neutral-foreground);
-    }
-
-    &.--soft,
-    &.--solid {
-      background-color: var(--maz-neutral);
-      color: var(--maz-neutral-foreground);
-
-      @apply maz:border-divider;
-
-      &:not(:disabled):hover {
-        background-color: color-mix(in oklab, var(--maz-neutral-foreground) 10%, var(--maz-neutral));
-      }
-    }
-
-    &.--outlined {
-      color: var(--maz-neutral-foreground);
-
-      @apply maz:border-divider;
-
-      &:not(:disabled):hover {
-        @apply maz:border-divider;
-
-        background-color: var(--m-btn-clipboard-tint);
-      }
-    }
-
-    &.--ghost {
-      color: var(--maz-neutral-foreground);
-    }
-
-    &.--copied .m-btn-clipboard__icon {
-      color: var(--maz-success);
-    }
-
-    &.--error .m-btn-clipboard__icon {
-      color: var(--maz-destructive);
     }
   }
 

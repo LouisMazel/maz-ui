@@ -153,6 +153,7 @@ const {
   startIcon,
   endIcon,
   justify = 'center',
+  textColor,
   pastel,
   outlined,
   loading,
@@ -306,9 +307,27 @@ const { iconProps: startIconProps } = useMazIconProps(() => startIcon, () => ({ 
 const { iconProps: endIconProps } = useMazIconProps(() => endIcon, () => ({ size: iconSize.value }))
 const { iconProps: fabIconProps } = useMazIconProps(() => icon, () => ({ size: iconSize.value }))
 
+/** The text color of `textColor`, in every variant and state (the disabled state excepted) */
+const TEXT_COLOR: Record<NonNullable<MazBtnProps['textColor']>, string> = {
+  primary: 'var(--maz-primary)',
+  secondary: 'var(--maz-secondary)',
+  accent: 'var(--maz-accent)',
+  info: 'var(--maz-info)',
+  success: 'var(--maz-success)',
+  warning: 'var(--maz-warning)',
+  destructive: 'var(--maz-destructive)',
+  contrast: 'var(--maz-contrast)',
+  neutral: 'var(--maz-neutral-foreground)',
+  transparent: 'transparent',
+  muted: 'var(--maz-muted)',
+} as const
+
 const btnStyle = computed<CSSProperties>(() => {
   const c = resolvedColor.value
-  const base: Record<string, string> = { '--m-btn-justify': justify }
+  const base: Record<string, string> = {
+    '--m-btn-justify': justify,
+    ...(textColor && { '--m-btn-text': TEXT_COLOR[textColor] }),
+  }
   if (c === 'transparent' || c === 'surface' || c === 'container' || c === 'neutral')
     return base
 
@@ -322,27 +341,22 @@ const btnStyle = computed<CSSProperties>(() => {
   }
 })
 
-const TEXT_COLOR: Record<NonNullable<MazBtnProps['textColor']>, string> = {
-  primary: 'maz:text-primary',
-  secondary: 'maz:text-secondary',
-  accent: 'maz:text-accent',
-  info: 'maz:text-info',
-  success: 'maz:text-success',
-  warning: 'maz:text-warning',
-  destructive: 'maz:text-destructive',
-  contrast: 'maz:text-contrast',
-  neutral: 'maz:text-neutral-foreground',
-  transparent: 'maz:text-transparent',
-  muted: 'maz:text-muted',
+const SIZE_CLASS: Record<NonNullable<MazBtnProps['size']>, string> = {
+  xl: 'maz:min-h-[var(--maz-control-height-xl,4rem)] maz:text-xl',
+  lg: 'maz:min-h-[var(--maz-control-height-lg,3.5rem)]',
+  md: 'maz:min-h-[var(--maz-control-height-md,3rem)]',
+  sm: 'maz:min-h-[var(--maz-control-height-sm,2.5rem)]',
+  xs: 'maz:min-h-[var(--maz-control-height-xs,2rem)] maz:text-sm',
+  mini: 'maz:min-h-[var(--maz-control-height-mini,1.5rem)] maz:text-xs',
 } as const
 
-const SIZE_CLASS: Record<NonNullable<MazBtnProps['size']>, string> = {
-  xl: 'maz:min-h-[var(--maz-control-height-xl,4rem)] maz:px-[var(--maz-control-padding-x-xl,2rem)] maz:text-xl',
-  lg: 'maz:min-h-[var(--maz-control-height-lg,3.5rem)] maz:px-[var(--maz-control-padding-x-lg,1.5rem)]',
-  md: 'maz:min-h-[var(--maz-control-height-md,3rem)] maz:px-[var(--maz-control-padding-x-md,1rem)]',
-  sm: 'maz:min-h-[var(--maz-control-height-sm,2.5rem)] maz:px-[var(--maz-control-padding-x-sm,0.75rem)]',
-  xs: 'maz:min-h-[var(--maz-control-height-xs,2rem)] maz:px-[var(--maz-control-padding-x-xs,0.5rem)] maz:text-sm',
-  mini: 'maz:min-h-[var(--maz-control-height-mini,1.5rem)] maz:px-[var(--maz-control-padding-x-mini,0.25rem)] maz:text-xs',
+const PADDING_X_CLASS: Record<NonNullable<MazBtnProps['size']>, string> = {
+  xl: 'maz:px-[var(--maz-control-padding-x-xl,2rem)]',
+  lg: 'maz:px-[var(--maz-control-padding-x-lg,1.5rem)]',
+  md: 'maz:px-[var(--maz-control-padding-x-md,1rem)]',
+  sm: 'maz:px-[var(--maz-control-padding-x-sm,0.75rem)]',
+  xs: 'maz:px-[var(--maz-control-padding-x-xs,0.5rem)]',
+  mini: 'maz:px-[var(--maz-control-padding-x-mini,0.25rem)]',
 } as const
 
 const ROUNDED_CLASS: Record<NonNullable<MazBtnProps['roundedSize']>, string> = ROUNDED_SIZE_CLASS
@@ -370,17 +384,23 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
   <component
     :is="component"
     :disabled="isDisabled"
-    class="m-btn m-reset-css maz:inline-flex maz:cursor-interactive maz:items-center maz:gap-2 maz:border maz:border-solid maz:py-0.5 maz:text-center maz:align-top maz:no-underline"
+    class="m-btn m-reset-css maz:inline-flex maz:items-center maz:[justify-content:var(--m-btn-justify)] maz:gap-2 maz:border maz:border-solid maz:text-center maz:align-top maz:font-(--maz-btn-font-weight,500) maz:no-underline"
     :class="[
       `--${resolvedColor}`,
       `--${size}`,
-      textColor && `${TEXT_COLOR[textColor]}`,
       !fab && roundedSize ? `--rounded-${roundedSize}` : '',
       !fab && SIZE_CLASS[size],
-      fab ? 'maz:flex maz:flex-center maz:rounded-full maz:p-1' : ROUNDED_CLASS[roundedSize],
+      fab ? 'maz:flex maz:rounded-full' : ROUNDED_CLASS[roundedSize],
       fab ? FAB_SIZE_CLASS[size] : '',
-      (hasStartStatus || !!startIcon || hasSlotContent($slots['start-icon'])) ? ICON_PADDING_CLASS[size].start : '',
-      (!!endIcon || hasSlotContent($slots['end-icon'])) ? ICON_PADDING_CLASS[size].end : '',
+      loading ? 'maz:cursor-wait' : 'maz:cursor-interactive maz:disabled:disabled-cursor',
+      padding
+        ? [
+          fab ? 'maz:px-1' : PADDING_X_CLASS[size],
+          'maz:py-0.5',
+          (hasStartStatus || !!startIcon || hasSlotContent($slots['start-icon'])) ? ICON_PADDING_CLASS[size].start : '',
+          (!!endIcon || hasSlotContent($slots['end-icon'])) ? ICON_PADDING_CLASS[size].end : '',
+        ]
+        : 'maz:p-0',
       {
         'maz:relative': isOverlayLoader || isOverlaySuccess || hold,
         'maz:isolate': hold,
@@ -389,10 +409,12 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
         '--pastel': isPastel,
         '--ghost': isGhost,
         '--block': block && !fab,
+        'maz:w-full': block && !fab,
         '--fab': fab,
         '--loading': loading,
         '--success': success,
         '--hold': hold,
+        'maz:touch-manipulation maz:select-none maz:[-webkit-touch-callout:none]': hold,
         '--holding': holding,
         '--active': active,
         '--no-padding': !padding,
@@ -407,7 +429,7 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
     v-on="hold ? holdListeners : {}"
     @click="onClick"
   >
-    <span v-if="hold" class="m-btn__hold-fill" aria-hidden="true" />
+    <span v-if="hold" class="m-btn__hold-fill maz:pointer-events-none maz:absolute maz:inset-0 maz:bg-[color-mix(in_srgb,currentcolor_22%,transparent)]" aria-hidden="true" />
 
     <!--
       @slot start-icon - The icon to display on the inline-start edge (left in LTR, right in RTL)
@@ -448,7 +470,7 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
       <MazIcon v-if="endIconProps" v-bind="endIconProps" />
     </slot>
 
-    <div v-if="isOverlayLoader || isOverlaySuccess" :key="isOverlaySuccess ? 'success' : 'loading'" class="m-btn-loader-container">
+    <div v-if="isOverlayLoader || isOverlaySuccess" :key="isOverlaySuccess ? 'success' : 'loading'" class="m-btn-loader-container maz:absolute maz:inset-0 maz:flex maz:flex-center">
       <MazDrawnIcon v-if="isOverlaySuccess" name="check" size="1.5em" />
       <!--
         @slot loader - The loader to display in the button
@@ -464,211 +486,27 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
 
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
-@layer theme, base, components, utilities;
 
-@layer components {
-  .m-btn {
-    /* State variants derived from --m-btn-bg via OKLCh lightness offsets
-     * (matches the SCALE_OFFSETS table: -600, -700, -400 steps). */
-    --m-btn-bg-hover: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.05), 1) c h); /* ↔ scale -600 */
-    --m-btn-bg-active: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
-    --m-btn-bd-light: oklch(from var(--m-btn-bg) clamp(0, calc(l + 0.06), 1) c h); /* ↔ scale -400 */
-    --m-btn-bd-dark: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
-    --m-btn-pastel-bg: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
-    --m-btn-pastel-fg: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
-
-    /* On a dark background the tint is dark too: the text goes lighter to stay readable (↔ scale -300, like MazBadge). */
-    @variant dark {
-      --m-btn-pastel-fg: oklch(from var(--m-btn-bg) clamp(0, calc(l + 0.15), 1) c h);
-    }
-
-    justify-content: var(--m-btn-justify, center);
-    border-color: transparent;
-    background-color: var(--m-btn-bg);
-    color: var(--m-btn-fg);
-    font-weight: var(--maz-btn-font-weight, 500);
-    outline: var(--maz-focus-ring-width, 2px) solid transparent;
-    outline-offset: var(--maz-focus-ring-offset, 2px);
-
-    &:not(:disabled):hover {
-      background-color: var(--m-btn-bg-hover);
-    }
-
-    &:not(:disabled):active,
-    &.--active:not(:disabled) {
-      background-color: var(--m-btn-bg-active);
-    }
-
-    &:focus-visible {
-      outline-color: var(--maz-focus-ring-color, var(--m-btn-bg, var(--maz-primary)));
-    }
-
-    /* Outlined variant */
-    &.--outlined {
-      @apply maz:bg-transparent maz:border-(--m-btn-bd-light) maz:dark:border-(--m-btn-bd-dark);
-
-      color: var(--m-btn-bg);
-
-      &:not(:disabled):hover {
-        background-color: color-mix(in srgb, var(--m-btn-bg) 10%, transparent);
-      }
-
-      &:not(:disabled):active,
-      &.--active:not(:disabled) {
-        background-color: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
-      }
-    }
-
-    /* Pastel variant */
-    &.--pastel {
-      background-color: var(--m-btn-pastel-bg);
-      color: var(--m-btn-pastel-fg);
-
-      &:not(:disabled):hover {
-        background-color: var(--m-btn-bg);
-        color: var(--m-btn-fg);
-      }
-
-      &:not(:disabled):active,
-      &.--active:not(:disabled) {
-        background-color: var(--m-btn-bg-hover);
-        color: var(--m-btn-fg);
-      }
-    }
-
-    /* Ghost variant: the color as text, no background until hovered */
-    &.--ghost {
-      @apply maz:bg-transparent;
-
-      color: var(--m-btn-bg);
-
-      &:not(:disabled):hover {
-        background-color: color-mix(in srgb, var(--m-btn-bg) 10%, transparent);
-      }
-
-      &:not(:disabled):active,
-      &.--active:not(:disabled) {
-        background-color: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
-      }
-    }
-
-    /* Transparent: no theme color, a foreground tint on hover/active */
-    &.--transparent {
-      @apply maz:bg-transparent maz:text-foreground;
-
-      --m-btn-bg-hover: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
-      --m-btn-bg-active: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
-
-      &:focus-visible {
-        outline-color: var(--maz-focus-ring-color, var(--maz-primary));
-      }
-
-      &.--outlined {
-        @apply maz:border-divider;
-      }
-
-      &:not(:disabled):hover {
-        background-color: var(--m-btn-bg-hover);
-        color: var(--maz-foreground);
-      }
-
-      &:not(:disabled):active,
-      &.--active:not(:disabled) {
-        background-color: var(--m-btn-bg-active);
-        color: var(--maz-foreground);
-      }
-
-      .m-btn-loader-container {
-        @apply maz:bg-surface maz:text-foreground;
-      }
-    }
-
-    /* Neutral colors: color="surface" and color="container", a foreground tint on hover/active */
-    &.--surface {
-      --m-btn-bg: var(--maz-surface);
-    }
-
-    &.--container {
-      --m-btn-bg: var(--maz-container-bg, var(--maz-surface));
-
-      @apply maz:border-divider;
-    }
-
-    &.--neutral {
-      --m-btn-bg: var(--maz-neutral);
-      --m-btn-neutral-fg: var(--maz-neutral-foreground);
-
-      @apply maz:border-divider;
-    }
-
-    &.--surface,
-    &.--container,
-    &.--neutral {
-      --m-btn-fg: var(--m-btn-neutral-fg, var(--maz-foreground));
-      --m-btn-bg-hover: color-mix(in oklab, var(--m-btn-bg), var(--maz-foreground) 6%);
-      --m-btn-bg-active: color-mix(in oklab, var(--m-btn-bg), var(--maz-foreground) 12%);
-
-      &:focus-visible {
-        outline-color: var(--maz-focus-ring-color, var(--maz-primary));
-      }
-
-      /* A pastel neutral color has no meaning: the solid rendering */
-      &.--pastel {
-        background-color: var(--m-btn-bg);
-        color: var(--m-btn-fg);
-
-        &:not(:disabled):hover {
-          background-color: var(--m-btn-bg-hover);
-        }
-
-        &:not(:disabled):active,
-        &.--active:not(:disabled) {
-          background-color: var(--m-btn-bg-active);
-        }
-      }
-
-      &.--ghost {
-        @apply maz:bg-transparent maz:border-transparent;
-
-        color: var(--m-btn-fg);
-
-        &:not(:disabled):hover {
-          background-color: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
-        }
-
-        &:not(:disabled):active,
-        &.--active:not(:disabled) {
-          background-color: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
-        }
-      }
-
-      &.--outlined {
-        @apply maz:bg-transparent maz:border-divider;
-
-        color: var(--m-btn-fg);
-
-        &:not(:disabled):hover {
-          background-color: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
-        }
-
-        &:not(:disabled):active,
-        &.--active:not(:disabled) {
-          background-color: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
-        }
-      }
-    }
-  }
-
-  .m-btn-loader-container {
-    @apply maz:absolute maz:inset-0 maz:flex maz:flex-center;
-
-    background-color: var(--m-btn-bg);
-    color: var(--m-btn-fg);
-  }
-}
-
-/* Outside of the layer: these states keep winning over the utility classes of the button and of its parents */
 .m-btn {
+  /* State variants derived from --m-btn-bg via OKLCh lightness offsets
+   * (matches the SCALE_OFFSETS table: -600, -700, -400 steps). */
+  --m-btn-bg-hover: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.05), 1) c h); /* ↔ scale -600 */
+  --m-btn-bg-active: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
+  --m-btn-bd-light: oklch(from var(--m-btn-bg) clamp(0, calc(l + 0.06), 1) c h); /* ↔ scale -400 */
+  --m-btn-bd-dark: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
+  --m-btn-pastel-bg: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
+  --m-btn-pastel-fg: oklch(from var(--m-btn-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
+
+  /* On a dark background the tint is dark too: the text goes lighter to stay readable (↔ scale -300, like MazBadge). */
+  @variant dark {
+    --m-btn-pastel-fg: oklch(from var(--m-btn-bg) clamp(0, calc(l + 0.15), 1) c h);
+  }
+
+  border-color: transparent;
+  background-color: var(--m-btn-bg);
+  color: var(--m-btn-text, var(--m-btn-fg));
+  outline: var(--maz-focus-ring-width, 2px) solid transparent;
+  outline-offset: var(--maz-focus-ring-offset, 2px);
   transition:
     background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     border-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
@@ -676,39 +514,194 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
     outline-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     scale calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-bounce, ease-out);
 
+  &:not(:disabled):hover {
+    background-color: var(--m-btn-bg-hover);
+  }
+
+  &:not(:disabled):active,
+  &.--active:not(:disabled) {
+    background-color: var(--m-btn-bg-active);
+  }
+
+  &:focus-visible {
+    outline-color: var(--maz-focus-ring-color, var(--m-btn-bg, var(--maz-primary)));
+  }
+
+  /* Outlined variant */
+  &.--outlined {
+    @apply maz:bg-transparent maz:border-(--m-btn-bd-light) maz:dark:border-(--m-btn-bd-dark);
+
+    color: var(--m-btn-text, var(--m-btn-bg));
+
+    &:not(:disabled):hover {
+      background-color: color-mix(in srgb, var(--m-btn-bg) 10%, transparent);
+    }
+
+    &:not(:disabled):active,
+    &.--active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
+    }
+  }
+
+  /* Pastel variant */
+  &.--pastel {
+    background-color: var(--m-btn-pastel-bg);
+    color: var(--m-btn-text, var(--m-btn-pastel-fg));
+
+    &:not(:disabled):hover {
+      background-color: var(--m-btn-bg);
+      color: var(--m-btn-text, var(--m-btn-fg));
+    }
+
+    &:not(:disabled):active,
+    &.--active:not(:disabled) {
+      background-color: var(--m-btn-bg-hover);
+      color: var(--m-btn-text, var(--m-btn-fg));
+    }
+  }
+
+  /* Ghost variant: the color as text, no background until hovered */
+  &.--ghost {
+    @apply maz:bg-transparent;
+
+    color: var(--m-btn-text, var(--m-btn-bg));
+
+    &:not(:disabled):hover {
+      background-color: color-mix(in srgb, var(--m-btn-bg) 10%, transparent);
+    }
+
+    &:not(:disabled):active,
+    &.--active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--m-btn-bg) 20%, transparent);
+    }
+  }
+
+  /* Transparent: no theme color, a foreground tint on hover/active */
+  &.--transparent {
+    @apply maz:bg-transparent;
+
+    color: var(--m-btn-text, var(--maz-foreground));
+
+    --m-btn-bg-hover: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
+    --m-btn-bg-active: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
+
+    &:focus-visible {
+      outline-color: var(--maz-focus-ring-color, var(--maz-primary));
+    }
+
+    &.--outlined {
+      @apply maz:border-divider;
+    }
+
+    &:not(:disabled):hover {
+      background-color: var(--m-btn-bg-hover);
+      color: var(--m-btn-text, var(--maz-foreground));
+    }
+
+    &:not(:disabled):active,
+    &.--active:not(:disabled) {
+      background-color: var(--m-btn-bg-active);
+      color: var(--m-btn-text, var(--maz-foreground));
+    }
+
+    .m-btn-loader-container {
+      @apply maz:bg-surface maz:text-foreground;
+    }
+  }
+
+  /* Neutral colors: color="surface" and color="container", a foreground tint on hover/active */
+  &.--surface {
+    --m-btn-bg: var(--maz-surface);
+  }
+
+  &.--container {
+    --m-btn-bg: var(--maz-container-bg, var(--maz-surface));
+
+    @apply maz:border-divider;
+  }
+
+  &.--neutral {
+    --m-btn-bg: var(--maz-neutral);
+    --m-btn-neutral-fg: var(--maz-neutral-foreground);
+
+    @apply maz:border-divider;
+  }
+
+  &.--surface,
+  &.--container,
+  &.--neutral {
+    --m-btn-fg: var(--m-btn-neutral-fg, var(--maz-foreground));
+    --m-btn-bg-hover: color-mix(in oklab, var(--m-btn-bg), var(--maz-foreground) 6%);
+    --m-btn-bg-active: color-mix(in oklab, var(--m-btn-bg), var(--maz-foreground) 12%);
+
+    &:focus-visible {
+      outline-color: var(--maz-focus-ring-color, var(--maz-primary));
+    }
+
+    /* A pastel neutral color has no meaning: the solid rendering */
+    &.--pastel {
+      background-color: var(--m-btn-bg);
+      color: var(--m-btn-fg);
+
+      &:not(:disabled):hover {
+        background-color: var(--m-btn-bg-hover);
+      }
+
+      &:not(:disabled):active,
+      &.--active:not(:disabled) {
+        background-color: var(--m-btn-bg-active);
+      }
+    }
+
+    &.--ghost {
+      @apply maz:bg-transparent maz:border-transparent;
+
+      color: var(--m-btn-fg);
+
+      &:not(:disabled):hover {
+        background-color: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
+      }
+
+      &:not(:disabled):active,
+      &.--active:not(:disabled) {
+        background-color: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
+      }
+    }
+
+    &.--outlined {
+      @apply maz:bg-transparent maz:border-divider;
+
+      color: var(--m-btn-fg);
+
+      &:not(:disabled):hover {
+        background-color: color-mix(in oklab, var(--maz-foreground) 6%, transparent);
+      }
+
+      &:not(:disabled):active,
+      &.--active:not(:disabled) {
+        background-color: color-mix(in oklab, var(--maz-foreground) 12%, transparent);
+      }
+    }
+  }
+
   &:not(:disabled, [aria-disabled='true']):active {
     scale: 0.97;
     transition-duration: calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1));
   }
 
-  &.--hold {
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  &.--block {
-    @apply maz:w-full;
-  }
-
   &:disabled:not(.--loading) {
-    @apply maz:disabled-cursor maz:bg-surface-600 maz:dark:bg-surface-400 maz:text-muted maz:border-surface-600 maz:dark:border-surface-400;
-  }
-
-  &.--loading {
-    @apply maz:cursor-wait;
-  }
-
-  &.--no-padding {
-    @apply maz:p-0;
+    @apply maz:bg-surface-600 maz:dark:bg-surface-400 maz:text-muted maz:border-surface-600 maz:dark:border-surface-400;
   }
 }
 
+.m-btn-loader-container {
+  background-color: var(--m-btn-bg);
+  color: var(--m-btn-fg);
+  animation: m-btn-status-in calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-out, ease-out);
+}
+
 .m-btn__hold-fill {
-  position: absolute;
-  inset: 0;
-  background-color: color-mix(in srgb, currentcolor 22%, transparent);
-  pointer-events: none;
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform calc(var(--maz-motion-fast, 150ms) * 0.7 * var(--maz-motion-scale, 1))
@@ -728,10 +721,5 @@ const ICON_PADDING_CLASS: Record<NonNullable<MazBtnProps['size']>, { start: stri
   from {
     opacity: 0;
   }
-}
-
-.m-btn-loader-container {
-  animation: m-btn-status-in calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
-    var(--maz-easing-out, ease-out);
 }
 </style>

@@ -103,7 +103,7 @@ const currentCalendarDate = computed({
   <div
     class="m-date-picker-container maz:overflow-hidden maz:rounded-md maz:bg-container maz:dark:border maz:dark:border-divider"
     :class="{
-      '--has-double': double,
+      '--has-double maz:min-w-112.5': double,
       '--is-inline maz:border maz:border-divider': inline,
       '--has-date': hasDate,
     }"
@@ -171,10 +171,6 @@ const currentCalendarDate = computed({
 @reference "../../tailwindcss/tailwind.css";
 
 .m-date-picker-container {
-  &.--has-double {
-    min-inline-size: 28.125rem;
-  }
-
   & :deep(button):is(:disabled) {
     @apply maz:bg-transparent! maz:text-gray-300! maz:dark:text-gray-700! maz:border-none maz:hover:bg-transparent!;
   }

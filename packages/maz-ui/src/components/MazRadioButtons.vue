@@ -283,7 +283,8 @@ const SIZE_CLASS: Record<MazSize, string> = {
           {
             '--is-selected': isSelected(option.value),
             'maz:shadow-elevation maz:drop-shadow-md': elevation,
-            '--equal-size': equalSize,
+            '--equal-size maz:min-w-0 maz:flex-1': equalSize,
+            'maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400': !isSelected(option.value),
           },
           option.classes,
         ]"
@@ -307,10 +308,8 @@ const SIZE_CLASS: Record<MazSize, string> = {
         >
         <div v-if="hasSelector" class="m-radio-buttons__items__checkbox maz:flex maz:flex-center" :class="{ 'maz:mt-0.5': isCards }">
           <span
-            class="maz:flex maz:size-6 maz:flex-none maz:flex-center maz:rounded-full maz:border maz:border-divider maz:bg-input maz:p-0.5 maz:text-white"
-            :class="{
-              '--is-selected': isSelected(option.value),
-            }"
+            class="maz:flex maz:size-6 maz:flex-none maz:flex-center maz:rounded-full maz:border maz:bg-input maz:p-0.5 maz:text-white"
+            :class="isSelected(option.value) ? '--is-selected maz:border-transparent' : 'maz:border-divider maz:group-hover:bg-surface'"
             :style="[
               isSelected(option.value) ? selectedStyle.selector : {},
             ]"
@@ -360,21 +359,11 @@ const SIZE_CLASS: Record<MazSize, string> = {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-radio-buttons__items {
   transition:
     background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     border-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-
-  &.--equal-size {
-    @apply maz:min-w-0 maz:flex-1;
-  }
-
-  &:not(.--is-selected) {
-    @apply maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400;
-  }
 
   &:has(input:focus-visible) {
     outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
@@ -386,19 +375,9 @@ const SIZE_CLASS: Record<MazSize, string> = {
   --maz-border-draw-progress: 0;
 }
 
-.m-radio-buttons__items__checkbox {
-  span {
-    transition:
-      border-color 0s,
-      background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-
-    &.--is-selected {
-      @apply maz:border-transparent;
-    }
-
-    &:not(.--is-selected) {
-      @apply maz:group-hover:bg-surface;
-    }
-  }
+.m-radio-buttons__items__checkbox span {
+  transition:
+    border-color 0s,
+    background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 </style>

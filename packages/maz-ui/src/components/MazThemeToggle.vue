@@ -160,16 +160,18 @@ function toggle() {
         @binding {'light' | 'dark' | 'auto'} mode the current color mode
       -->
       <slot name="icon" :is-dark="isDisplayedDark" :mode="currentMode">
-        <span class="m-theme-toggle__icons">
+        <span class="m-theme-toggle__icons maz:inline-grid maz:place-items-center">
           <MazMorphIcon
-            class="m-theme-toggle__morph"
+            class="m-theme-toggle__morph maz:col-start-1 maz:row-start-1"
+            :class="{ 'maz:scale-50 maz:rotate-45 maz:opacity-0': isSystem }"
             name="sun-moon"
             :active="isDisplayedDark"
             :size="MORPH_SIZE[size]"
           />
           <MazIcon
             v-if="triState"
-            class="m-theme-toggle__system"
+            class="m-theme-toggle__system maz:col-start-1 maz:row-start-1"
+            :class="isSystem ? 'maz:scale-100 maz:rotate-0 maz:opacity-100' : 'maz:scale-50 maz:-rotate-45 maz:opacity-0'"
             :icon="MazComputerDesktop"
             :size="MORPH_SIZE[size]"
             aria-hidden="true"
@@ -181,35 +183,12 @@ function toggle() {
 </template>
 
 <style scoped>
-.m-theme-toggle__icons {
-  display: inline-grid;
-  place-items: center;
-}
-
-.m-theme-toggle__icons > * {
-  grid-area: 1 / 1;
-}
-
 .m-theme-toggle__morph,
 .m-theme-toggle__system {
   transition:
     opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
-    transform calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out);
-}
-
-.m-theme-toggle__system {
-  opacity: 0;
-  transform: scale(0.5) rotate(-45deg);
-}
-
-.m-theme-toggle.--system .m-theme-toggle__morph {
-  opacity: 0;
-  transform: scale(0.5) rotate(45deg);
-}
-
-.m-theme-toggle.--system .m-theme-toggle__system {
-  opacity: 1;
-  transform: none;
+    scale calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out),
+    rotate calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out);
 }
 
 .m-theme-toggle.--no-motion .m-theme-toggle__morph,

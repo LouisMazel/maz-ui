@@ -40,15 +40,8 @@ const options = computed(() => ({
 <template>
   <div
     v-reveal="options"
-    class="m-animated-element m-reset-css"
+    class="m-animated-element m-reset-css maz:[--maz-reveal-distance:1.25rem] maz:[--maz-reveal-easing:cubic-bezier(0.16,1,0.3,1)]"
   >
     <slot />
   </div>
 </template>
-
-<style scoped>
-.m-animated-element {
-  --maz-reveal-distance: 20px;
-  --maz-reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
-}
-</style>

@@ -733,6 +733,7 @@ watch(
           block
           autocomplete="off"
           class="m-date-picker__input maz:w-full"
+          :class="{ 'maz:[&_input]:cursor-interactive!': !disabled }"
           :label
           :disabled
           :placeholder
@@ -743,7 +744,7 @@ watch(
             <MazClock v-else-if="hasTime" class="maz:text-xl" aria-hidden="true" />
           </template>
           <template #end-icon>
-            <MazIcon :icon="MazChevronDown" class="m-date-picker__button__chevron maz:text-lg" aria-hidden="true" />
+            <MazIcon :icon="MazChevronDown" class="m-date-picker__button__chevron maz:text-lg maz:text-foreground maz:transition-transform maz:duration-200" :class="{ 'maz:rotate-180': hasPickerOpen }" aria-hidden="true" />
           </template>
         </MazInput>
       </slot>
@@ -816,23 +817,9 @@ watch(
     @apply maz:flex maz:h-full maz:disabled-cursor maz:bg-transparent maz:pe-1 maz:flex-center;
   }
 
-  & .m-date-picker__button__chevron {
-    @apply maz:text-foreground maz:transition-transform maz:duration-200;
-  }
-
-  &.--is-open {
-    & .m-date-picker__button__chevron {
-      transform: rotate(180deg);
-    }
-  }
-
   &:not(.--is-disabled) {
     & .m-date-picker__button {
       @apply maz:cursor-interactive;
-    }
-
-    & .m-date-picker__input:deep(input) {
-      @apply maz:cursor-interactive!;
     }
   }
 }

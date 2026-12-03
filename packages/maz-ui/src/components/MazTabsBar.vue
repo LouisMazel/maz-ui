@@ -610,8 +610,9 @@ onMounted(() => {
           '--is-active': isActiveTab(index),
           '--disabled': item.disabled,
           'maz:w-full maz:justify-start!': isVertical,
+          'maz:[&:not(:disabled):hover]:text-foreground!': !isActiveTab(index),
         }"
-        class="m-tabs-bar__item maz:relative maz:z-1 maz:flex-none maz:type-label"
+        class="m-tabs-bar__item maz:relative maz:z-1 maz:flex-none maz:type-label maz:not-disabled:active:bg-transparent! maz:[&:not(:disabled):hover]:bg-transparent!"
         :style="getTabStyle(index, item.disabled)"
         role="tab"
         :aria-selected="isActiveTab(index) ? 'true' : 'false'"
@@ -663,21 +664,3 @@ onMounted(() => {
     </template>
   </div>
 </template>
-
-<style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-/* The tab buttons must never paint a background on hover/active: it would
- * hide the sliding indicator. Inactive tabs only brighten their text on
- * hover, the active tab has no hover feedback. */
-.m-tabs-bar__item {
-  &:not(:disabled):hover,
-  &:not(:disabled):active {
-    background-color: transparent !important;
-  }
-
-  &:not(.--is-active, :disabled):hover {
-    color: var(--maz-foreground) !important;
-  }
-}
-</style>

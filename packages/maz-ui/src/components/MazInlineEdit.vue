@@ -73,6 +73,21 @@ const {
 
 const emit = defineEmits<MazInlineEditEmits>()
 
+const FIELD_CLASSES = [
+  'maz:m-0 maz:box-border maz:rounded-[0.25em] maz:border-0 maz:border-current maz:border-none maz:px-[0.25em] maz:py-0 maz:text-start',
+  'maz:[font:inherit] maz:[letter-spacing:inherit]',
+]
+
+const DISPLAY_CLASSES = [
+  'maz:min-w-0 maz:cursor-text maz:bg-transparent maz:disabled:cursor-default',
+  'maz:hover:not-disabled:bg-foreground/7',
+]
+
+const INPUT_CLASSES = [
+  'maz:w-0 maz:min-w-full maz:bg-(--maz-input-bg,var(--maz-container,transparent)) maz:text-inherit',
+  'maz:placeholder:text-muted',
+]
+
 const SAVED_DURATION = 1400
 
 const { t } = useTranslations()
@@ -204,13 +219,13 @@ function onInput() {
 </script>
 
 <template>
-  <component :is="tag" class="m-inline-edit m-reset-css" :class="{ '--editing': editing, '--disabled': disabled }">
-    <span class="m-inline-edit__grid">
+  <component :is="tag" class="m-inline-edit m-reset-css maz:group/inline-edit maz:relative maz:inline-block maz:max-w-full maz:align-bottom" :class="{ '--editing': editing, '--disabled': disabled }">
+    <span class="m-inline-edit__grid maz:mx-[-0.25em] maz:inline-grid maz:max-w-full maz:*:col-start-1 maz:*:row-start-1">
       <button
         ref="display"
         type="button"
         class="m-inline-edit__display"
-        :class="{ '--empty': !shown, '--hidden': editing }"
+        :class="[FIELD_CLASSES, DISPLAY_CLASSES, shown ? 'maz:text-inherit' : 'maz:text-muted', { '--empty': !shown, '--hidden': editing, 'maz:invisible': editing }]"
         :disabled
         :tabindex="editing ? -1 : undefined"
         :aria-hidden="editing || undefined"
@@ -222,12 +237,13 @@ function onInput() {
       </button>
 
       <template v-if="editing">
-        <span class="m-inline-edit__sizer" aria-hidden="true">{{ sizerText }}</span>
+        <span class="m-inline-edit__sizer maz:pointer-events-none maz:invisible maz:px-[0.25em] maz:py-0 maz:whitespace-pre" aria-hidden="true">{{ sizerText }}</span>
         <input
           ref="input"
           v-model="draft"
           type="text"
           class="m-inline-edit__input"
+          :class="[FIELD_CLASSES, INPUT_CLASSES]"
           :placeholder
           :aria-label="editLabel"
           :aria-invalid="!!error || undefined"
@@ -239,140 +255,39 @@ function onInput() {
       </template>
     </span>
 
-    <MazIcon v-if="!editing && !saved && !disabled" :icon="MazPencil" class="m-inline-edit__hint" aria-hidden="true" />
-    <MazDrawnIcon v-if="saved && !editing" name="check" class="m-inline-edit__saved" />
+    <MazIcon v-if="!editing && !saved && !disabled" :icon="MazPencil" class="m-inline-edit__hint maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[max(0.8em,1.125rem)] maz:text-foreground/65 maz:opacity-0 maz:group-focus-within/inline-edit:opacity-100 maz:group-hover/inline-edit:opacity-100" aria-hidden="true" />
+    <MazDrawnIcon v-if="saved && !editing" name="check" class="m-inline-edit__saved maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[max(0.8em,1.125rem)] maz:text-success" />
 
-    <span v-if="error" :id="errorId" class="m-inline-edit__error" role="alert">{{ error }}</span>
+    <span v-if="error" :id="errorId" class="m-inline-edit__error maz:absolute maz:inset-s-[-0.25em] maz:top-full maz:mt-1.5 maz:px-[0.25em] maz:text-xs/tight maz:font-normal maz:whitespace-nowrap maz:text-destructive" role="alert">{{ error }}</span>
   </component>
 </template>
 
 <style scoped>
-.m-inline-edit {
-  position: relative;
-  display: inline-block;
-  max-inline-size: 100%;
-  vertical-align: bottom;
-}
-
-.m-inline-edit__grid {
-  display: inline-grid;
-  margin-inline: -0.25em;
-  max-inline-size: 100%;
-}
-
-.m-inline-edit__grid > * {
-  grid-area: 1 / 1;
-}
-
 .m-inline-edit__display,
 .m-inline-edit__input {
-  box-sizing: border-box;
-  min-inline-size: 0;
-  margin: 0;
-  padding-block: 0;
-  padding-inline: 0.25em;
-  border: 0;
-  border-radius: 0.25em;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: start;
-}
-
-.m-inline-edit__display {
-  cursor: text;
   outline: var(--maz-focus-ring-width, 2px) solid transparent;
   outline-offset: 1px;
-  transition:
-    background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
-    outline-color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-inline-edit__display:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--maz-foreground) 7%, transparent);
 }
 
 .m-inline-edit__display:focus-visible {
   outline-color: var(--maz-focus-ring-color, var(--maz-primary));
 }
 
-.m-inline-edit__display:disabled {
-  cursor: default;
-}
-
-.m-inline-edit__display.--empty {
-  color: var(--maz-muted, color-mix(in oklab, var(--maz-foreground) 55%, transparent));
-}
-
-.m-inline-edit__display.--hidden {
-  visibility: hidden;
-}
-
-.m-inline-edit__text {
-  white-space: pre;
-}
-
-.m-inline-edit__sizer {
-  padding-block: 0;
-  padding-inline: 0.25em;
-  visibility: hidden;
-  white-space: pre;
-  pointer-events: none;
-}
-
 .m-inline-edit__input {
-  inline-size: 0;
-  min-inline-size: 100%;
-  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-  outline-offset: 1px;
-  background-color: var(--maz-input-bg, var(--maz-container, transparent));
+  outline-color: var(--maz-focus-ring-color, var(--maz-primary));
 }
 
 .m-inline-edit__input[aria-invalid='true'] {
   outline-color: var(--maz-destructive);
 }
 
-.m-inline-edit__input::placeholder {
-  color: var(--maz-muted, color-mix(in oklab, var(--maz-foreground) 55%, transparent));
-}
-
-.m-inline-edit__hint,
-.m-inline-edit__saved {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 100%;
-  translate: 0 -50%;
-  margin-inline-start: 0.2em;
-  font-size: max(0.8em, 1.125rem);
-  pointer-events: none;
+.m-inline-edit__display {
+  transition:
+    background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+    outline-color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
 .m-inline-edit__hint {
-  color: color-mix(in oklab, var(--maz-foreground) 65%, transparent);
-  opacity: 0;
   transition: opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-inline-edit:hover .m-inline-edit__hint,
-.m-inline-edit:focus-within .m-inline-edit__hint {
-  opacity: 1;
-}
-
-.m-inline-edit__saved {
-  color: var(--maz-success);
-}
-
-.m-inline-edit__error {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: -0.25em;
-  margin-block-start: 0.375rem;
-  padding-inline: 0.25em;
-  color: var(--maz-destructive);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.25;
-  white-space: nowrap;
 }
 </style>

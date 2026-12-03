@@ -155,7 +155,7 @@ const animationAttributes = computed(() => animationName.value
 <template>
   <span
     v-if="registeredName"
-    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle"
+    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle maz:[&>svg]:size-[1em]"
     :class="[sizeClass, flipClass, animationName && 'm-icon--animated']"
     :style="svgStyle"
     :aria-hidden="ariaHidden"
@@ -167,7 +167,7 @@ const animationAttributes = computed(() => animationName.value
   </span>
   <span
     v-else-if="rawSvgContent"
-    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle"
+    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle maz:[&>svg]:size-[1em]"
     :class="[sizeClass, flipClass, animationName && 'm-icon--animated']"
     :style="svgStyle"
     :aria-hidden="ariaHidden"
@@ -178,7 +178,7 @@ const animationAttributes = computed(() => animationName.value
   />
   <span
     v-else-if="isPendingUrl"
-    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle"
+    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle maz:[&>svg]:size-[1em]"
     :class="[sizeClass, flipClass, animationName && 'm-icon--animated']"
     :style="svgStyle"
     :aria-hidden="ariaHidden"
@@ -189,7 +189,7 @@ const animationAttributes = computed(() => animationName.value
   <component
     :is="componentIcon"
     v-else-if="componentIcon"
-    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle"
+    class="m-icon m-reset-css maz:inline-flex maz:size-[1em] maz:flex-center maz:align-middle maz:[&>svg]:size-[1em]"
     :class="[sizeClass, flipClass, animationName && 'm-icon--animated']"
     :style="svgStyle"
     :aria-hidden="ariaHidden"
@@ -202,16 +202,9 @@ const animationAttributes = computed(() => animationName.value
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-icon {
-  &,
-  &:deep(> svg) {
-    @apply maz:size-[1em];
-  }
-
-  &.m-icon--flip-for-rtl {
-    [dir='rtl'] & {
-      transform: scaleX(-1);
-    }
+.m-icon.m-icon--flip-for-rtl {
+  [dir='rtl'] & {
+    transform: scaleX(-1);
   }
 }
 </style>

@@ -153,7 +153,7 @@ onBeforeUnmount(cancelFrame)
 <template>
   <div
     ref="containerElement"
-    class="m-card-spotlight m-reset-css maz:relative maz:inline-flex maz:overflow-hidden maz:rounded-md"
+    class="m-card-spotlight m-reset-css maz:relative maz:inline-flex maz:overflow-hidden maz:rounded-md maz:contain-[layout_style_paint]"
     :class="[elevationClass, { 'maz:border-draw': borderDraw }]"
     :style="{ 'backgroundColor': alphaColor20, '--inner-opacity': innerOpacity }"
     @pointerenter="onPointerEnter"
@@ -163,7 +163,7 @@ onBeforeUnmount(cancelFrame)
     @pointerup="onPointerUp"
     @pointercancel="fadeBlob"
   >
-    <div class="inner maz:relative maz:h-auto maz:w-full maz:overflow-hidden">
+    <div class="inner maz:relative maz:h-auto maz:w-full maz:overflow-hidden maz:before:absolute maz:before:top-0 maz:before:left-0 maz:before:z-1 maz:before:size-full maz:before:bg-container maz:before:opacity-(--inner-opacity) maz:before:content-['']">
       <div class="content maz:relative maz:z-2 maz:size-full" :class="[{ 'maz:p-4': padding }, contentClass]" :style="contentStyle">
         <slot />
       </div>
@@ -172,7 +172,7 @@ onBeforeUnmount(cancelFrame)
       v-show="blobVisible"
       ref="blobElement"
       class="blob maz:absolute maz:top-0 maz:left-0 maz:z-0 maz:rounded-full maz:blur-2xl"
-      :class="{ '--active': blobActive }"
+      :class="blobActive ? '--active maz:opacity-100 maz:will-change-transform' : 'maz:opacity-0'"
       :style="{ backgroundColor: alphaColor }"
       aria-hidden="true"
       @transitionend="onBlobTransitionEnd"
@@ -181,34 +181,17 @@ onBeforeUnmount(cancelFrame)
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-card-spotlight {
   padding: max(var(--maz-border-width), 1px);
-  contain: layout style paint;
 
   .inner {
     border-radius: calc(var(--maz-rounded-md) - max(var(--maz-border-width), 1px));
-
-    &::before {
-      content: '';
-
-      @apply maz:absolute maz:left-0 maz:top-0 maz:z-1 maz:h-full maz:w-full maz:bg-container;
-
-      opacity: var(--inner-opacity);
-    }
   }
+}
 
-  .blob {
-    inline-size: 208px;
-    block-size: 208px;
-    opacity: 0;
-    transition: opacity calc(var(--maz-motion-fast) * var(--maz-motion-scale)) var(--maz-easing-out);
-
-    &.--active {
-      opacity: 1;
-      will-change: transform;
-    }
-  }
+.m-card-spotlight .blob {
+  inline-size: 208px;
+  block-size: 208px;
+  transition: opacity calc(var(--maz-motion-fast) * var(--maz-motion-scale)) var(--maz-easing-out);
 }
 </style>

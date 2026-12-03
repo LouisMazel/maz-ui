@@ -87,7 +87,7 @@ const colorCSSVariables = computed(() => ({
 
 <template>
   <div
-    class="m-loading-bar m-reset-css maz:relative maz:block maz:w-full maz:overflow-hidden"
+    class="m-loading-bar m-reset-css maz:relative maz:block maz:h-(--loading-bar-height) maz:w-full maz:overflow-hidden maz:bg-(--loading-bar-color)"
     :role="isTrickle ? 'progressbar' : undefined"
     :aria-busy="isTrickle ? phase === 'running' : undefined"
     :aria-hidden="isTrickle && phase === 'idle' ? true : undefined"
@@ -95,49 +95,23 @@ const colorCSSVariables = computed(() => ({
   >
     <div
       v-if="isTrickle"
-      class="m-loading-bar__bar"
-      :class="`--${phase}`"
+      class="m-loading-bar__bar maz:size-full maz:bg-(--loading-bar-main-color)"
+      :class="[`--${phase}`, phase === 'leaving' && 'maz:opacity-0']"
       :style="{ '--m-loading-bar-progress': progress }"
     />
-    <div v-else />
+    <div v-else class="m-loading-bar__indeterminate maz:bg-(--loading-bar-main-color) maz:before:absolute maz:before:inset-y-0 maz:before:inset-s-0 maz:before:bg-inherit maz:before:will-change-[inset-inline-start,inset-inline-end] maz:before:content-[''] maz:after:absolute maz:after:inset-y-0 maz:after:inset-s-0 maz:after:bg-inherit maz:after:will-change-[inset-inline-start,inset-inline-end] maz:after:content-['']" />
   </div>
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
+.m-loading-bar__indeterminate {
+  &::before {
+    animation: indeterminate 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  }
 
-.m-loading-bar {
-  block-size: var(--loading-bar-height);
-  background-color: var(--loading-bar-color);
-  overflow: hidden;
-
-  div {
-    background-color: var(--loading-bar-main-color);
-
-    &::before {
-      content: '';
-
-      @apply maz:absolute;
-
-      background-color: inherit;
-      inset-block: 0;
-      inset-inline-start: 0;
-      will-change: inset-inline-start, inset-inline-end;
-      animation: indeterminate 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
-    }
-
-    &::after {
-      content: '';
-
-      @apply maz:absolute;
-
-      background-color: inherit;
-      inset-block: 0;
-      inset-inline-start: 0;
-      will-change: inset-inline-start, inset-inline-end;
-      animation: indeterminate-short 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
-      animation-delay: 1.15s;
-    }
+  &::after {
+    animation: indeterminate-short 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
+    animation-delay: 1.15s;
   }
 }
 
@@ -170,24 +144,16 @@ const colorCSSVariables = computed(() => ({
 }
 
 .m-loading-bar .m-loading-bar__bar {
-  inline-size: 100%;
-  block-size: 100%;
   transform: scaleX(var(--m-loading-bar-progress, 0));
   transform-origin: left center;
   transition: transform calc(var(--maz-motion-normal, 220ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
-
-  &::before,
-  &::after {
-    display: none;
-  }
 
   &.--idle {
     transition: none;
   }
 
   &.--leaving {
-    opacity: 0;
     translate: 100% 0;
     transition:
       translate calc(var(--maz-motion-normal, 220ms) * 0.7 * var(--maz-motion-scale, 1)) var(--maz-easing-in, ease-in),

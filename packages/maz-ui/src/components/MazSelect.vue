@@ -799,7 +799,8 @@ defineExpose({
       <MazInput
         :id="instanceId"
         ref="input"
-        class="m-select-input"
+        class="m-select-input maz:w-full"
+        :class="disabled ? 'maz:disabled-cursor' : 'maz:cursor-interactive maz:[&_.m-input-input]:cursor-interactive'"
         v-bind="$attrs"
         :required="required"
         :border-active="isOpen"
@@ -848,10 +849,10 @@ defineExpose({
               tabindex="-1"
               :disabled
               type="button"
-              class="m-select-input__toggle-button maz-custom"
+              class="m-select-input__toggle-button maz-custom maz:flex maz:h-full maz:cursor-interactive maz:appearance-none maz:flex-center maz:border-none maz:bg-transparent maz:py-1 maz:ps-0 maz:pe-2 maz:disabled:disabled-cursor"
               :aria-label="isOpen ? t('aria.hideOptions') : t('aria.showOptions')"
             >
-              <MazIcon :icon="MazChevronDown" class="m-select-chevron" />
+              <MazIcon :icon="MazChevronDown" class="m-select-chevron maz:text-[1.2em] maz:text-muted maz:transition-all maz:duration-300 maz:ease-out" :class="{ 'maz:rotate-180': isOpen }" />
             </button>
           </slot>
         </template>
@@ -861,7 +862,7 @@ defineExpose({
     <template #default="{ close, open: openPicker, toggle: togglePopover }">
       <div
         :id="`${instanceId}-option-list`"
-        class="m-select-list"
+        class="m-select-list maz:z-default-backdrop maz:flex maz:min-w-14 maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container maz:shadow-elevation maz:drop-shadow-md"
         :class="[`--${size}`, SIZE_TEXT_CLASS[size]]"
         :style="[{
           'maxHeight': `${maxListHeight}px`,
@@ -871,7 +872,7 @@ defineExpose({
           '--selected-text-color': selectedTextColor,
         }]"
       >
-        <div v-if="search" class="m-select-list__search-wrapper">
+        <div v-if="search" class="m-select-list__search-wrapper maz:px-2 maz:pt-2">
           <MazInput
             ref="searchInput"
             v-model="searchQuery"
@@ -940,7 +941,7 @@ defineExpose({
             >
               <span v-if="getSegments(option)">
                 <template v-for="(segment, segmentIndex) in getSegments(option)" :key="segmentIndex">
-                  <mark v-if="segment.match" class="m-select-list-mark">{{ segment.text }}</mark>
+                  <mark v-if="segment.match" class="m-select-list-mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
                   <template v-else>{{ segment.text }}</template>
                 </template>
               </span>
@@ -958,64 +959,7 @@ defineExpose({
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-select {
-  &.--disabled {
-    .m-select-input {
-      @apply maz:disabled-cursor;
-    }
-  }
-
-  &:not(.--disabled):deep(.m-input-input) {
-    @apply maz:cursor-interactive;
-  }
-
-  &.--is-open {
-    & .m-select-chevron {
-      transform: rotate(180deg);
-    }
-  }
-
-  & button.maz-custom {
-    @apply maz:cursor-interactive maz:appearance-none maz:border-none;
-
-    &:disabled {
-      @apply maz:disabled-cursor;
-    }
-  }
-}
-
-.m-select-chevron {
-  @apply maz:text-[1.2em] maz:text-muted maz:transition-all maz:duration-300 maz:ease-out;
-}
-
-.m-select-input {
-  @apply maz:w-full;
-  @apply maz:cursor-interactive;
-
-  &:deep(input) {
-    @apply maz:caret-transparent;
-  }
-}
-
-.m-select-input__toggle-button {
-  @apply maz:flex maz:h-full maz:bg-transparent maz:py-1 maz:ps-0 maz:pe-2 maz:flex-center;
-}
-
-.m-select-list {
-  @apply maz:z-default-backdrop maz:flex maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container maz:drop-shadow-md maz:shadow-elevation;
-
-  min-inline-size: 3.5rem;
-}
-
-.m-select-list-mark {
-  @apply maz:bg-transparent maz:font-semibold maz:text-inherit;
-
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.m-select-list__search-wrapper {
-  @apply maz:px-2 maz:pt-2;
+.m-select-input:deep(input) {
+  @apply maz:caret-transparent;
 }
 </style>

@@ -72,6 +72,12 @@ const SIZE_CLASS: Record<MazSize, string> = {
   xl: 'maz:text-lg',
 }
 
+const KEY_CLASS = 'maz:box-border maz:inline-flex maz:h-[1.75em] maz:min-w-[1.75em] maz:items-center maz:justify-center maz:rounded-[0.4em] maz:border-1 maz:border-foreground/18 maz:px-[0.5em] maz:font-[family-name:inherit] maz:font-medium maz:leading-none maz:text-foreground'
+const KEY_IDLE_CLASS = 'maz:border-be-2 maz:bg-[color-mix(in_oklab,var(--maz-foreground)_5%,var(--maz-container,transparent))]'
+const KEY_PRESSED_CLASS = 'maz:translate-y-px maz:border-be-1 maz:bg-[color-mix(in_oklab,var(--maz-primary)_28%,var(--maz-container,transparent))]'
+
+const keyClass = computed(() => [KEY_CLASS, pressed.value ? KEY_PRESSED_CLASS : KEY_IDLE_CLASS])
+
 const NAMED: Record<string, { apple: string, other: string, name?: TranslationKey }> = {
   mod: { apple: '⌘', other: 'Ctrl', name: 'kbd.command' },
   cmd: { apple: '⌘', other: 'Win', name: 'kbd.command' },
@@ -153,45 +159,23 @@ useEventListener(() => (live ? globalThis : undefined) as Window | undefined, 'b
     <template v-if="items.length">
       <template v-for="(item, index) in items" :key="`${item.key}-${index}`">
         <span v-if="index > 0 && !apple" class="m-kbd__separator maz:text-muted" aria-hidden="true">+</span>
-        <kbd class="m-kbd__key" :class="{ 'm-kbd__key--symbol': item.symbol }" :aria-label="item.name">{{ item.text }}</kbd>
+        <kbd class="m-kbd__key" :class="[keyClass, { 'm-kbd__key--symbol maz:text-[1.3em]': item.symbol }]" :aria-label="item.name">{{ item.text }}</kbd>
       </template>
     </template>
-    <kbd v-else class="m-kbd__key"><slot /></kbd>
+    <kbd v-else class="m-kbd__key" :class="keyClass"><slot /></kbd>
   </span>
 </template>
 
 <style scoped>
 .m-kbd__key {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-inline-size: 1.75em;
-  block-size: 1.75em;
-  padding-inline: 0.5em;
-  border: 1px solid color-mix(in oklab, var(--maz-foreground) 18%, transparent);
-  border-block-end-width: 2px;
-  border-radius: 0.4em;
-  background-color: color-mix(in oklab, var(--maz-foreground) 5%, var(--maz-container, transparent));
   box-shadow: 0 1px 0 color-mix(in oklab, var(--maz-foreground) 10%, transparent);
-  color: var(--maz-foreground);
-  font-family: inherit;
-  font-weight: 500;
-  line-height: 1;
   transition:
-    transform calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+    translate calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     box-shadow calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
-.m-kbd__key--symbol {
-  font-size: 1.3em;
-}
-
 .m-kbd.--pressed .m-kbd__key {
-  transform: translateY(1px);
-  border-block-end-width: 1px;
   box-shadow: none;
-  background-color: color-mix(in oklab, var(--maz-primary) 28%, var(--maz-container, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {

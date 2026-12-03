@@ -117,6 +117,19 @@ const isChecked = computed(() => {
   return false
 })
 
+const boxClass = computed(() => {
+  const selected = isChecked.value || indeterminate
+  const hasState = error || warning || success
+
+  return [
+    { '--selected': selected },
+    disabled && selected ? 'maz:border-divider' : selected ? 'maz:border-(--checkbox-selected-color)' : 'maz:border-divider maz:dark:border-divider-400',
+    disabled ? 'maz:bg-surface-600 maz:dark:bg-surface-300 maz:before:hidden' : !isChecked.value && 'maz:bg-input',
+    selected ? 'maz:before:scale-100' : 'maz:before:scale-0',
+    !disabled && (hasState ? 'maz:[box-shadow:0_0_0_0.125rem_var(--checkbox-box-shadow-color)]' : 'maz:group-hover/checkbox:[box-shadow:0_0_0_0.125rem_var(--checkbox-box-shadow-color)]'),
+  ]
+})
+
 const checkboxSize = computed(() => {
   switch (size.value) {
     case 'xl': {
@@ -242,7 +255,7 @@ function onFocus(event: FocusEvent) {
 <template>
   <label
     :for="instanceId"
-    class="m-checkbox m-reset-css maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top maz:outline-hidden"
+    class="m-checkbox m-reset-css maz:group/checkbox maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top maz:outline-hidden"
     :class="[
       { '--indeterminate': indeterminate, '--error': error, '--warning': warning, '--success': success, 'maz:disabled-cursor maz:text-muted': disabled, 'maz:cursor-interactive': !disabled },
       classProp,
@@ -258,17 +271,22 @@ function onFocus(event: FocusEvent) {
       :disabled
       :name
       type="checkbox"
+      class="maz:peer maz:sr-only maz:outline-hidden"
       @change="emitValue(value ?? ($event?.target as HTMLInputElement)?.checked)"
       @blur="onBlur"
       @focus="onFocus"
     >
-    <span :style="{ width: checkboxSize, height: checkboxSize }">
+    <span
+      class="maz:relative maz:flex maz:flex-center maz:rounded-sm maz:border maz:peer-focus-visible:outline-(length:--maz-focus-ring-width,0.125rem) maz:peer-focus-visible:outline-offset-(--maz-focus-ring-offset,0.125rem) maz:peer-focus-visible:outline-(--maz-focus-ring-color,var(--maz-primary)) maz:peer-focus-visible:outline-solid maz:before:absolute maz:before:-inset-(--maz-border-width,0.0625rem) maz:before:rounded-[inherit] maz:before:bg-(--checkbox-selected-color) maz:before:content-['']"
+      :class="boxClass"
+      :style="{ width: checkboxSize, height: checkboxSize }"
+    >
       <MazDrawnIcon
         :name="indeterminate ? 'minus' : 'check'"
         :drawn="isChecked || indeterminate"
         :stroke-width="2.5"
         class="check-icon maz:relative"
-        :class="[isChecked || indeterminate ? 'maz:scale-100' : 'maz:scale-0', checkIconSize]"
+        :class="[isChecked || indeterminate ? 'maz:scale-100' : 'maz:scale-0', checkIconSize, { 'maz:text-muted!': disabled }]"
         :style="{ color: checkIconColor }"
       />
     </span>
@@ -294,84 +312,23 @@ function onFocus(event: FocusEvent) {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-checkbox {
   --m-checkbox-fast: calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1));
   --m-checkbox-normal: calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1));
 
   > span {
-    @apply maz:relative maz:flex maz:rounded-sm maz:border maz:border-divider maz:dark:border-divider-400 maz:flex-center;
-
     transition:
       border-color var(--m-checkbox-fast) var(--maz-easing-out, ease-out),
       box-shadow var(--m-checkbox-fast) var(--maz-easing-out, ease-out);
 
     /* The ink grows from the center when checked and shrinks faster when unchecked */
     &::before {
-      position: absolute;
-      inset: calc(var(--maz-border-width, 1px) * -1);
-      border-radius: inherit;
-      background-color: var(--checkbox-selected-color);
-      content: '';
-      scale: 0;
       transition: scale calc(var(--m-checkbox-normal) * 0.7) var(--maz-easing-in, ease-in);
     }
-  }
 
-  input {
-    @apply maz:sr-only maz:outline-hidden;
-
-    &:not(:checked) ~ span {
-      @apply maz:bg-input;
-    }
-
-    &:checked ~ span,
-    &[aria-checked='mixed'] ~ span {
-      border-color: var(--checkbox-selected-color);
-
-      &::before {
-        scale: 1;
-        transition-duration: var(--m-checkbox-normal);
-        transition-timing-function: var(--maz-easing-out, ease-out);
-      }
-    }
-
-    &:disabled ~ span {
-      @apply maz:bg-surface-600 maz:dark:bg-surface-300;
-
-      &::before {
-        display: none;
-      }
-    }
-
-    &:focus-visible ~ span {
-      outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-      outline-offset: var(--maz-focus-ring-offset, 2px);
-    }
-  }
-
-  &:has(input:disabled) {
-    svg {
-      @apply maz:text-muted!;
-    }
-
-    input:checked ~ span,
-    input[aria-checked='mixed'] ~ span {
-      @apply maz:border-divider;
-
-      .check-icon {
-        @apply maz:text-muted;
-      }
-    }
-  }
-
-  &:not(:has(input:disabled)) {
-    &:hover > span,
-    &.--error > span,
-    &.--warning > span,
-    &.--success > span {
-      box-shadow: 0 0 0 0.125rem var(--checkbox-box-shadow-color);
+    &.--selected::before {
+      transition-duration: var(--m-checkbox-normal);
+      transition-timing-function: var(--maz-easing-out, ease-out);
     }
   }
 }

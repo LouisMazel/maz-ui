@@ -136,6 +136,35 @@ const SIZE_CLASS = {
   xl: 'maz:text-xl',
 } as const satisfies Record<MazBadgeSize, string>
 
+const NEUTRAL_COLORS = new Set(['surface', 'container', 'neutral'])
+
+const variantClass = computed(() => {
+  const c = resolvedColor.value
+  const outlined = isOutlined.value
+  const pastel = isPastel.value
+  const ghost = isGhost.value
+  const neutral = NEUTRAL_COLORS.has(c)
+  const bordered = !ghost && (neutral || (!pastel && c !== 'transparent'))
+
+  let background = 'maz:bg-(--m-badge-bg)'
+  if (c === 'transparent' || ghost || (outlined && (neutral || !pastel)))
+    background = 'maz:bg-transparent'
+  else if (pastel && !neutral)
+    background = 'maz:bg-(--m-badge-pastel-bg)'
+
+  let text = 'maz:text-(--m-badge-fg)'
+  if (!neutral && (ghost || (outlined && !pastel)))
+    text = 'maz:text-(--m-badge-bg)'
+  else if (!neutral && pastel)
+    text = 'maz:text-(--m-badge-pastel-fg)'
+
+  let border = 'maz:border-transparent'
+  if (bordered)
+    border = neutral ? 'maz:border-divider' : 'maz:border-(--m-badge-bg)'
+
+  return [background, border, text]
+})
+
 const badgeStyle = computed<CSSProperties | undefined>(() => {
   if (freeColor.value) {
     return {
@@ -162,13 +191,14 @@ const badgeStyle = computed<CSSProperties | undefined>(() => {
 
 <template>
   <span
-    class="m-badge m-reset-css maz:inline-flex maz:flex-center maz:border maz:border-transparent maz:text-center maz:align-top maz:font-semibold"
+    class="m-badge m-reset-css maz:inline-flex maz:flex-center maz:border maz:px-[0.5em] maz:py-[0.25em] maz:text-center maz:align-top maz:leading-[1.4em] maz:font-semibold"
     :class="[
       `--${resolvedColor}`,
       `--${size}`,
       `--rounded-${roundedSize}`,
       ROUNDED_CLASS[roundedSize],
       SIZE_CLASS[size],
+      variantClass,
       {
         '--outlined': isOutlined,
         '--pastel': isPastel,
@@ -186,7 +216,7 @@ const badgeStyle = computed<CSSProperties | undefined>(() => {
     <button
       v-if="removable"
       type="button"
-      class="m-badge__remove maz:inline-flex maz:cursor-pointer maz:flex-center"
+      class="m-badge__remove maz:ms-[0.25em] maz:me-[-0.25em] maz:inline-flex maz:cursor-pointer maz:flex-center maz:rounded-full maz:bg-transparent maz:p-[0.125em] maz:text-inherit maz:opacity-75 maz:hover:bg-[color-mix(in_srgb,currentcolor_20%,transparent)] maz:hover:opacity-100 maz:focus-visible:opacity-100 maz:focus-visible:outline-(length:--maz-focus-ring-width,0.125rem) maz:focus-visible:outline-offset-1 maz:focus-visible:outline-current maz:focus-visible:outline-solid"
       :aria-label="removeLabel ?? t('aria.remove')"
       @click="emits('remove', $event)"
     >
@@ -209,36 +239,7 @@ const badgeStyle = computed<CSSProperties | undefined>(() => {
     --m-badge-pastel-fg: oklch(from var(--m-badge-bg) clamp(0, calc(l + 0.15), 1) c h);
   }
 
-  padding-block: 0.25em;
-  padding-inline: 0.5em;
-  line-height: 1.4em;
-  background-color: var(--m-badge-bg);
-  color: var(--m-badge-fg);
-  border-color: var(--m-badge-bg);
-
-  &.--outlined {
-    @apply maz:bg-transparent;
-
-    color: var(--m-badge-bg);
-    border-color: var(--m-badge-bg);
-  }
-
-  &.--pastel {
-    background-color: var(--m-badge-pastel-bg);
-    color: var(--m-badge-pastel-fg);
-    border-color: transparent;
-  }
-
-  &.--ghost {
-    @apply maz:bg-transparent;
-
-    color: var(--m-badge-bg);
-    border-color: transparent;
-  }
-
-  /* Neutral colors: a pastel neutral color has no meaning, it keeps the solid rendering */
-
-  /* A foreground tint and a divider border keep them visible on a page or a container of the same color */
+  /* A foreground tint keeps the neutral colors visible on a page or a container of the same color */
   &.--surface {
     --m-badge-bg: color-mix(in srgb, var(--maz-foreground) 6%, var(--maz-surface));
   }
@@ -259,76 +260,12 @@ const badgeStyle = computed<CSSProperties | undefined>(() => {
   &.--surface,
   &.--container {
     --m-badge-fg: var(--maz-foreground);
-
-    &.--pastel {
-      background-color: var(--m-badge-bg);
-      color: var(--m-badge-fg);
-      border-color: var(--m-badge-bg);
-    }
-
-    &.--outlined {
-      @apply maz:bg-transparent maz:border-divider;
-
-      color: var(--m-badge-fg);
-    }
-  }
-
-  &.--surface,
-  &.--surface.--pastel,
-  &.--container,
-  &.--container.--pastel {
-    @apply maz:border-divider;
-  }
-
-  /* Neutral: the soft grey of the theme (inline --m-badge-bg and --m-badge-fg), solid for `pastel` too, a divider border keeps it visible on a grey page */
-  &.--neutral {
-    @apply maz:border-divider;
-
-    &.--pastel {
-      background-color: var(--m-badge-bg);
-      color: var(--m-badge-fg);
-    }
-
-    &.--outlined {
-      @apply maz:bg-transparent;
-
-      color: var(--m-badge-fg);
-    }
-  }
-
-  &.--surface.--ghost,
-  &.--container.--ghost,
-  &.--neutral.--ghost {
-    @apply maz:bg-transparent maz:border-transparent;
-
-    color: var(--m-badge-fg);
-  }
-
-  &.--transparent {
-    @apply maz:bg-transparent maz:border-transparent;
   }
 
   & .m-badge__remove {
-    margin-inline: 0.25em -0.25em;
-    padding: 0.125em;
-    border-radius: 9999px;
-    color: inherit;
-    background-color: transparent;
-    opacity: 0.75;
     transition:
       opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
       background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-
-    &:hover {
-      opacity: 1;
-      background-color: color-mix(in srgb, currentcolor 20%, transparent);
-    }
-
-    &:focus-visible {
-      opacity: 1;
-      outline: var(--maz-focus-ring-width, 2px) solid currentcolor;
-      outline-offset: 1px;
-    }
   }
 }
 </style>

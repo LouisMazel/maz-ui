@@ -218,11 +218,11 @@ const stateClass = computed(() => {
   if (sidebar.variant.value === 'floating') {
     return [
       'maz:font-normal maz:text-foreground',
-      isActive.value ? 'maz:cursor-auto maz:bg-foreground/9' : 'maz:cursor-interactive maz:bg-transparent',
+      isActive.value ? ['maz:cursor-auto', hasPill.value ? 'maz:bg-transparent' : 'maz:bg-foreground/9'] : 'maz:cursor-interactive maz:bg-transparent',
     ]
   }
   return isActive.value
-    ? 'maz:cursor-auto maz:bg-primary/10 maz:font-semibold maz:text-primary'
+    ? ['maz:cursor-auto maz:font-semibold maz:text-primary', hasPill.value ? 'maz:bg-transparent' : 'maz:bg-primary/10']
     : 'maz:cursor-interactive maz:bg-transparent maz:font-medium maz:text-foreground maz:hover:not-disabled:bg-foreground/5'
 })
 </script>
@@ -266,7 +266,7 @@ const stateClass = computed(() => {
 
     <span
       class="m-sidebar-menu-btn__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-(--duration-fast) maz:motion-reduce:transition-none"
-      :class="isIconCollapsed ? 'maz:opacity-0' : 'maz:opacity-100'"
+      :class="isIconCollapsed ? 'maz:-translate-x-2 maz:opacity-0 maz:rtl:translate-x-2' : 'maz:opacity-100'"
       :aria-hidden="isIconCollapsed || undefined"
     >
       <slot>{{ label }}</slot>
@@ -295,17 +295,5 @@ const stateClass = computed(() => {
 <style scoped>
 .m-sidebar-menu-btn {
   --maz-focus-ring-offset: -2px;
-
-  &.--pill {
-    background-color: transparent;
-  }
-
-  &.--icon-collapsed .m-sidebar-menu-btn__label {
-    translate: -0.5rem 0;
-
-    &:dir(rtl) {
-      translate: 0.5rem 0;
-    }
-  }
 }
 </style>

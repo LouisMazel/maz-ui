@@ -97,7 +97,10 @@ function selectStep(index: number) {
           :lazy
           :aria-labelledby="`${instanceId}-header-${step}`"
         >
-          <div class="m-accordion__content maz:p-4" :class="[contentClass, { '--open': isStepOpen(step) }]">
+          <div
+            class="m-accordion__content maz:p-4 maz:starting:translate-y-2 maz:starting:opacity-0"
+            :class="[contentClass, isStepOpen(step) ? '--open maz:translate-none maz:opacity-100' : 'maz:translate-y-2 maz:opacity-0']"
+          >
             <slot name="content" :is-open="isStepOpen(step)" />
             <slot :name="`content-${step}`" :is-open="isStepOpen(step)" />
           </div>
@@ -109,27 +112,18 @@ function selectStep(index: number) {
 
 <style scoped>
 .m-accordion__header {
-  outline-offset: calc(var(--maz-focus-ring-width, 2px) * -1);
+  --maz-focus-ring-offset: calc(var(--maz-focus-ring-width, 2px) * -1);
 }
 
 .m-accordion__content {
-  opacity: 0;
-  transform: translateY(0.5rem);
   transition:
-    transform calc(var(--maz-motion-normal) * var(--maz-motion-scale) * 0.7) var(--maz-easing-in),
+    translate calc(var(--maz-motion-normal) * var(--maz-motion-scale) * 0.7) var(--maz-easing-in),
     opacity calc(var(--maz-motion-normal) * var(--maz-motion-scale) * 0.7) var(--maz-easing-in);
 
   &.--open {
-    opacity: 1;
-    transform: none;
     transition:
-      transform calc(var(--maz-motion-slow) * var(--maz-motion-scale)) var(--maz-easing-out),
+      translate calc(var(--maz-motion-slow) * var(--maz-motion-scale)) var(--maz-easing-out),
       opacity calc(var(--maz-motion-slow) * var(--maz-motion-scale)) var(--maz-easing-out);
-
-    @starting-style {
-      opacity: 0;
-      transform: translateY(0.5rem);
-    }
   }
 }
 </style>

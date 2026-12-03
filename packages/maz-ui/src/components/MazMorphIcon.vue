@@ -173,7 +173,7 @@ const parts = computed(() =>
     <path
       v-for="part in parts"
       :key="part.key"
-      class="m-morph-icon__part"
+      class="m-morph-icon__part maz:[stroke-dasharray:1]"
       :d="part.d"
       :style="part.style"
       pathLength="1"
@@ -183,7 +183,6 @@ const parts = computed(() =>
 
 <style scoped>
 .m-morph-icon__part {
-  stroke-dasharray: 1;
   transform-origin: 12px 12px;
   transition:
     transform calc(var(--maz-motion-normal) * var(--maz-motion-scale)) var(--maz-easing-spring),
