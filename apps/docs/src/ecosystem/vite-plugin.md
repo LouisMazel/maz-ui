@@ -66,6 +66,7 @@ export default defineConfig({
 | `icons` | `boolean \| object` | `true` | [Icons by name](#icons-by-name) |
 | `purge` | `boolean \| object` | `true` | [CSS purge](#css-purge) |
 | `presets` | `string[]` | every preset | [Theme presets](#theme-presets) |
+| `componentsLayer` | `boolean` | `false` | [Components layer](#components-layer) |
 
 ## Icons by name
 
@@ -273,6 +274,20 @@ Keep `@import 'maz-ui/tailwindcss/utilities.css'` in your Tailwind entry and do 
 - Build only: the dev server keeps the whole CSS.
 - Entries are found by name in the files of the project: names built at runtime need `entries` or `safelist`.
 - Only the CSS of maz-ui is purged, not the CSS of your app.
+
+## Components layer
+
+`componentsLayer: true` puts the styles of the components in the `components` cascade layer. Your Tailwind classes then win over them without `!`:
+
+```ts
+MazUi({ componentsLayer: true })
+```
+
+```vue
+<MazBtn class="bg-destructive">Delete</MazBtn>
+```
+
+Keep it off when your app has CSS without layer that targets elements (a reset on `button`, a CSS framework): it would win over the components too. See [Override the styles of the components](../guide/tailwind.md#override-the-styles-of-the-components).
 
 ## Theme presets
 

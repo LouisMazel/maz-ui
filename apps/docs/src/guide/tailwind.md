@@ -54,6 +54,37 @@ export default defineNuxtConfig({
 @import 'maz-ui/tailwindcss/utilities.css';
 ```
 
+### Override the styles of the components
+
+Most styles of the components are Tailwind classes, in the `utilities` layer of `maz-ui/style.css`: your classes override them when your CSS is imported after `maz-ui/style.css`. The other styles of a component have no cascade layer by default: they win over your classes, which are in the `utilities` layer. Add `!` to a class that overrides one of them:
+
+```vue
+<MazBtn class="bg-destructive!">Delete</MazBtn>
+```
+
+With `componentsLayer: true`, these styles go in the `components` layer, before `utilities`: your classes win without `!`.
+
+```ts
+// vite.config.ts, with @maz-ui/vite-plugin
+MazUi({ componentsLayer: true })
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@maz-ui/nuxt'],
+  mazUi: {
+    css: { componentsLayer: true },
+  },
+})
+```
+
+CSS without layer wins over every layer. So with `componentsLayer: true`, a global CSS of your app that targets elements (a reset on `button`, a CSS framework) wins over the components too. Put it in a layer, before `components`:
+
+```css
+@import './legacy.css' layer(base);
+```
+
 ### Never use the `maz:` prefix
 
 The maz-ui library compiles its own utilities with an internal `prefix(maz)`, and its documentation site does the same. That prefix never applies to your project: in your code, write `bg-primary`, `flex`, `tab-m:grid`, without `maz:`.
