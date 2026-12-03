@@ -424,10 +424,6 @@ onBeforeUnmount(() => {
   --maz-reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:where(.dark, [data-theme='dark']) .m-animated-text__last-word-inner::before {
-  opacity: 0.5;
-}
-
 .m-animated-text__last-word-inner::before {
   content: '';
   position: absolute;
@@ -438,6 +434,11 @@ onBeforeUnmount(() => {
   opacity: 0.4;
   background-image: var(--maz-gradient-style);
   filter: blur(16px);
+}
+
+/* After the base rule: same specificity, the order decides */
+:where(.dark, [data-theme='dark']) .m-animated-text__last-word-inner::before {
+  opacity: 0.5;
 }
 
 .m-animated-text__effect {
