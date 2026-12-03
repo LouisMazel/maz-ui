@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { findWorkspaceDirs } from '@maz-ui/node'
 import { glob } from 'tinyglobby'
+import { loadProjectComponents } from './components.ts'
 import { loadIconNames } from './icons.ts'
 import { filterBySeverity, reviewCode } from './index.ts'
 
@@ -136,6 +137,18 @@ export function projectIconNames(fromDirectory: string, knowledge: Knowledge, ca
   return cache.get(root)
 }
 
+/** The `Maz*` components of the project of a directory (cached by project), `undefined` outside of a project */
+export function projectComponentNames(fromDirectory: string, knowledge: Knowledge, cache = new Map<string, Set<string>>()): ReadonlySet<string> | undefined {
+  const root = findProjectRoot(fromDirectory)
+
+  if (!root)
+    return undefined
+  if (!cache.has(root))
+    cache.set(root, loadProjectComponents(root, knowledge))
+
+  return cache.get(root)
+}
+
 async function expandPattern(pattern: string, base: string): Promise<string[]> {
   const absolute = isAbsolute(pattern)
     ? pattern
@@ -200,6 +213,7 @@ export interface ReviewFilesOptions {
 export async function reviewFiles(patterns: string[], { knowledge, cwd, framework, minSeverity = 'info' }: ReviewFilesOptions): Promise<{ reviews: FileReview[], truncated: boolean, skipped: number }> {
   const files = await expandPaths(patterns, cwd)
   const icons = new Map<string, IconNames>()
+  const components = new Map<string, Set<string>>()
   const internalSources = new Map<string, boolean>()
   const isInternal = (directory: string) => {
     if (!internalSources.has(directory))
@@ -219,6 +233,7 @@ export async function reviewFiles(patterns: string[], { knowledge, cwd, framewor
           filename: file,
           framework: framework ?? detectFramework(dirname(file)),
           icons: projectIconNames(dirname(file), knowledge, icons),
+          projectComponents: projectComponentNames(dirname(file), knowledge, components),
           internalSource: isInternal(dirname(file)),
         }),
         minSeverity,
