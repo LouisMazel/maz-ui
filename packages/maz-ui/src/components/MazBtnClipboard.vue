@@ -3,9 +3,10 @@ import type { CSSProperties } from 'vue'
 import type { MazColor, MazNeutralColor, MazRoundedSize, MazSize } from './types.ts'
 import { MazExclamationCircle } from '@maz-ui/icons/raw/MazExclamationCircle'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, useSlots } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useClipboard } from '../composables/useClipboard.ts'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 import MazIcon from './MazIcon.vue'
 import MazMorphIcon from './MazMorphIcon.vue'
@@ -131,7 +132,7 @@ defineSlots<{
 const { t } = useTranslations()
 
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const { size, roundedSize } = useGlobalConfig<{ size: MazBtnClipboardSize, roundedSize: MazBtnClipboardRoundedSize }>('MazBtnClipboard', { size: 'md', roundedSize: 'md' })
 

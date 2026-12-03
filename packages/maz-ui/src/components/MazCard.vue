@@ -4,12 +4,13 @@ import type { RouterLinkProps } from 'vue-router'
 import type { MazElevation } from '../utils/elevation.ts'
 import type { MazGalleryProps } from './MazGallery.vue'
 import { MazChevronDown } from '@maz-ui/icons/lazy/MazChevronDown'
-import { computed, defineAsyncComponent, useSlots } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { setBorderDrawFrom } from '../utils/borderDraw.ts'
 import { getElevationClass } from '../utils/elevation.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
 import MazIcon from './MazIcon.vue'
 
@@ -121,7 +122,7 @@ export interface MazCardProps {
   borderDraw?: boolean
 }
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const collapseOpenModel = defineModel<boolean>('collapseOpen', { default: false })
 

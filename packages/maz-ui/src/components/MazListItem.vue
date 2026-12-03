@@ -2,10 +2,11 @@
 import type { HTMLAttributes } from 'vue'
 import type { MazListSize } from './MazList.vue'
 import { MazChevronRight } from '@maz-ui/icons/lazy/MazChevronRight'
-import { computed, defineAsyncComponent, inject, useSlots } from 'vue'
+import { computed, defineAsyncComponent, inject } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
 import { mazListKey } from './MazList.vue'
 
@@ -128,7 +129,7 @@ defineSlots<{
 const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const openModel = defineModel<boolean>('open', { default: false })
 

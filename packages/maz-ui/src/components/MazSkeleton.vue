@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { MazRoundedSize, MazSizeUnit } from './types.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { readMotionDuration } from '../utils/motionTokens.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 
 export interface MazSkeletonProps {
@@ -70,7 +71,7 @@ const {
 
 const SHIMMER_DURATION = 5000
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const { shouldReduceMotion } = useReducedMotion()
 const hasContent = computed(() => !!slots.default)
 

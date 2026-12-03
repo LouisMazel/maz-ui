@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { TooltipGroupMember } from '../utils/tooltipSlideGroup.ts'
 import type { MazPopoverPosition, MazPopoverProps } from './MazPopover.vue'
-import { computed, nextTick, onBeforeUnmount, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { forgetTooltip, markTooltipClosed, markTooltipOpen, shouldSkipTooltipDelay } from '../utils/tooltipGroup.ts'
 import { getActiveTooltip, releaseActiveTooltip, setActiveTooltip } from '../utils/tooltipSlideGroup.ts'
 import MazPopover from './MazPopover.vue'
@@ -96,7 +97,7 @@ defineSlots<{
  */
 const isOpen = defineModel<boolean>({ default: false })
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 const popover = useTemplateRef('popover')
 const { shouldReduceMotion } = useReducedMotion()
 

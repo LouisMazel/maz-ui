@@ -56,9 +56,10 @@ export interface MazListProps {
 </script>
 
 <script lang="ts" setup>
-import { computed, provide, useSlots, useTemplateRef } from 'vue'
+import { computed, provide, useTemplateRef } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { useScrollOverflow } from '../utils/useScrollOverflow.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 
@@ -84,7 +85,7 @@ defineSlots<{
   'footer': () => unknown
 }>()
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const items = useTemplateRef<HTMLElement>('items')
 const { overflowY } = useScrollOverflow(() => scrollable ? items.value : undefined)

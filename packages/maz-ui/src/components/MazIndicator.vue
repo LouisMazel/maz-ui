@@ -4,6 +4,7 @@ import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
 import { computed } from 'vue'
 import { isFreeColor, resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { getColor } from './types.ts'
 
 export type MazIndicatorPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
@@ -93,7 +94,7 @@ const {
   label,
 } = defineProps<MazIndicatorProps>()
 
-const slots = defineSlots<{
+const definedSlots = defineSlots<{
   /** Content on a corner of which the indicator sits (an avatar, a button, an icon) */
   default?: () => VNode[]
   /** Replace the text of a counter */
@@ -102,6 +103,8 @@ const slots = defineSlots<{
     text: string
   }) => VNode[]
 }>()
+
+const slots = useReactiveSlots(definedSlots)
 
 const isWrapper = computed(() => hasSlotContent(slots.default))
 
