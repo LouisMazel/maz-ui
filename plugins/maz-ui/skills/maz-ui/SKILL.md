@@ -20,48 +20,48 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 
 **State, feedback and async**
 
-- a loading or busy state shared by several components (or a module): spinner, disabled buttons, fullscreen loader: `useWait` (`maz-ui/composables/useWait`)
-- a message after an action (saved, failed, undo), instead of an `alert()` or a hand-made banner: `useToast` (`maz-ui/composables/useToast`)
-- ask a confirmation or a choice from the code (`await` the answer), instead of `confirm()` or a dialog wired by hand: `useDialog` (`maz-ui/composables/useDialog`)
-- copy a text with a "Copied!" state, a copy button for an ID or a command, instead of `navigator.clipboard.writeText`: `MazBtnClipboard` (`maz-ui/components/MazBtnClipboard`), `useClipboard` (`maz-ui/composables/useClipboard`)
-- validate a form with a Zod, Valibot or ArkType schema (errors per field, on blur or submit): `useFormValidator` (`maz-ui/composables/useFormValidator`)
+- a loading state shared by several components (spinner, disabled buttons, fullscreen loader): `useWait` (`maz-ui/composables/useWait`)
+- a message after an action (saved, failed, undo), instead of `alert()` or a hand-made banner: `useToast` (`maz-ui/composables/useToast`)
+- ask a confirmation, a choice or a value (`await` the answer), instead of `confirm()` or `prompt()`: `useDialog` (`maz-ui/composables/useDialog`)
+- copy to the clipboard with a "Copied!" state, instead of `navigator.clipboard.writeText`: `MazBtnClipboard` (`maz-ui/components/MazBtnClipboard`), `useClipboard` (`maz-ui/composables/useClipboard`)
+- validate a form with a schema (Zod, Valibot, ArkType: errors per field, on blur or submit): `useFormValidator` (`maz-ui/composables/useFormValidator`)
 - keep the initial values of a form (a copy that no longer follows the source): `useFreezeValue` (`maz-ui/composables/useFreezeValue`)
-- know if two objects, arrays or dates are equal (unsaved changes), instead of `JSON.stringify(a) === JSON.stringify(b)`: `isEqual` (`@maz-ui/utils/helpers/isEqual`)
-- a readable message from a caught error, instead of `error instanceof Error ? error.message : String(error)`: `getErrorMessage` (`@maz-ui/utils/helpers/getErrorMessage`)
-- wait until a value exists or matches (poll a getter with a timeout), instead of `setInterval` with a count of attempts: `checkAvailability` (`@maz-ui/utils/helpers/checkAvailability`)
-- pause an async function, instead of `new Promise(resolve => setTimeout(resolve, ms))`: `sleep` (`@maz-ui/utils/helpers/sleep`)
-- remove the falsy values of an array with the type narrowed, instead of `.filter(Boolean)`: `truthyFilter` (`@maz-ui/utils/helpers/truthyFilter`)
+- deep equality of objects, arrays or dates (unsaved changes), instead of `JSON.stringify(a) === JSON.stringify(b)`: `isEqual` (`@maz-ui/utils/helpers/isEqual`)
+- the message of a caught error, instead of `error instanceof Error ? error.message : String(error)`: `getErrorMessage` (`@maz-ui/utils/helpers/getErrorMessage`)
+- wait until a value exists (poll a getter with a timeout), instead of `setInterval` and a count: `checkAvailability` (`@maz-ui/utils/helpers/checkAvailability`)
+- pause an async function, instead of `new Promise(r => setTimeout(r, ms))`: `sleep` (`@maz-ui/utils/helpers/sleep`)
+- remove the falsy values of an array, typed, instead of `.filter(Boolean)`: `truthyFilter` (`@maz-ui/utils/helpers/truthyFilter`)
 - a required `inject()`, instead of `inject()` + `throw`: `useInjectStrict` (`maz-ui/composables/useInjectStrict`)
-- a unique and SSR safe id per component instance (label `for`, `aria-describedby`), instead of `Math.random().toString(36)`: `useInstanceUniqId` (`maz-ui/composables/useInstanceUniqId`)
-- render a component from a function (a popup opened by code), instead of `createApp` or `render(h())`: `useMountComponent` (`maz-ui/composables/useMountComponent`)
+- a unique SSR safe id (label `for`, `aria-describedby`), instead of `Math.random().toString(36)`: `useInstanceUniqId` (`maz-ui/composables/useInstanceUniqId`)
+- render a component from code (a popup opened by code), instead of `createApp` or `render(h())`: `useMountComponent` (`maz-ui/composables/useMountComponent`)
 
 **Timers and events**
 
-- wait after the last keystroke, or reset a state after a delay, instead of `clearTimeout` + `setTimeout`: `debounce` (`@maz-ui/utils/helpers/debounce`)
-- a search field that waits for the user to stop typing: the `debounce` prop: `MazInput` (`maz-ui/components/MazInput`)
-- only the last call of an async function per id resolves (one request per row): `debounceId` (`@maz-ui/utils/helpers/debounceId`)
-- run at most every N ms (scroll, resize, mousemove handlers), instead of a `Date.now() - last` check: `throttle`, `throttleId` (`@maz-ui/utils/helpers/<name>`)
+- run after the last keystroke or a delay, instead of `clearTimeout` + `setTimeout`: `debounce` (`@maz-ui/utils/helpers/debounce`)
+- a search field that waits for typing to stop: the `debounce` prop: `MazInput` (`maz-ui/components/MazInput`)
+- only the last async call per id resolves (one request per row): `debounceId` (`@maz-ui/utils/helpers/debounceId`)
+- run at most every N ms (scroll, resize, mousemove), instead of a `Date.now() - last` check: `throttle`, `throttleId` (`@maz-ui/utils/helpers/<name>`)
 - a countdown or a timeout with pause and resume, instead of `setInterval`: `useTimer` (`maz-ui/composables/useTimer`)
-- the user is inactive (auto logout, pause polling), instead of listeners on `mousemove` and `keydown`: `useIdleTimeout` (`maz-ui/composables/useIdleTimeout`), `IdleTimeout` (`@maz-ui/utils/helpers/idleTimeout`)
+- the user is idle (auto logout, pause polling), instead of `mousemove` and `keydown` listeners: `useIdleTimeout` (`maz-ui/composables/useIdleTimeout`), `IdleTimeout` (`@maz-ui/utils/helpers/idleTimeout`)
 - the tab is hidden or visible again (pause, refresh on return), instead of `visibilitychange`: `useUserVisibility` (`maz-ui/composables/useUserVisibility`), `UserVisibility` (`@maz-ui/utils/helpers/userVisibility`)
-- a click outside of an element (close a menu), instead of a `document` listener and `contains(event.target)`: `vClickOutside` (`maz-ui/directives/vClickOutside`)
+- a click outside an element (close a menu), instead of a `document` listener and `contains(event.target)`: `vClickOutside` (`maz-ui/directives/vClickOutside`)
 - the screen size or the breakpoint in the script, instead of `resize` or `matchMedia("(max-width...")`: `useBreakpoints`, `useWindowSize` (`maz-ui/composables/<name>`)
 - an event listener, a media query, reduced motion, the window focus, a Cmd/Ctrl shortcut, instead of `addEventListener`, `matchMedia`, `metaKey`: `useEventListener`, `useMediaQuery`, `useReducedMotion`, `useWindowFocus`, `useShortcut` (`maz-ui/composables/<name>`), `formatShortcut` (`@maz-ui/utils/helpers/shortcut`)
-- the changes or the size of a DOM element, instead of `new MutationObserver` or `new ResizeObserver`: `useMutationObserver`, `useResizeObserver` (`maz-ui/composables/<name>`)
+- the changes or the size of an element, instead of `new MutationObserver` or `new ResizeObserver`: `useMutationObserver`, `useResizeObserver` (`maz-ui/composables/<name>`)
 
 **Formatting and text**
 
 - an amount of money, instead of `Intl.NumberFormat` with `currency`: `formatCurrency` (`@maz-ui/utils/helpers/formatCurrency`)
 - an input of an amount of money: `MazInputPrice` (`maz-ui/components/MazInputPrice`)
 - a date or a time, instead of `toLocaleDateString` or `Intl.DateTimeFormat`: `formatDate` (`@maz-ui/utils/helpers/formatDate`)
-- time ago ("3 minutes ago") that refreshes by itself, instead of `Intl.RelativeTimeFormat` and a timer; a duration ("3 min 05 s"): `useRelativeTime` (`maz-ui/composables/useRelativeTime`), `formatRelativeTime`, `formatDuration` (`@maz-ui/utils/helpers/<name>`)
+- time ago that refreshes itself ("3 minutes ago"), a duration ("3 min 05 s"), instead of `Intl.RelativeTimeFormat`: `useRelativeTime` (`maz-ui/composables/useRelativeTime`), `formatRelativeTime`, `formatDuration` (`@maz-ui/utils/helpers/<name>`)
 - a number, a percentage, a compact number (1.2K), instead of `Intl.NumberFormat`: `formatNumber` (`@maz-ui/utils/helpers/formatNumber`)
-- a phone number in its international format, instead of `libphonenumber-js`: `formatPhoneNumber` (`@maz-ui/utils/helpers/formatPhoneNumber`)
-- the name of a country or a language in any locale, instead of `Intl.DisplayNames`: `useDisplayNames` (`maz-ui/composables/useDisplayNames`)
-- a country flag (emoji or image URL), instead of code points (`127397 +`) or a `flagcdn.com` URL: `countryCodeToUnicodeFlag`, `getCountryFlagUrl` (`@maz-ui/utils/helpers/<name>`)
+- an international phone number, instead of `libphonenumber-js`: `formatPhoneNumber` (`@maz-ui/utils/helpers/formatPhoneNumber`)
+- the name of a country or a language, instead of `Intl.DisplayNames`: `useDisplayNames` (`maz-ui/composables/useDisplayNames`)
+- a country flag (emoji or image URL), instead of code points (`127397 +`) or `flagcdn.com`: `countryCodeToUnicodeFlag`, `getCountryFlagUrl` (`@maz-ui/utils/helpers/<name>`)
 - the reading time of a text, instead of `split(/\s+/).length / 200`: `useReadingTime` (`maz-ui/composables/useReadingTime`)
-- change the case of a string (camelCase, kebab-case, snake_case...), instead of `charAt(0).toUpperCase()` or a regex: `camelCase`, `kebabCase`, `snakeCase`, `pascalCase`, `capitalize`, `upperFirst` (`@maz-ui/utils/helpers/<name>`)
-- remove accents, compare without case nor accents, make a slug, instead of `normalize("NFD")` + a regex: `normalizeString` (`@maz-ui/utils/helpers/normalizeString`)
+- change the case (camelCase, kebab-case, snake_case...), instead of `charAt(0).toUpperCase()` or a regex: `camelCase`, `kebabCase`, `snakeCase`, `pascalCase`, `capitalize`, `upperFirst` (`@maz-ui/utils/helpers/<name>`)
+- remove accents, compare without case nor accents, a slug, instead of `normalize("NFD")` + a regex: `normalizeString` (`@maz-ui/utils/helpers/normalizeString`)
 - pretty print JSON, instead of `JSON.stringify(value, null, 2)`: `formatJson` (`@maz-ui/utils/helpers/formatJson`)
 - filter a list by a typed query (typos, accents, words in any order, highlight), instead of `includes()` on lowercased strings: `useFuzzySearch` (`maz-ui/composables/useFuzzySearch`), `highlightMatches` (`@maz-ui/utils/helpers/fuzzySearch`)
 - a diff of two texts; a growing log: `MazCodeHighlight`, `MazLogStream` (`maz-ui/components/<name>`), `diffLines` (`@maz-ui/utils/helpers/diffLines`)
@@ -72,27 +72,27 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 **Gestures, files and images**
 
 - drop files on an area, instead of `drop` and `dragover` listeners: `MazDropzone` (`maz-ui/components/MazDropzone`), `useDropzone` (`maz-ui/composables/useDropzone`)
-- a swipe on an element (carousel, dismiss), instead of `touchstart` and `touchend` listeners: `useSwipe` (`maz-ui/composables/useSwipe`), `Swipe` (`@maz-ui/utils/helpers/swipeHandler`)
-- follow a pointer drag live (sheet, slider, reorder), instead of `pointerdown` and `pointermove` listeners: `useDrag` (`maz-ui/composables/useDrag`)
+- a swipe (carousel, dismiss), instead of `touchstart` and `touchend` listeners: `useSwipe` (`maz-ui/composables/useSwipe`), `Swipe` (`@maz-ui/utils/helpers/swipeHandler`)
+- follow a pointer drag (sheet, slider, reorder), instead of `pointerdown` and `pointermove` listeners: `useDrag` (`maz-ui/composables/useDrag`)
 - pull to refresh: `MazPullToRefresh` (`maz-ui/components/MazPullToRefresh`), `usePullToRefresh` (`maz-ui/composables/usePullToRefresh`)
 - a tooltip on hover: `vTooltip` (`maz-ui/directives/vTooltip`)
 - an element enters the viewport (infinite scroll, lazy images, animations), instead of `new IntersectionObserver`: `useIntersectionObserver`, `useInfiniteScroll` (`maz-ui/composables/<name>`), `vIntersect`, `vLazyImg` (`maz-ui/directives/<name>`), `MazLazyImg`, `MazAnimatedElement` (`maz-ui/components/<name>`)
-- reveal elements on scroll (fade, slide, curtain, lines of text), `v-reveal` or `MazReveal`: `vReveal` (`maz-ui/directives/vReveal`), `MazReveal` (`maz-ui/components/MazReveal`)
-- scroll position, direction or end, "back to top" or "to bottom" button, instead of `addEventListener("scroll")`: `useScroll` (`maz-ui/composables/useScroll`), `MazBtnScroll` (`maz-ui/components/MazBtnScroll`)
+- reveal elements on scroll (fade, slide, curtain, lines of text): `vReveal` (`maz-ui/directives/vReveal`), `MazReveal` (`maz-ui/components/MazReveal`)
+- scroll position, direction or end, a "back to top" button, instead of `addEventListener("scroll")`: `useScroll` (`maz-ui/composables/useScroll`), `MazBtnScroll` (`maz-ui/components/MazBtnScroll`)
 - lock the page scroll, instead of `body.style.overflow`: `useScrollLock` (`maz-ui/composables/useScrollLock`)
-- enlarge an image on click, browse a gallery in fullscreen, instead of `requestFullscreen`: `vZoomImg`, `vFullscreenImg` (`maz-ui/directives/<name>`)
-- a textarea that grows with its content, instead of `style.height = scrollHeight`: the `autogrow` prop: `MazTextarea` (`maz-ui/components/MazTextarea`), `TextareaAutogrow` (`@maz-ui/utils/helpers/TextareaAutogrow`)
+- zoom an image on click, a fullscreen gallery, instead of `requestFullscreen`: `vZoomImg`, `vFullscreenImg` (`maz-ui/directives/<name>`)
+- a textarea that grows with its text: the `autogrow` prop, instead of `style.height = scrollHeight`: `MazTextarea` (`maz-ui/components/MazTextarea`), `TextareaAutogrow` (`@maz-ui/utils/helpers/TextareaAutogrow`)
 - expand and collapse a block with an animation: `MazExpandAnimation`, `MazAccordion` (`maz-ui/components/<name>`)
 
 **Browser and environment**
 
 - read or write a cookie, instead of `document.cookie`: `getCookie`, `setCookie`, `deleteCookie` (`@maz-ui/utils/helpers/cookie`)
-- run only in the browser or only on the server, instead of `typeof window`: `isClient`, `isServer` (`@maz-ui/utils/helpers/<name>`)
-- detect iOS, or an app installed as a PWA, instead of `navigator.userAgent` or `display-mode: standalone`: `isIos`, `isStandaloneMode` (`@maz-ui/utils/helpers/<name>`)
+- run only in the browser or on the server, instead of `typeof window`: `isClient`, `isServer` (`@maz-ui/utils/helpers/<name>`)
+- detect iOS or an installed PWA, instead of `navigator.userAgent` or `display-mode: standalone`: `isIos`, `isStandaloneMode` (`@maz-ui/utils/helpers/<name>`)
 - stop iOS from zooming on a focused field, instead of `maximum-scale=1` (it blocks the zoom for everyone): `preventIosInputZoom` (`@maz-ui/utils/helpers/preventIosInputZoom`)
 - the browser language or the visitor country, instead of `navigator.language` or an IP API: `getBrowserLocale`, `fetchLocaleIp` (`@maz-ui/utils/helpers/<name>`)
 - load a third-party script once (SDK), instead of `document.createElement("script")`: `ScriptLoader` (`@maz-ui/utils/helpers/scriptLoader`)
-- dark mode toggle, color mode, brand colors at runtime, instead of the `dark` class or `localStorage`: `useTheme` (`@maz-ui/themes`)
+- dark mode, color mode, brand colors at runtime, instead of the `dark` class or `localStorage`: `useTheme` (`@maz-ui/themes`)
 - the language of the texts of the components: `useTranslations` (`@maz-ui/translations`)
 
 ### Which package for what
@@ -108,7 +108,7 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 
 ### Feedback, overlays and forms
 
-- `useToast()` for notifications, `useDialog()` or `MazDialogConfirm` for confirmations, `useWait()` for a loading state shared between components, `MazSkeleton` / `MazSpinner` while data loads.
+- `useToast()` for notifications, `useDialog()` or `MazDialogConfirm` for confirmations (`useDialog().prompt()` to ask for a value), `useWait()` for a loading state shared between components, `MazSkeleton` / `MazSpinner` while data loads.
 - These composables work without plugin. Their global options go in the MazUi plugin: `app.use(MazUi, { theme, toast: { position: 'top-right' }, dialog: { acceptText: 'Yes' } })` (Nuxt: `mazUi: { toast: {...}, dialog: {...} }`). Outside of a component (store, router guard), `useToast` and `useDialog` need the MazUi plugin, `useWait` works anywhere.
 - Animations on scroll: `v-reveal` (`maz-ui/directives/vReveal`), `MazReveal` or `useReveal` for HTML you do not control; the AOS (`aos`, `useAos`, `data-maz-aos`) is deprecated. The directives are off by default with Nuxt (`mazUi.directives.vReveal`, `vTooltip`, or import the directive).
 - Forms: `useFormValidator` / `useFormField` with your Standard Schema library (Zod, Valibot, ArkType).
