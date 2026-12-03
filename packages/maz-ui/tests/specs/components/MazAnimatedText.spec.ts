@@ -97,3 +97,27 @@ describe('given a MazAnimatedText', () => {
     })
   })
 })
+
+describe('given a MazAnimatedText with an inline tag', () => {
+  describe('when it is rendered on the server inside a paragraph', () => {
+    it('then its root is a span, valid inside the paragraph', async () => {
+      const html = await renderToString(createSSRApp({
+        render: () => h('p', [h(MazAnimatedText, { text: 'Hello world' })]),
+      }))
+
+      expect(html).toMatch(/^<p><span class="m-reset-css m-animated-text maz:block"/)
+      expect(html).not.toContain('<div')
+    })
+  })
+})
+
+describe('given a MazAnimatedText with a block tag', () => {
+  describe('when it is rendered', () => {
+    it('then its root is a div', () => {
+      const wrapper = mount(MazAnimatedText, { props: { text: 'Hello world', tag: 'h1' } })
+
+      expect(wrapper.element.tagName).toBe('DIV')
+      expect(wrapper.find('h1').exists()).toBe(true)
+    })
+  })
+})

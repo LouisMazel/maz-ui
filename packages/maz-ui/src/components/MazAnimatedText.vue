@@ -155,6 +155,10 @@ const STROKES: Record<MazAnimatedTextHighlightType, { box: string, path: string 
   circle: { box: '0 0 100 40', path: 'M52 3 C 20 1, 3 14, 6 24 C 9 35, 40 38, 66 36 C 92 33, 98 18, 88 9 C 80 3, 60 1, 40 3' },
 }
 
+/** Inline tags are wrapped in a `<span>`, valid inside a paragraph; the others in a `<div>` */
+const INLINE_TAGS = new Set(['span', 'a', 'strong', 'em', 'b', 'i', 'mark', 'small', 'code', 'abbr', 'cite', 'q', 's', 'u', 'sub', 'sup', 'time', 'label', 'kbd', 'var', 'samp', 'bdi', 'bdo', 'data', 'dfn', 'ins', 'del'])
+const rootTag = computed(() => (INLINE_TAGS.has(tag) ? 'span' : 'div'))
+
 const words = computed(() => text.split(' '))
 
 const options = computed(() => ({
@@ -342,7 +346,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="m-reset-css m-animated-text" :style="{ '--maz-gradient-style': gradientStyle }">
+  <component :is="rootTag" class="m-reset-css m-animated-text maz:block" :style="{ '--maz-gradient-style': gradientStyle }">
     <!-- eslint-disable better-tailwindcss/no-deprecated-classes -->
     <component :is="tag" v-if="!effect" v-reveal="options" v-bind="$attrs" class="m-animated-text__root maz:inline-flex maz:flex-wrap" :style="{ columnGap: `${columnGap}rem`, rowGap: `${rowGap}rem` }">
       <span
@@ -411,7 +415,7 @@ onBeforeUnmount(() => {
         </template>
       </template>
     </component>
-  </div>
+  </component>
 </template>
 
 <style scoped>
