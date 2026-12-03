@@ -95,6 +95,36 @@ A counter at `0` is hidden, like an empty notification count. Set `show-zero` to
   </template>
 </ComponentDemo>
 
+## Icon
+
+Set `icon` to show an icon in place of a content: a check for a verified account, a bolt for a running task. It takes a name, a component or a raw SVG, like the icon props of the other components.
+
+<ComponentDemo>
+  <div class="maz:flex maz:flex-wrap maz:items-center maz:gap-4">
+    <MazIndicator icon="check" color="success" size="lg" />
+    <MazIndicator icon="bolt" color="warning" size="lg" />
+    <MazAvatar src="https://api.dicebear.com/7.x/big-smile/svg?backgroundColor=1d90ff&scale=80" size="lg" rounded-size="full" :indicator="{ icon: 'check', color: 'info', position: 'bottom-end', label: 'Verified' }" />
+  </div>
+
+  <template #code>
+
+```vue
+<template>
+  <MazIndicator icon="check" color="success" size="lg" />
+  <MazIndicator icon="bolt" color="warning" size="lg" />
+
+  <MazAvatar
+    src="https://api.dicebear.com/7.x/big-smile/svg?backgroundColor=1d90ff&scale=80"
+    size="lg"
+    rounded-size="full"
+    :indicator="{ icon: 'check', color: 'info', position: 'bottom-end', label: 'Verified' }"
+  />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Colors
 
 Available colors: `primary` (default), `secondary`, `accent`, `info`, `success`, `warning`, `destructive`, `contrast` and `neutral` (drawn with the foreground color of the theme, a light grey dot would disappear).

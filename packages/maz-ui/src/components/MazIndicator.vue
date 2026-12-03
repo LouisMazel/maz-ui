@@ -1,7 +1,8 @@
-<script lang="ts" setup>
+<script lang="ts" setup generic="_T">
 import type { VNode } from 'vue'
+import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { isFreeColor, resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
@@ -15,6 +16,11 @@ export interface MazIndicatorProps {
    * messages) or a short text. Without it, the indicator is a dot (a status)
    */
   content?: number | string
+  /**
+   * Icon in the indicator, in place of a content and of the `content` slot (a check for a verified account, a bolt): a
+   * name (`'bolt'`), a component or a raw SVG
+   */
+  icon?: MazIconValue
   /**
    * Highest number displayed by a counter: above, it shows `{max}+`
    * @default 99
@@ -81,6 +87,7 @@ export interface MazIndicatorProps {
 
 const {
   content,
+  icon,
   max = 99,
   showZero = false,
   color = 'primary',
@@ -110,9 +117,11 @@ const isWrapper = computed(() => hasSlotContent(slots.default))
 
 const isPlaced = computed(() => isWrapper.value || attached)
 
-const isDot = computed(() => content === undefined || content === null || content === '')
+const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
-const isVisible = computed(() => !invisible && (showZero || content !== 0))
+const isDot = computed(() => !icon && (content === undefined || content === null || content === ''))
+
+const isVisible = computed(() => !invisible && (!!icon || showZero || content !== 0))
 
 const text = computed(() => {
   if (typeof content === 'number') {
@@ -155,7 +164,9 @@ const indicatorClass = computed(() => [
   size ? SIZE_CLASS[size] : 'maz:text-[0.75em]',
   isDot.value
     ? '--dot maz:size-[0.8em]'
-    : 'maz:h-[1.6em] maz:min-w-[1.6em] maz:px-[0.45em]',
+    : icon
+      ? '--icon maz:size-[1.6em]'
+      : 'maz:h-[1.6em] maz:min-w-[1.6em] maz:px-[0.45em]',
   isPlaced.value
     ? ['maz:pointer-events-none maz:absolute maz:z-1', POSITION_CLASS[overlap][position]]
     : 'maz:relative maz:align-middle',
@@ -183,7 +194,8 @@ const indicatorStyle = computed(() => color === 'neutral'
     >
       <span v-if="pulse" class="maz:absolute maz:inset-0 maz:-z-1 maz:animate-ping maz:rounded-full maz:bg-inherit maz:opacity-60 maz:motion-reduce:animate-none" />
       <!-- @slot content - Replace the text of a counter -->
-      <slot v-if="!isDot" name="content" :text="text">{{ text }}</slot>
+      <MazIcon v-if="icon" :icon="icon" />
+      <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
     </span>
   </span>
 
@@ -197,7 +209,8 @@ const indicatorStyle = computed(() => color === 'neutral'
     :aria-hidden="label ? undefined : 'true'"
   >
     <span v-if="pulse" class="maz:absolute maz:inset-0 maz:-z-1 maz:animate-ping maz:rounded-full maz:bg-inherit maz:opacity-60 maz:motion-reduce:animate-none" />
-    <slot v-if="!isDot" name="content" :text="text">{{ text }}</slot>
+    <MazIcon v-if="icon" :icon="icon" />
+    <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
   </span>
 </template>
 
