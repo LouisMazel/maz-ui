@@ -241,8 +241,8 @@ function toggleCollapse() {
       >
         <MazIcon
           :icon="MazChevronDown"
-          :class="{ '--is-open': collapseOpenModel }"
-          class="m-card__collapse-icon maz:rotate-0 maz:text-xl maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
+          :class="collapseOpenModel ? '--is-open maz:rotate-180' : 'maz:rotate-0'"
+          class="m-card__collapse-icon maz:text-xl maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
         />
       </div>
     </component>
@@ -331,10 +331,6 @@ function toggleCollapse() {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-card__actions > *:not(:last-child) {
-  @apply maz:me-2;
-}
-
 .m-card__title > *,
 .m-card__subtitle > * {
   color: inherit;
@@ -369,9 +365,5 @@ function toggleCollapse() {
   .m-card--linked:dir(rtl):hover :deep(.m-card__arrow) {
     transform: translateX(-0.25rem);
   }
-}
-
-.m-card__collapse-icon.--is-open {
-  transform: rotate(180deg);
 }
 </style>

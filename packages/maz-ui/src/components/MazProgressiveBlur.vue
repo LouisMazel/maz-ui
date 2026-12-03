@@ -30,6 +30,13 @@ const {
   strength = 12,
 } = defineProps<MazProgressiveBlurProps>()
 
+const POSITION_CLASS: Record<NonNullable<MazProgressiveBlurProps['position']>, string> = {
+  bottom: 'maz:inset-x-0 maz:inset-be-0 maz:h-(--m-progressive-blur-size) maz:[--m-progressive-blur-direction:to_bottom]',
+  top: 'maz:inset-x-0 maz:inset-bs-0 maz:h-(--m-progressive-blur-size) maz:[--m-progressive-blur-direction:to_top]',
+  end: 'maz:inset-y-0 maz:inset-e-0 maz:w-(--m-progressive-blur-size) maz:[--m-progressive-blur-direction:to_right] maz:[&:dir(rtl)]:[--m-progressive-blur-direction:to_left]',
+  start: 'maz:inset-y-0 maz:inset-s-0 maz:w-(--m-progressive-blur-size) maz:[--m-progressive-blur-direction:to_left] maz:[&:dir(rtl)]:[--m-progressive-blur-direction:to_right]',
+}
+
 const LAYER_COUNT = 6
 
 const layers = computed(() => {
@@ -45,82 +52,21 @@ const layers = computed(() => {
 
 <template>
   <div
-    class="m-progressive-blur m-reset-css"
-    :class="[`m-progressive-blur--${position}`, className]"
+    class="m-progressive-blur m-reset-css maz:pointer-events-none maz:absolute maz:z-1"
+    :class="[`m-progressive-blur--${position}`, POSITION_CLASS[position], className]"
     :style="{ '--m-progressive-blur-size': height }"
     aria-hidden="true"
   >
     <span
       v-for="(layer, index) in layers"
       :key="index"
-      class="m-progressive-blur__layer"
+      class="m-progressive-blur__layer maz:absolute maz:inset-0 maz:mask-[linear-gradient(var(--m-progressive-blur-direction),transparent_var(--m-progressive-blur-from),#000_var(--m-progressive-blur-to))] maz:backdrop-blur-(--m-progressive-blur-amount)"
       :style="{ '--m-progressive-blur-amount': layer.blur, '--m-progressive-blur-from': layer.from, '--m-progressive-blur-to': layer.to }"
     />
   </div>
 </template>
 
 <style scoped>
-.m-progressive-blur {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.m-progressive-blur--bottom,
-.m-progressive-blur--top {
-  inset-inline: 0;
-  block-size: var(--m-progressive-blur-size);
-}
-
-.m-progressive-blur--bottom {
-  --m-progressive-blur-direction: to bottom;
-
-  inset-block-end: 0;
-}
-
-.m-progressive-blur--top {
-  --m-progressive-blur-direction: to top;
-
-  inset-block-start: 0;
-}
-
-.m-progressive-blur--start,
-.m-progressive-blur--end {
-  inset-block: 0;
-  inline-size: var(--m-progressive-blur-size);
-}
-
-.m-progressive-blur--end {
-  --m-progressive-blur-direction: to right;
-
-  inset-inline-end: 0;
-}
-
-.m-progressive-blur--start {
-  --m-progressive-blur-direction: to left;
-
-  inset-inline-start: 0;
-}
-
-.m-progressive-blur--end:dir(rtl) {
-  --m-progressive-blur-direction: to left;
-}
-
-.m-progressive-blur--start:dir(rtl) {
-  --m-progressive-blur-direction: to right;
-}
-
-.m-progressive-blur__layer {
-  position: absolute;
-  inset: 0;
-  backdrop-filter: blur(var(--m-progressive-blur-amount));
-  mask-image: linear-gradient(
-    var(--m-progressive-blur-direction),
-    transparent var(--m-progressive-blur-from),
-    #000 var(--m-progressive-blur-to)
-  );
-}
-
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .m-progressive-blur__layer {
     display: none;

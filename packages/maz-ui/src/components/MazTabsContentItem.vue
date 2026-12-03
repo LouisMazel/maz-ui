@@ -50,7 +50,7 @@ const isCurrentTab = computed(() => currentTab.value - 1 === itemTabNumber.value
       role="tabpanel"
       :aria-labelledby="tabId"
       tabindex="0"
-      class="m-tabs-content-item m-reset-css maz:relative maz:top-0 maz:w-full"
+      class="m-tabs-content-item m-reset-css maz:relative maz:top-0 maz:w-full maz:flex-[1_0_auto]"
     >
       <slot />
     </div>
@@ -65,8 +65,6 @@ const isCurrentTab = computed(() => currentTab.value - 1 === itemTabNumber.value
 .m-tabs-content-item {
   --maz-tab-dx: 1;
   --maz-tab-offset: 2.5rem;
-
-  flex: 1 0 auto;
 
   &:dir(rtl) {
     --maz-tab-dx: -1;

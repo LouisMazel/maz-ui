@@ -49,11 +49,10 @@ describe('given MazBtn loading position', () => {
 
 describe('given MazBtn text color', () => {
   describe('when text-color is set', () => {
-    it('then the utility class has no important flag so a user class can override it', () => {
+    it('then the text color of every variant is the theme color', () => {
       const wrapper = mount(MazBtn, { props: { textColor: 'success' } })
 
-      expect(wrapper.classes()).toContain('maz:text-success')
-      expect(wrapper.classes()).not.toContain('maz:text-success!')
+      expect(wrapper.attributes('style')).toContain('--m-btn-text: var(--maz-success)')
     })
   })
 
@@ -61,7 +60,15 @@ describe('given MazBtn text color', () => {
     it('then the text uses the foreground of the neutral color', () => {
       const wrapper = mount(MazBtn, { props: { textColor: 'neutral' } })
 
-      expect(wrapper.classes()).toContain('maz:text-neutral-foreground')
+      expect(wrapper.attributes('style')).toContain('--m-btn-text: var(--maz-neutral-foreground)')
+    })
+  })
+
+  describe('when text-color is not set', () => {
+    it('then the variant keeps its own text color', () => {
+      const wrapper = mount(MazBtn)
+
+      expect(wrapper.attributes('style')).not.toContain('--m-btn-text')
     })
   })
 })

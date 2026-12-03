@@ -145,6 +145,17 @@ const slotOptions = computed(() => slotList.value.map(value => ({
   disabled: disabled || !isAllowed(Number(value.slice(0, 2)), Number(value.slice(3))),
 })))
 
+function slotClass(option: { value: string, disabled?: boolean }) {
+  const selected = option.value === modelValue
+  return [
+    selected
+      ? 'maz:border-(--m-time-color) maz:bg-(--m-time-color) maz:text-(--m-time-foreground)'
+      : 'maz:border-[var(--maz-divider,color-mix(in_oklab,var(--maz-foreground)_18%,transparent))]',
+    !selected && !option.disabled && 'maz:hover:border-(--m-time-color)',
+    option.disabled ? 'maz:cursor-default maz:line-through maz:opacity-40' : 'maz:cursor-pointer',
+  ]
+}
+
 function chooseSlot(value: string) {
   emit('update:model-value', value)
   emit('select', value)
@@ -159,11 +170,11 @@ const labels = computed(() => ({
 </script>
 
 <template>
-  <div class="m-time-picker-panel" :class="[`--${variant}`, `--${color}`]" :style="{ '--m-time-color': `var(--maz-${color})`, '--m-time-foreground': `var(--maz-${color}-foreground)` }">
-    <div v-if="variant === 'wheel'" class="m-time-picker-panel__wheels">
-      <span class="m-time-picker-panel__band" aria-hidden="true" />
+  <div class="m-time-picker-panel maz:p-2" :class="[`--${variant}`, `--${color}`, { 'maz:min-w-[min(17rem,80vw)]': variant === 'slots' }]" :style="{ '--m-time-color': `var(--maz-${color})`, '--m-time-foreground': `var(--maz-${color}-foreground)` }">
+    <div v-if="variant === 'wheel'" class="m-time-picker-panel__wheels maz:relative maz:flex maz:flex-center maz:gap-1 maz:[direction:ltr]">
+      <span class="m-time-picker-panel__band maz:pointer-events-none maz:absolute maz:inset-x-0 maz:top-1/2 maz:h-[calc(2.25rem*var(--maz-density-ratio,1))] maz:-translate-y-1/2 maz:rounded-[0.5rem] maz:bg-[color-mix(in_oklab,var(--m-time-color)_14%,transparent)]" aria-hidden="true" />
       <MazTimePickerWheel :items="hourItems" :model-value="hourKey" :label="labels.hours" :disabled @update:model-value="onHour" @commit="commit" />
-      <span class="m-time-picker-panel__colon" aria-hidden="true">:</span>
+      <span class="m-time-picker-panel__colon maz:relative maz:font-semibold" aria-hidden="true">:</span>
       <MazTimePickerWheel :items="minuteItems" :model-value="minuteKey" :label="labels.minutes" :disabled @update:model-value="onMinute" @commit="commit" />
       <MazTimePickerWheel
         v-if="hour12"
@@ -176,13 +187,13 @@ const labels = computed(() => ({
       />
     </div>
 
-    <div v-else class="m-time-picker-panel__slots" role="radiogroup" :aria-label="labels.slots">
+    <div v-else class="m-time-picker-panel__slots maz:grid maz:max-h-64 maz:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] maz:gap-1.5 maz:overflow-y-auto" role="radiogroup" :aria-label="labels.slots">
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
       <label
         v-for="option in slotOptions"
         :key="option.value"
-        class="m-time-picker-panel__slot"
-        :class="{ '--selected': option.value === modelValue, '--disabled': option.disabled }"
+        class="m-time-picker-panel__slot maz:relative maz:flex maz:min-h-[calc(2.25rem*var(--maz-density-ratio,1))] maz:flex-center maz:rounded-[0.5rem] maz:border maz:border-solid maz:px-2 maz:tabular-nums maz:focus-within-ring"
+        :class="[{ '--selected': option.value === modelValue, '--disabled': option.disabled }, slotClass(option)]"
       >
         <input
           type="radio"
@@ -200,90 +211,11 @@ const labels = computed(() => ({
 </template>
 
 <style scoped>
-.m-time-picker-panel {
-  padding: 0.5rem;
-}
-
-.m-time-picker-panel__wheels {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  direction: ltr;
-}
-
-.m-time-picker-panel__band {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 50%;
-  block-size: calc(2.25rem * var(--maz-density-ratio, 1));
-  translate: 0 -50%;
-  border-radius: 0.5rem;
-  background-color: color-mix(in oklab, var(--m-time-color) 14%, transparent);
-  pointer-events: none;
-}
-
-.m-time-picker-panel__wheels > * {
-  position: relative;
-}
-
-.m-time-picker-panel__wheels > .m-time-picker-panel__band {
-  position: absolute;
-}
-
-.m-time-picker-panel__colon {
-  font-weight: 600;
-}
-
-.m-time-picker-panel.--slots {
-  min-inline-size: min(17rem, 80vw);
-}
-
-.m-time-picker-panel__slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-  gap: 0.375rem;
-  max-block-size: 16rem;
-  overflow-y: auto;
-}
-
 .m-time-picker-panel__slot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: calc(2.25rem * var(--maz-density-ratio, 1));
-  padding-inline: 0.5rem;
-  border: 1px solid var(--maz-divider, color-mix(in oklab, var(--maz-foreground) 18%, transparent));
-  border-radius: 0.5rem;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
   transition:
     background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     border-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-time-picker-panel__slot:hover:not(.--disabled, .--selected) {
-  border-color: var(--m-time-color);
-}
-
-.m-time-picker-panel__slot.--selected {
-  border-color: var(--m-time-color);
-  background-color: var(--m-time-color);
-  color: var(--m-time-foreground);
-}
-
-.m-time-picker-panel__slot.--disabled {
-  cursor: default;
-  opacity: 0.4;
-  text-decoration: line-through;
-}
-
-.m-time-picker-panel__slot:has(input:focus-visible) {
-  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

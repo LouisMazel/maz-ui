@@ -195,7 +195,7 @@ const titleId = computed(() => `${instanceId.value}-title`)
           `--${drawerSide}`,
           (drawerSide === 'start' || drawerSide === 'end') ? 'maz:size-full maz:tab-s:w-(--maz-drawer-size)' : 'maz:h-auto maz:w-full',
           {
-            '--dragging': isDragging,
+            '--dragging maz:will-change-[translate] maz:select-none': isDragging,
             'maz:border-r maz:border-divider': drawerSide === 'start',
             'maz:border-l maz:border-divider': drawerSide === 'end',
             'maz:border-b maz:border-divider': drawerSide === 'top',
@@ -238,7 +238,5 @@ const titleId = computed(() => `${instanceId.value}-title`)
 
 .m-drawer-content-wrap.--dragging {
   transition: none;
-  user-select: none;
-  will-change: translate;
 }
 </style>

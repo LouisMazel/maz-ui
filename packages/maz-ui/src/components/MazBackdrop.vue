@@ -406,7 +406,7 @@ defineExpose({
       <div
         v-if="present"
         ref="backdrop"
-        class="m-backdrop --present m-reset-css maz:fixed maz:inset-0 maz:z-default-backdrop maz:bg-overlay/25 maz:backdrop-blur-sm"
+        class="m-backdrop --present m-reset-css maz:fixed maz:inset-0 maz:z-default-backdrop maz:bg-overlay/25 maz:backdrop-blur-sm maz:[&.--grow:is(.modal-anim-enter-from,.modal-anim-leave-to)]:bg-transparent maz:[&.--grow:is(.modal-anim-enter-from,.modal-anim-leave-to)]:backdrop-blur-[0rem]"
         v-bind="$attrs"
         :class="[backdropClass, variant && `--variant-${variant}`, { '--persistent': persistent }]"
       >
@@ -528,8 +528,6 @@ html.--backdrop-present {
   &.--grow.modal-anim-enter-from,
   &.--grow.modal-anim-leave-to {
     opacity: 1;
-    background-color: transparent;
-    backdrop-filter: blur(0);
   }
 
   /*

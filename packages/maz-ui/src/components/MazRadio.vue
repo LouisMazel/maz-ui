@@ -140,7 +140,7 @@ function onFocus(event: FocusEvent) {
 <template>
   <label
     :for="instanceId"
-    class="m-radio m-reset-css maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top maz:outline-hidden"
+    class="m-radio m-reset-css maz:group/radio maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top maz:outline-hidden"
     :class="[{ '--selected': isSelected, '--error': error, '--warning': warning, '--success': success, 'maz:disabled-cursor maz:text-muted': disabled, 'maz:cursor-interactive': !disabled }, classProp]"
     :style="[style, { '--radio-size': radioSize, '--radio-selected-color': radioSelectedColor, '--radio-box-shadow': radioBoxShadow }]"
   >
@@ -158,8 +158,18 @@ function onFocus(event: FocusEvent) {
       @focus="onFocus"
     >
 
-    <span>
-      <span class="round" />
+    <span
+      class="maz:relative maz:flex maz:size-(--radio-size) maz:flex-center maz:rounded-full maz:border maz:group-has-[input:disabled]/radio:bg-surface-600 maz:dark:group-has-[input:disabled]/radio:bg-surface-400"
+      :class="isSelected
+        ? 'maz:border-(--radio-selected-color) maz:group-has-[input:disabled]/radio:border-divider'
+        : 'maz:border-divider maz:bg-input maz:dark:border-divider-400'"
+    >
+      <span
+        class="round maz:size-[50%] maz:rounded-full"
+        :class="isSelected
+          ? 'maz:scale-100 maz:bg-(--radio-selected-color) maz:group-has-[input:disabled]/radio:bg-muted'
+          : 'maz:scale-0 maz:bg-(--radio-selected-color)'"
+      />
     </span>
 
     <!--
@@ -191,55 +201,24 @@ function onFocus(event: FocusEvent) {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
+.m-radio > span {
+  transition:
+    border-color var(--m-radio-fast) var(--maz-easing-out, ease-out),
+    box-shadow var(--m-radio-fast) var(--maz-easing-out, ease-out);
+}
+
+.m-radio > span .round {
+  transition: scale calc(var(--m-radio-normal) * 0.7) var(--maz-easing-in, ease-in);
+}
+
+.m-radio.--selected > span .round {
+  transition-duration: var(--m-radio-normal);
+  transition-timing-function: var(--maz-easing-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
 .m-radio {
   --m-radio-fast: calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1));
   --m-radio-normal: calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1));
-
-  > span {
-    @apply maz:relative maz:flex maz:rounded-full maz:border maz:border-divider maz:dark:border-divider-400 maz:flex-center;
-
-    inline-size: var(--radio-size);
-    block-size: var(--radio-size);
-    transition:
-      border-color var(--m-radio-fast) var(--maz-easing-out, ease-out),
-      box-shadow var(--m-radio-fast) var(--maz-easing-out, ease-out);
-
-    .round {
-      @apply maz:h-[50%] maz:w-[50%] maz:scale-0 maz:rounded-full;
-
-      background-color: var(--radio-selected-color);
-      transition: scale calc(var(--m-radio-normal) * 0.7) var(--maz-easing-in, ease-in);
-    }
-  }
-
-  &:not(.--selected) > span {
-    @apply maz:bg-input;
-  }
-
-  &.--selected > span {
-    border-color: var(--radio-selected-color);
-
-    .round {
-      @apply maz:scale-100;
-
-      transition-duration: var(--m-radio-normal);
-      transition-timing-function: var(--maz-easing-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
-    }
-  }
-
-  &:has(input:disabled) {
-    > span {
-      @apply maz:bg-surface-600 maz:dark:bg-surface-400;
-    }
-
-    &.--selected > span {
-      @apply maz:border-divider;
-
-      .round {
-        @apply maz:bg-muted;
-      }
-    }
-  }
 
   &:has(input:focus-visible) > span {
     outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));

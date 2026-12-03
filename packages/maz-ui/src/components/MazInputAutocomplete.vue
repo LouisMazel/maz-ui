@@ -813,7 +813,7 @@ defineExpose({
     </template>
 
     <div
-      class="m-input-autocomplete-list"
+      class="m-input-autocomplete-list maz:flex maz:min-w-14 maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container"
       :class="[`--${size}`, SIZE_TEXT_CLASS[size]]"
       :style="{
         'maxHeight': `${maxListHeight}px`,
@@ -824,13 +824,13 @@ defineExpose({
     >
       <slot name="header" />
 
-      <div v-if="isLoading && !hasItems" class="m-input-autocomplete-list__state">
+      <div v-if="isLoading && !hasItems" class="m-input-autocomplete-list__state maz:p-4 maz:text-center maz:text-muted">
         <slot name="loading">
           {{ messages.loading }}
         </slot>
       </div>
 
-      <div v-else-if="sourceError" class="m-input-autocomplete-list__state">
+      <div v-else-if="sourceError" class="m-input-autocomplete-list__state maz:p-4 maz:text-center maz:text-muted">
         <slot name="error" :error="sourceError" :retry>
           {{ messages.error }}
         </slot>
@@ -850,7 +850,7 @@ defineExpose({
         @select="selectOption"
       >
         <template #no-results>
-          <div class="m-input-autocomplete-list__state">
+          <div class="m-input-autocomplete-list__state maz:p-4 maz:text-center maz:text-muted">
             <slot name="empty" :query>
               {{ messages.noResults }}
             </slot>
@@ -868,7 +868,7 @@ defineExpose({
           >
             <span>
               <template v-for="(segment, segmentIndex) in getSegments(option)" :key="segmentIndex">
-                <mark v-if="segment.match" class="m-input-autocomplete-mark">{{ segment.text }}</mark>
+                <mark v-if="segment.match" class="m-input-autocomplete-mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
                 <template v-else>
                   {{ segment.text }}
                 </template>
@@ -883,7 +883,7 @@ defineExpose({
         type="button"
         tabindex="-1"
         aria-hidden="true"
-        class="m-input-autocomplete-free-entry"
+        class="m-input-autocomplete-free-entry maz:mx-2 maz:mb-2 maz:cursor-interactive maz:rounded-md maz:border-none maz:bg-transparent maz:px-3 maz:py-2 maz:text-start maz:text-foreground maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400"
         @click="selectFreeEntry"
       >
         <slot name="free-entry" :query="query.trim()">
@@ -899,27 +899,9 @@ defineExpose({
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-input-autocomplete-list {
-  @apply maz:flex maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container;
-
-  min-inline-size: 3.5rem;
-}
-
-.m-input-autocomplete-list__state {
-  @apply maz:p-4 maz:text-center maz:text-muted;
-}
-
 .m-input-autocomplete-free-entry {
-  @apply maz:mx-2 maz:mb-2 maz:cursor-interactive maz:rounded-md maz:border-none maz:bg-transparent maz:px-3 maz:py-2 maz:text-start maz:text-foreground maz:transition-colors maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400;
+  @apply maz:transition-colors;
 
   transition-duration: calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1));
-}
-
-.m-input-autocomplete-mark {
-  @apply maz:bg-transparent maz:font-semibold maz:text-inherit;
-
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 </style>

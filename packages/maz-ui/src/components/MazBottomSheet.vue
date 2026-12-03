@@ -314,13 +314,13 @@ function onClose(value: void) {
     @update:model-value="emits('update:model-value', $event)"
   >
     <div
-      class="m-bottom-sheet-wrapper maz:flex maz:w-full maz:flex-col"
+      class="m-bottom-sheet-wrapper maz:flex maz:w-full maz:flex-col maz:tab-s:max-w-(--max-width)"
       :style="[{ '--max-width': maxWidth }]"
     >
       <div
         ref="sheetEl"
-        class="m-bottom-sheet maz:relative maz:flex maz:w-full maz:flex-col maz:rounded-t-md maz:border-x maz:border-t maz:border-divider maz:bg-container maz:text-foreground maz:shadow-elevation maz:drop-shadow-md"
-        :class="{ '--dragging': isDragging }"
+        class="m-bottom-sheet maz:relative maz:flex maz:w-full maz:flex-col maz:rounded-t-md maz:border-x maz:border-t maz:border-divider maz:bg-container maz:text-foreground maz:shadow-elevation maz:drop-shadow-md maz:after:absolute maz:after:inset-x-0 maz:after:top-full maz:after:h-16 maz:after:bg-inherit maz:after:content-['']"
+        :class="{ '--dragging maz:will-change-transform maz:select-none': isDragging }"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="backdropProps.ariaLabelledby ?? (hasTitle ? titleId : undefined)"
@@ -423,32 +423,12 @@ function onClose(value: void) {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-bottom-sheet-wrapper {
-  @variant tab-s {
-    max-inline-size: var(--max-width);
-  }
-}
-
 .m-bottom-sheet {
   transition: transform calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-spring, ease-out);
-
-  /* Background of the sheet below its edge, visible when it stretches beyond the top while dragged */
-  &::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 100%;
-    block-size: 4rem;
-    background: inherit;
-  }
 }
 
 .m-bottom-sheet.--dragging {
   transition: none;
-  user-select: none;
-  will-change: transform;
 }
 </style>

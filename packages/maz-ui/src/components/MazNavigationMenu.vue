@@ -527,7 +527,7 @@ defineExpose({
             <MazIcon
               :icon="MazChevronDown"
               class="m-navigation-menu__chevron maz:size-4 maz:text-muted"
-              :class="{ '--open': activeId === item.id }"
+              :class="{ '--open': activeId === item.id, 'maz:rotate-180': activeId === item.id }"
             />
           </button>
           <MazLink
@@ -551,7 +551,10 @@ defineExpose({
     <div
       ref="viewport"
       class="m-navigation-menu__viewport maz:absolute maz:top-full maz:z-default-backdrop maz:pt-2"
-      :class="{ '--open': isOpen, '--glide': isGliding, '--reduced': shouldReduceMotion }"
+      :class="[
+        isOpen ? 'maz:pointer-events-auto maz:visible' : 'maz:pointer-events-none maz:invisible',
+        { '--open': isOpen, '--glide': isGliding, '--reduced': shouldReduceMotion },
+      ]"
       :style="viewportStyle"
     >
       <div
@@ -559,8 +562,8 @@ defineExpose({
         ref="panel"
         role="group"
         :aria-labelledby="renderedId ? triggerId(renderedId) : undefined"
-        class="m-navigation-menu__panel maz:relative maz:overflow-hidden maz:rounded-xl maz:border maz:border-divider maz:bg-container maz:text-foreground maz:shadow-elevation"
-        :class="`--${direction}`"
+        class="m-navigation-menu__panel maz:relative maz:origin-top maz:overflow-hidden maz:rounded-xl maz:border maz:border-divider maz:bg-container maz:text-foreground maz:shadow-elevation"
+        :class="[`--${direction}`, isOpen ? 'maz:opacity-100' : 'maz:opacity-0', !isOpen && !shouldReduceMotion && 'maz:-translate-y-1 maz:scale-98']"
         :style="panelStyle"
         @keydown="onPanelKeydown"
       >
@@ -625,51 +628,30 @@ defineExpose({
 }
 
 .m-navigation-menu__chevron {
-  transition: transform var(--m-nav-duration) var(--maz-easing-out, ease-out);
-
-  &.--open {
-    transform: rotate(180deg);
-  }
+  transition: rotate var(--m-nav-duration) var(--maz-easing-out, ease-out);
 }
 
-.m-navigation-menu__viewport {
-  visibility: hidden;
-  pointer-events: none;
-
-  &.--open {
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  &.--glide {
-    transition: transform var(--m-nav-glide) var(--maz-easing-out, ease-out);
-  }
+.m-navigation-menu__viewport.--glide {
+  transition: transform var(--m-nav-glide) var(--maz-easing-out, ease-out);
 }
 
 .m-navigation-menu__panel {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.98);
-  transform-origin: top center;
   transition:
     opacity var(--m-nav-duration) var(--maz-easing-out, ease-out),
-    transform var(--m-nav-duration) var(--maz-easing-out, ease-out);
-}
-
-.m-navigation-menu__viewport.--open .m-navigation-menu__panel {
-  opacity: 1;
-  transform: none;
+    translate var(--m-nav-duration) var(--maz-easing-out, ease-out),
+    scale var(--m-nav-duration) var(--maz-easing-out, ease-out);
 }
 
 .m-navigation-menu__viewport.--glide .m-navigation-menu__panel {
   transition:
     opacity var(--m-nav-duration) var(--maz-easing-out, ease-out),
-    transform var(--m-nav-duration) var(--maz-easing-out, ease-out),
+    translate var(--m-nav-duration) var(--maz-easing-out, ease-out),
+    scale var(--m-nav-duration) var(--maz-easing-out, ease-out),
     inline-size var(--m-nav-glide) var(--maz-easing-out, ease-out),
     block-size var(--m-nav-glide) var(--maz-easing-out, ease-out);
 }
 
 .m-navigation-menu__viewport.--reduced .m-navigation-menu__panel {
-  transform: none;
   transition: opacity var(--m-nav-duration) linear;
 }
 

@@ -38,16 +38,12 @@ const hasTransition = computed(() => animated && !shouldReduceMotion.value)
 <template>
   <div :id class="m-field-message maz:text-body-sm" :class="colorClass" aria-live="polite">
     <Transition name="m-field-message" mode="out-in" :css="hasTransition">
-      <span :key="text" class="m-field-message__text">{{ text }}</span>
+      <span :key="text" class="m-field-message__text maz:block">{{ text }}</span>
     </Transition>
   </div>
 </template>
 
 <style scoped>
-.m-field-message__text {
-  display: block;
-}
-
 .m-field-message-enter-active {
   transition:
     opacity calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),

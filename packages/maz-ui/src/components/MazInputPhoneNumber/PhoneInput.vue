@@ -218,7 +218,7 @@ defineExpose({
     :name
     :inputmode
     :autocomplete
-    class="m-phone-input maz:min-w-52 maz:flex-1"
+    class="m-phone-input maz:min-w-52"
     :class="[
       className,
       {
@@ -248,10 +248,12 @@ defineExpose({
 <style scoped>
 @reference "../../tailwindcss/tailwind.css";
 
+.m-phone-input {
+  @apply maz:flex-1;
+}
+
 /** RESPONSIVE */
 .m-input-phone-number {
-  @apply maz:hidden;
-
   & .--responsive .m-phone-input {
     @apply maz:-mt-(--maz-border-width) maz:flex-none maz:mob-l:-ms-(--maz-border-width) maz:mob-l:mt-0 maz:mob-l:flex-auto;
 

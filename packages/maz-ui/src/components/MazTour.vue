@@ -514,7 +514,7 @@ defineExpose({
         :class="{ '--glide': glide, '--ready': isReady }"
       >
         <div class="m-tour__veil maz:absolute maz:inset-0" aria-hidden="true" />
-        <div class="m-tour__hole" :style="holeStyle" aria-hidden="true" />
+        <div class="m-tour__hole maz:pointer-events-none maz:absolute" :style="holeStyle" aria-hidden="true" />
         <div
           ref="card"
           role="dialog"
@@ -524,6 +524,7 @@ defineExpose({
           :aria-describedby="current?.description || $slots.description ? descriptionId : undefined"
           tabindex="-1"
           class="m-tour__card maz:absolute maz:w-80 maz:max-w-[calc(100%-1.5rem)] maz:rounded-xl maz:border maz:border-divider maz:bg-container maz:p-4 maz:text-foreground maz:shadow-elevation maz:outline-hidden"
+          :class="isReady ? 'maz:opacity-100' : 'maz:opacity-0'"
           :style="cardStyle"
         >
           <template v-if="current">
@@ -585,6 +586,12 @@ defineExpose({
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
+.m-tour__hole {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--maz-primary) 70%, transparent),
+    0 0 0 100vmax color-mix(in oklab, var(--maz-overlay) 60%, transparent);
+}
+
 .m-tour {
   --m-tour-duration: calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1));
 
@@ -601,22 +608,6 @@ defineExpose({
   &.m-tour-leave-to {
     opacity: 0;
   }
-}
-
-.m-tour__hole {
-  position: absolute;
-  pointer-events: none;
-  box-shadow:
-    0 0 0 2px color-mix(in oklab, var(--maz-primary) 70%, transparent),
-    0 0 0 100vmax color-mix(in oklab, var(--maz-overlay) 60%, transparent);
-}
-
-.m-tour__card {
-  opacity: 0;
-}
-
-.m-tour.--ready .m-tour__card {
-  opacity: 1;
 }
 
 .m-tour.--glide .m-tour__hole {

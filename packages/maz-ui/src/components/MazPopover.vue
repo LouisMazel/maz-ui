@@ -647,11 +647,26 @@ const panelEvents = computed(() => {
   }
 })
 
+const COLOR_CLASS: Record<string, string> = {
+  container: 'maz:bg-container maz:text-foreground maz:dark:border maz:dark:border-divider',
+  surface: 'maz:bg-surface maz:text-foreground maz:dark:border maz:dark:border-divider',
+  primary: 'maz:border-primary-600 maz:bg-primary maz:text-primary-foreground',
+  secondary: 'maz:border-secondary-600 maz:bg-secondary maz:text-secondary-foreground',
+  success: 'maz:border-success-600 maz:bg-success maz:text-success-foreground',
+  warning: 'maz:border-warning-600 maz:bg-warning maz:text-warning-foreground',
+  destructive: 'maz:border-destructive-600 maz:bg-destructive maz:text-destructive-foreground',
+  info: 'maz:border-info-600 maz:bg-info maz:text-info-foreground',
+  accent: 'maz:border-accent-600 maz:bg-accent maz:text-accent-foreground',
+  contrast: 'maz:border-contrast-600 maz:bg-contrast maz:text-contrast-foreground',
+  neutral: 'maz:border maz:border-divider maz:bg-neutral maz:text-neutral-foreground',
+}
+
 const panelClasses = computed(() => [
   overlayClass,
   panelClass,
   `--position-${computedPosition.value}`,
   `--${getColor(color)}`,
+  COLOR_CLASS[getColor(color)],
 ])
 
 const layer = {
@@ -1022,7 +1037,7 @@ defineExpose({
         :tabindex="role === 'dialog' ? '-1' : undefined"
         data-state="open"
         :data-side="panelSide"
-        class="m-popover-panel maz:fixed maz:z-default-backdrop maz:rounded-md maz:shadow-elevation maz:outline-hidden maz:drop-shadow-md"
+        class="m-popover-panel maz:fixed maz:z-default-backdrop maz:rounded-md maz:shadow-elevation maz:outline-hidden maz:drop-shadow-md maz:will-change-[transform,opacity] maz:contain-[layout_style_paint] maz:backface-hidden"
         :aria-live="announceChanges ? 'polite' : undefined"
         :class="panelClasses"
         :style="[
@@ -1053,58 +1068,6 @@ defineExpose({
 
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
-
-.m-popover-panel {
-  will-change: transform, opacity;
-  contain: layout style paint;
-  backface-visibility: hidden;
-
-  /* Neutral colors */
-  &.--container {
-    @apply maz:dark:border maz:dark:border-divider maz:bg-container maz:text-foreground;
-  }
-
-  &.--surface {
-    @apply maz:dark:border maz:dark:border-divider maz:bg-surface maz:text-foreground;
-  }
-
-  /* Color variants */
-  &.--primary {
-    @apply maz:border-primary-600 maz:bg-primary maz:text-primary-foreground;
-  }
-
-  &.--secondary {
-    @apply maz:border-secondary-600 maz:bg-secondary maz:text-secondary-foreground;
-  }
-
-  &.--success {
-    @apply maz:border-success-600 maz:bg-success maz:text-success-foreground;
-  }
-
-  &.--warning {
-    @apply maz:border-warning-600 maz:bg-warning maz:text-warning-foreground;
-  }
-
-  &.--destructive {
-    @apply maz:border-destructive-600 maz:bg-destructive maz:text-destructive-foreground;
-  }
-
-  &.--info {
-    @apply maz:border-info-600 maz:bg-info maz:text-info-foreground;
-  }
-
-  &.--accent {
-    @apply maz:border-accent-600 maz:bg-accent maz:text-accent-foreground;
-  }
-
-  &.--contrast {
-    @apply maz:border-contrast-600 maz:bg-contrast maz:text-contrast-foreground;
-  }
-
-  &.--neutral {
-    @apply maz:border maz:border-divider maz:bg-neutral maz:text-neutral-foreground;
-  }
-}
 
 /*
  * `scale-fade`, the sober one (menus, selects, pickers): from a slightly smaller scale and a few pixels toward

@@ -154,10 +154,11 @@ onBeforeUnmount(() => stopObserver?.())
     :aria-hidden="summary ? undefined : true"
     focusable="false"
   >
-    <path v-if="areaPath" class="m-sparkline__area" :d="areaPath" fill="currentColor" stroke="none" />
+    <path v-if="areaPath" class="m-sparkline__area maz:[fill-opacity:0.14]" :class="isArmed && !isDrawn && 'maz:opacity-0'" :d="areaPath" fill="currentColor" stroke="none" />
     <path
       v-if="points.length > 1"
-      class="m-sparkline__line"
+      class="m-sparkline__line maz:[stroke-dasharray:1]"
+      :class="isArmed && !isDrawn ? 'maz:opacity-0 maz:[stroke-dashoffset:1]' : 'maz:[stroke-dashoffset:0]'"
       :d="linePath"
       pathLength="1"
       fill="none"
@@ -168,7 +169,8 @@ onBeforeUnmount(() => stopObserver?.())
     />
     <circle
       v-if="lastPoint"
-      class="m-sparkline__dot"
+      class="m-sparkline__dot maz:origin-center maz:transform-fill"
+      :class="isDrawn ? 'maz:transform-[scale(1)]' : isArmed && 'maz:transform-[scale(0)]'"
       :cx="lastPoint.x"
       :cy="lastPoint.y"
       :r="strokeWidth * 1.6"
@@ -178,48 +180,17 @@ onBeforeUnmount(() => stopObserver?.())
 </template>
 
 <style scoped>
-.m-sparkline__area {
-  fill-opacity: 0.14;
-}
-
-.m-sparkline__line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.m-sparkline__dot {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.m-sparkline--armed .m-sparkline__line {
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-
-.m-sparkline--armed .m-sparkline__area {
-  opacity: 0;
-}
-
-.m-sparkline--armed .m-sparkline__dot {
-  transform: scale(0);
-}
-
 .m-sparkline--drawn .m-sparkline__line {
-  stroke-dashoffset: 0;
-  opacity: 1;
   transition:
     stroke-dashoffset calc(var(--maz-motion-slower, 500ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     opacity calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1)) linear;
 }
 
 .m-sparkline--drawn .m-sparkline__area {
-  opacity: 1;
   transition: opacity calc(var(--maz-motion-slower, 500ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
 .m-sparkline--drawn .m-sparkline__dot {
-  transform: scale(1);
   transition: transform calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-bounce, cubic-bezier(0.34, 1.56, 0.64, 1))
     calc(var(--maz-motion-slower, 500ms) * 0.8 * var(--maz-motion-scale, 1));

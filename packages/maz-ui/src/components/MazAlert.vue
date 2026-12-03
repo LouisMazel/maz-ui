@@ -197,6 +197,27 @@ const colorStyles = computed<CSSProperties>(() => ({
 
 const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
 
+const variantClass = computed(() => {
+  const isNeutral = color === 'neutral'
+  const borderColor = isNeutral || variant === 'solid'
+    ? 'maz:border-(--m-alert-border)'
+    : variant === 'soft'
+      ? 'maz:border-[color-mix(in_srgb,var(--m-alert-color)_30%,transparent)]'
+      : 'maz:border-[color-mix(in_srgb,var(--m-alert-color)_60%,transparent)]'
+
+  let colors: string
+  if (variant === 'solid' || (isNeutral && variant === 'soft'))
+    colors = 'maz:bg-(--m-alert-bg) maz:text-(--m-alert-fg)'
+  else if (isNeutral)
+    colors = 'maz:bg-transparent maz:text-(--m-alert-color)'
+  else if (variant === 'soft')
+    colors = 'maz:bg-[color-mix(in_srgb,var(--m-alert-color)_10%,transparent)] maz:text-(--m-alert-color) maz:dark:text-(--m-alert-color-dark)'
+  else
+    colors = 'maz:bg-transparent maz:text-(--m-alert-color) maz:dark:text-(--m-alert-color-dark)'
+
+  return [colors, bordered && `maz:border ${borderColor}`]
+})
+
 const DRAWN_ICON: Record<MazAlertColor, MazDrawnIconName> = {
   success: 'check-circle',
   warning: 'exclamation-circle',
@@ -227,13 +248,8 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
       `--${variant}`,
       `--${color}`,
       `--rounded-${roundedSize}`,
-      {
-        '--bordered': bordered,
-        'maz:text-(--m-alert-color) maz:dark:text-(--m-alert-color-dark)': variant === 'soft' || variant === 'outline',
-        'maz:bg-(--m-alert-bg) maz:text-(--m-alert-fg)': variant === 'solid',
-        'maz:border': bordered,
-        'maz:border-(--m-alert-border)': bordered && variant === 'solid',
-      },
+      { '--bordered': bordered },
+      variantClass,
     ]"
   >
     <div v-if="hasIcon" class="m-alert-icon maz:flex maz:min-h-lh maz:shrink-0 maz:flex-center" :class="firstLineClass" aria-hidden="true">
@@ -284,36 +300,5 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
   --m-alert-color: oklch(from var(--m-alert-bg) clamp(0, calc(l - 0.1), 1) c h); /* ↔ scale -700 */
   --m-alert-color-dark: oklch(from var(--m-alert-bg) clamp(0, calc(l + 0.06), 1) c h); /* ↔ scale -400 */
   --m-alert-border: oklch(from var(--m-alert-bg) clamp(0, calc(l - 0.05), 1) c h); /* ↔ scale -600 */
-
-  &.--soft {
-    background-color: color-mix(in srgb, var(--m-alert-color) 10%, transparent);
-
-    &.--bordered {
-      border-color: color-mix(in srgb, var(--m-alert-color) 30%, transparent);
-    }
-  }
-
-  &.--outline {
-    background-color: transparent;
-
-    &.--bordered {
-      border-color: color-mix(in srgb, var(--m-alert-color) 60%, transparent);
-    }
-  }
-
-  /* Neutral: the soft grey of the theme in both variants, with a divider border */
-  &.--neutral {
-    background-color: var(--m-alert-bg);
-    color: var(--m-alert-fg);
-
-    &.--bordered {
-      border-color: var(--m-alert-border);
-    }
-
-    &.--outline {
-      background-color: transparent;
-      color: var(--m-alert-color);
-    }
-  }
 }
 </style>

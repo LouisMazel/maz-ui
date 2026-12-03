@@ -143,7 +143,7 @@ const INLINE_SIZE_CLASSES: Record<MazSize, string> = {
   mini: 'maz:text-xs!',
   xs: 'maz:text-xs!',
   sm: 'maz:text-sm!',
-  md: '',
+  md: 'maz:text-[length:inherit]! maz:leading-[inherit]!',
   lg: 'maz:text-lg!',
   xl: 'maz:text-lg!',
 }
@@ -165,7 +165,7 @@ const COLOR_CLASSES: Record<MazMarkdownColor, string> = {
 const rootClasses = computed(() => [
   color.value in COLOR_CLASSES ? COLOR_CLASSES[color.value] : COLOR_CLASSES.foreground,
   inline
-    ? ['--inline maz:rich-text', INLINE_SIZE_CLASSES[size.value]]
+    ? ['--inline maz:rich-text maz:[--maz-rich-text-max-width:none] maz:font-[family-name:inherit]! maz:font-[number:inherit]! maz:tracking-[inherit]!', INLINE_SIZE_CLASSES[size.value]]
     : ['maz:rich-text maz:[--maz-rich-text-max-width:none]', SIZE_CLASSES[size.value]],
 ])
 
@@ -272,14 +272,3 @@ defineExpose<MazMarkdownExposed>({ render })
   -->
   <slot v-else name="empty" />
 </template>
-
-<style scoped>
-.m-markdown.--inline {
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  max-inline-size: none;
-}
-</style>

@@ -361,9 +361,9 @@ function cancelReplace() {
           :aria-valuenow="strengthScore"
           :aria-valuetext="modelValue ? strengthVerdict : undefined"
         >
-          <div class="m-input-secret__meter-bar" :style="{ '--m-strength-ratio': strengthScore / MAX_SCORE }" />
+          <div class="m-input-secret__meter-bar maz:size-full maz:origin-left maz:bg-(--m-strength-color) maz:rtl:origin-right" :style="{ '--m-strength-ratio': strengthScore / MAX_SCORE }" />
         </div>
-        <span class="m-input-secret__verdict maz:min-w-20 maz:text-end maz:text-sm maz:font-medium" aria-live="polite">
+        <span class="m-input-secret__verdict maz:min-w-20 maz:text-end maz:text-sm maz:font-medium maz:text-(--m-strength-color)" aria-live="polite">
           <MazRollingText :value="strengthVerdict" :animated />
         </span>
       </div>
@@ -373,9 +373,14 @@ function cancelReplace() {
           v-for="(result, index) in strengthResults"
           :key="index"
           class="m-input-secret__rule maz:flex maz:items-center maz:gap-2"
+          :class="result.passed ? 'maz:text-success' : 'maz:text-muted'"
           :data-passed="result.passed"
         >
-          <span class="m-input-secret__rule-icon maz:relative maz:flex maz:size-4 maz:flex-none maz:flex-center" aria-hidden="true">
+          <span
+            class="m-input-secret__rule-icon maz:relative maz:flex maz:size-4 maz:flex-none maz:flex-center maz:before:absolute maz:before:size-1.5 maz:before:rounded-full maz:before:bg-current maz:before:content-['']"
+            :class="result.passed ? 'maz:before:opacity-0' : 'maz:before:opacity-50'"
+            aria-hidden="true"
+          >
             <MazDrawnIcon name="check" :drawn="result.passed" :stroke-width="2.5" />
           </span>
           <span>{{ result.label }}</span>
@@ -429,18 +434,10 @@ function cancelReplace() {
 
 <style scoped>
 .m-input-secret__meter-bar {
-  block-size: 100%;
-  inline-size: 100%;
-  background-color: var(--maz-destructive);
   transform: scaleX(var(--m-strength-ratio, 0));
-  transform-origin: left center;
   transition:
     transform calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out),
     background-color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-input-secret__meter:dir(rtl) .m-input-secret__meter-bar {
-  transform-origin: right center;
 }
 
 .m-input-secret__strength {
@@ -458,12 +455,7 @@ function cancelReplace() {
     --m-strength-color: var(--maz-destructive);
   }
 
-  & .m-input-secret__meter-bar {
-    background-color: var(--m-strength-color);
-  }
-
   & .m-input-secret__verdict {
-    color: var(--m-strength-color);
     transition: color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
   }
 
@@ -476,26 +468,10 @@ function cancelReplace() {
 }
 
 .m-input-secret__rule {
-  color: var(--maz-muted);
   transition: color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-
-  &[data-passed='true'] {
-    color: var(--maz-success);
-  }
 }
 
 .m-input-secret__rule-icon::before {
-  content: '';
-  position: absolute;
-  inline-size: 0.375rem;
-  block-size: 0.375rem;
-  border-radius: 9999px;
-  background-color: currentcolor;
-  opacity: 0.5;
   transition: opacity calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-input-secret__rule[data-passed='true'] .m-input-secret__rule-icon::before {
-  opacity: 0;
 }
 </style>

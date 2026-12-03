@@ -120,11 +120,11 @@ defineExpose({
       onLoaded,
       onError,
     }"
-    class="m-lazy-img-component m-reset-css maz:relative maz:inline-flex maz:flex-center maz:align-top"
+    class="m-lazy-img-component m-reset-css maz:group/lazy maz:relative maz:inline-flex maz:flex-center maz:align-top maz:[&.m-lazy-error:not(.m-lazy-fallback)]:bg-surface-600 maz:dark:[&.m-lazy-error:not(.m-lazy-fallback)]:bg-surface-400"
     :class="[
       {
         '--use-loader': !hideLoader && placeholder !== 'blur',
-        '--blur': placeholder === 'blur',
+        '--blur maz:overflow-hidden maz:bg-[color-mix(in_srgb,var(--maz-foreground)_8%,transparent)] maz:[&.m-lazy-loaded]:bg-transparent': placeholder === 'blur',
         '--height-full': imageHeightFull,
         '--block': block,
         'maz:w-full': block,
@@ -147,7 +147,7 @@ defineExpose({
       :alt
       :class="imgClass"
     >
-    <div v-if="!hideLoader && placeholder !== 'blur'" class="m-lazy-img-component-loader maz:absolute maz:inset-0 maz:hidden maz:flex-center">
+    <div v-if="!hideLoader && placeholder !== 'blur'" class="m-lazy-img-component-loader maz:absolute maz:inset-0 maz:hidden maz:flex-center maz:group-[.m-lazy-loading]/lazy:flex">
       <MazSpinner size="2em" />
     </div>
     <slot />
@@ -167,22 +167,12 @@ defineExpose({
   }
 
   &.m-lazy-error:not(.m-lazy-fallback) {
-    @apply maz:bg-surface-600 maz:dark:bg-surface-400;
-
     img {
       @apply maz:h-1/2 maz:w-1/2;
     }
   }
 
-  &.m-lazy-loading {
-    & .m-lazy-img-component-loader {
-      @apply maz:flex;
-    }
-  }
-
   &.--blur {
-    overflow: hidden;
-    background-color: color-mix(in srgb, var(--maz-foreground) 8%, transparent);
     transition: background-color calc(var(--maz-motion-slow, 320ms) * var(--maz-motion-scale, 1))
       var(--maz-easing-out, ease-out);
 
@@ -197,10 +187,6 @@ defineExpose({
       filter: blur(var(--maz-lazy-img-blur, 1rem));
       opacity: 0;
       scale: 1.05;
-    }
-
-    &.m-lazy-loaded {
-      background-color: transparent;
     }
   }
 }

@@ -291,7 +291,7 @@ Use the `header` slot to fully customize the header, or use `title`, `icon-start
     <template #header>
       <div class="maz:flex maz:items-center maz:justify-between maz:w-full maz:px-4 maz:py-3 maz:bg-primary maz:text-primary-foreground">
         <span class="maz:font-semibold">Custom Header</span>
-        <MazBadge size="sm" color="white" class="maz:text-primary">
+        <MazBadge size="sm" color="contrast">
           New
         </MazBadge>
       </div>
@@ -307,7 +307,7 @@ Use the `header` slot to fully customize the header, or use `title`, `icon-start
     <template #header>
       <div class="flex items-center justify-between w-full px-4 py-3 bg-primary text-primary-foreground">
         <span class="font-semibold">Custom Header</span>
-        <MazBadge size="sm" color="white" class="text-primary">
+        <MazBadge size="sm" color="contrast">
           New
         </MazBadge>
       </div>

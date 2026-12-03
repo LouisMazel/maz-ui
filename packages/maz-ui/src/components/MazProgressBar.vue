@@ -214,7 +214,7 @@ const barAttrs = computed(() => ({
   >
     <span
       v-if="indeterminate"
-      class="m-progress-bar__indeterminate maz:h-full maz:w-2/5"
+      class="m-progress-bar__indeterminate maz:h-full maz:w-2/5 maz:rounded-[inherit]"
       :style="{ backgroundColor: indeterminateColor }"
     />
     <template v-else>
@@ -236,7 +236,6 @@ const barAttrs = computed(() => ({
 
   animation: m-progress-bar-slide calc(var(--maz-motion-slower, 450ms) * 3 * var(--maz-motion-scale, 1))
     var(--maz-easing-in-out, ease-in-out) infinite;
-  border-radius: inherit;
 }
 
 [dir='rtl'] .m-progress-bar__indeterminate {

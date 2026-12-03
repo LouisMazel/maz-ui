@@ -263,7 +263,7 @@ onMounted(() => {
     <div
       v-if="hasSlot && maxChars"
       ref="hiddenSlotRef"
-      class="m-read-more__hidden maz:absolute maz:overflow-hidden"
+      class="m-read-more__hidden maz:absolute maz:size-px maz:overflow-hidden maz:[clip-path:inset(50%)]"
       aria-hidden="true"
     >
       <slot />
@@ -275,7 +275,7 @@ onMounted(() => {
       class="m-read-more__content"
       :class="{
         'm-read-more__content--truncated maz:relative': !isShown,
-        '--animating': isAnimating,
+        '--animating maz:overflow-hidden': isAnimating,
         '--closing': isClosing,
         '--fadeable': fade && shouldShowButton,
         '--faded': !isExpanded,
@@ -322,7 +322,6 @@ onMounted(() => {
 }
 
 .m-read-more__content.--animating {
-  overflow: hidden;
   transition-timing-function: var(--maz-easing-in-out);
   transition-duration: calc(var(--maz-motion-slow) * var(--maz-motion-scale));
   /* stylelint-disable-next-line liberty/use-logical-spec */
@@ -356,11 +355,5 @@ onMounted(() => {
         calc(var(--maz-motion-normal) * var(--maz-motion-scale));
     }
   }
-}
-
-.m-read-more__hidden {
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
 }
 </style>

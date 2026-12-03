@@ -454,7 +454,7 @@ const flagUrl = computed(() => {
             <slot name="country-list-name" :option="option" :is-selected="isSelected">
               <span v-if="segments">
                 <template v-for="(segment, segmentIndex) in segments" :key="segmentIndex">
-                  <mark v-if="segment.match" class="m-select-country__mark">{{ segment.text }}</mark>
+                  <mark v-if="segment.match" class="m-select-country__mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
                   <template v-else>{{ segment.text }}</template>
                 </template>
               </span>
@@ -471,18 +471,6 @@ const flagUrl = computed(() => {
 
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
-
-.m-select-country__select:deep(.m-input-label) {
-  @apply maz:p-0!;
-}
-
-.m-select-country__mark {
-  @apply maz:bg-transparent maz:font-semibold maz:text-inherit;
-
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
 
 .m-select-country__country-flag {
   position: absolute;

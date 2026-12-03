@@ -170,7 +170,7 @@ const indicatorClass = computed(() => [
   isPlaced.value
     ? ['maz:pointer-events-none maz:absolute maz:z-1', POSITION_CLASS[overlap][position]]
     : 'maz:relative maz:align-middle',
-  { '--bordered': bordered ?? isPlaced.value },
+  { '--bordered maz:[box-shadow:0_0_0_0.15em_var(--m-indicator-ring,var(--maz-container-bg,var(--maz-surface)))]': bordered ?? isPlaced.value },
 ])
 
 /** A light grey dot would disappear: neutral uses its foreground as the mark, and its grey for what sits on it */
@@ -213,10 +213,3 @@ const indicatorStyle = computed(() => color === 'neutral'
     <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
   </span>
 </template>
-
-<style scoped>
-/* The ring takes the color of the background behind the indicator: override `--m-indicator-ring` on another surface. */
-.m-indicator__badge.--bordered {
-  box-shadow: 0 0 0 0.15em var(--m-indicator-ring, var(--maz-container-bg, var(--maz-surface)));
-}
-</style>

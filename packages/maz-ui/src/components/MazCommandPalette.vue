@@ -424,7 +424,7 @@ defineExpose({
     </template>
 
     <template #header>
-      <div class="m-command-palette__header maz:flex maz:items-center maz:gap-3 maz:border-b maz:border-divider maz:px-4 maz:focus-within-ring">
+      <div class="m-command-palette__header maz:flex maz:items-center maz:gap-3 maz:rounded-ss-[inherit] maz:rounded-se-[inherit] maz:border-b maz:border-divider maz:px-4 maz:focus-within-ring">
         <span :id="titleId" class="maz:sr-only">{{ searchLabel }}</span>
         <MazIcon :icon="MazMagnifyingGlass" class="maz:shrink-0 maz:text-xl maz:text-muted" aria-hidden="true" />
         <input
@@ -460,7 +460,7 @@ defineExpose({
         <span
           v-if="activeElement"
           aria-hidden="true"
-          class="m-command-palette__highlight maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:rounded-md maz:bg-foreground/6"
+          class="m-command-palette__highlight maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:rounded-md maz:bg-foreground/6 maz:will-change-transform"
           :style="highlightStyle"
         />
         <div
@@ -485,8 +485,8 @@ defineExpose({
             tabindex="-1"
             :aria-selected="activeIndex === index"
             :aria-disabled="item.disabled || undefined"
-            class="m-command-palette__item maz:relative maz:flex maz:cursor-interactive maz:items-center maz:gap-3 maz:rounded-md maz:px-3 maz:py-2"
-            :class="{ '--active': activeIndex === index, '--disabled': item.disabled }"
+            class="m-command-palette__item maz:relative maz:flex maz:items-center maz:gap-3 maz:rounded-md maz:px-3 maz:py-2"
+            :class="[{ '--active': activeIndex === index, '--disabled': item.disabled }, item.disabled ? 'maz:cursor-not-allowed maz:opacity-50' : 'maz:cursor-interactive']"
             @mousedown.prevent
             @pointermove="onPointermove($event, index, item)"
             @click="choose(item)"
@@ -507,13 +507,13 @@ defineExpose({
               <span class="maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
                 <span class="maz:truncate">
                   <template v-for="(segment, segmentIndex) in segmentsByItem.get(item)" :key="segmentIndex">
-                    <mark v-if="segment.match" class="m-command-palette__mark">{{ segment.text }}</mark>
+                    <mark v-if="segment.match" class="m-command-palette__mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
                     <template v-else>{{ segment.text }}</template>
                   </template>
                 </span>
                 <span v-if="item.description" class="maz:truncate maz:text-sm maz:text-muted">{{ item.description }}</span>
               </span>
-              <kbd v-if="item.shortcut" dir="ltr" class="m-command-palette__kbd">{{ item.shortcut }}</kbd>
+              <kbd v-if="item.shortcut" dir="ltr" class="m-command-palette__kbd maz:rounded-[0.25rem] maz:bg-foreground/8 maz:px-1.5 maz:font-[inherit] maz:text-xs/normal maz:whitespace-nowrap maz:opacity-80">{{ item.shortcut }}</kbd>
             </slot>
           </div>
         </div>
@@ -537,42 +537,10 @@ defineExpose({
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-command-palette__header {
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
-  outline-offset: -2px;
+  --maz-focus-ring-offset: -2px;
+
   transition: outline-color calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
-}
-
-.m-command-palette__item {
-  &.--disabled {
-    @apply maz:cursor-not-allowed maz:opacity-50;
-  }
-}
-
-.m-command-palette__highlight {
-  will-change: transform;
-}
-
-.m-command-palette__mark {
-  @apply maz:bg-transparent maz:font-semibold maz:text-inherit;
-
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.m-command-palette__kbd {
-  padding-inline: 0.375rem;
-  border-radius: 0.25rem;
-  background-color: color-mix(in oklab, var(--maz-foreground) 8%, transparent);
-  font-family: inherit;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  white-space: nowrap;
-  opacity: 0.8;
 }
 </style>

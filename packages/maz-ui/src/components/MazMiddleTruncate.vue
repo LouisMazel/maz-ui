@@ -123,31 +123,17 @@ watch(() => [text, endChars, ellipsis], compute, { flush: 'post' })
 <template>
   <span
     ref="rootRef"
-    class="m-middle-truncate m-reset-css"
+    class="m-middle-truncate m-reset-css maz:relative maz:block maz:max-w-full maz:min-w-0"
     :class="{ 'm-middle-truncate--truncated': isTruncated, 'm-middle-truncate--reveal': isTruncated && reveal }"
     :tabindex="isTruncated && reveal ? 0 : undefined"
   >
     <span class="maz:sr-only">{{ text }}</span>
-    <span ref="visibleRef" class="m-middle-truncate__text" aria-hidden="true">{{ displayed ?? text }}</span>
-    <span v-if="isTruncated && reveal" class="m-middle-truncate__full" aria-hidden="true">{{ text }}</span>
+    <span ref="visibleRef" class="m-middle-truncate__text maz:block maz:truncate" aria-hidden="true">{{ displayed ?? text }}</span>
+    <span v-if="isTruncated && reveal" class="m-middle-truncate__full maz:pointer-events-none maz:absolute maz:inset-y-[-0.25em] maz:inset-s-1/2 maz:z-10 maz:box-border maz:w-max maz:max-w-[min(90vw,60rem)] maz:min-w-full maz:-translate-x-1/2 maz:truncate maz:rounded-[0.375rem] maz:bg-container maz:px-[0.5em] maz:text-center" aria-hidden="true">{{ text }}</span>
   </span>
 </template>
 
 <style scoped>
-.m-middle-truncate {
-  position: relative;
-  display: block;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.m-middle-truncate__text {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .m-middle-truncate--reveal {
   outline: var(--maz-focus-ring-width, 2px) solid transparent;
   outline-offset: 2px;
@@ -158,27 +144,10 @@ watch(() => [text, endChars, ellipsis], compute, { flush: 'post' })
 }
 
 .m-middle-truncate__full {
-  position: absolute;
-  inset-block: -0.25em;
-  inset-inline-start: 50%;
-  z-index: 10;
-  box-sizing: border-box;
-  min-inline-size: 100%;
-  max-inline-size: min(90vw, 60rem);
-  padding-inline: 0.5em;
-  overflow: hidden;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-  visibility: hidden;
-  background: var(--maz-container-bg, var(--maz-surface));
-  border-radius: 0.375rem;
   box-shadow: var(--maz-shadow-elevation-2, 0 4px 12px rgb(0 0 0 / 15%));
+  visibility: hidden;
   opacity: 0;
   clip-path: inset(0 50% 0 50% round 0.375rem);
-  translate: -50% 0;
-  inline-size: max-content;
   transition:
     clip-path calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),

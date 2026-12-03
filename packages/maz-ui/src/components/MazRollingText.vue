@@ -295,8 +295,8 @@ function onLeaveEnd(cell: Cell) {
   <component
     :is="tag"
     ref="root"
-    class="m-rolling-text m-reset-css maz:relative maz:inline-block maz:whitespace-pre"
-    :class="{ 'm-rolling-text--numeric maz:tabular-nums': isNumeric }"
+    class="m-rolling-text m-reset-css maz:relative maz:inline-block maz:whitespace-pre maz:[unicode-bidi:isolate]"
+    :class="{ 'm-rolling-text--numeric maz:tabular-nums maz:[direction:ltr]': isNumeric }"
     :dir="textDirection"
   >
     <span class="maz:sr-only">{{ text }}</span>
@@ -304,16 +304,16 @@ function onLeaveEnd(cell: Cell) {
     <span class="m-rolling-text__chars" aria-hidden="true"><span
       v-for="cell in cells"
       :key="cell.id"
-      class="m-rolling-text__cell"
+      class="m-rolling-text__cell maz:relative maz:inline-block"
     ><span
       v-if="cell.prev !== undefined"
       :key="`out-${cell.generation}`"
-      class="m-rolling-text__char m-rolling-text__char--out"
+      class="m-rolling-text__char m-rolling-text__char--out maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:inline-block maz:[translate:var(--m-rolling-shift,0)]"
       :style="getStyle(cell)"
       @animationend="onLeaveEnd(cell)"
     >{{ cell.prev }}</span><span
       :key="`in-${cell.generation}`"
-      class="m-rolling-text__char"
+      class="m-rolling-text__char maz:inline-block"
       :class="{ 'm-rolling-text__char--in': cell.rolling }"
       :style="getStyle(cell)"
       @animationend="cell.rolling && onRollEnd(cell)"
@@ -322,7 +322,7 @@ function onLeaveEnd(cell: Cell) {
     <span v-if="ghosts.length" aria-hidden="true"><span
       v-for="ghost in ghosts"
       :key="ghost.key"
-      class="m-rolling-text__char m-rolling-text__char--out m-rolling-text__char--removed"
+      class="m-rolling-text__char m-rolling-text__char--out m-rolling-text__char--removed maz:pointer-events-none maz:absolute maz:inset-s-0 maz:top-0 maz:inline-block maz:[translate:var(--m-rolling-shift,0)]"
       :style="getGhostStyle(ghost)"
       @animationend="onGhostEnd(ghost.key)"
     >{{ ghost.char }}</span></span>
@@ -330,31 +330,9 @@ function onLeaveEnd(cell: Cell) {
 </template>
 
 <style scoped>
-.m-rolling-text {
-  unicode-bidi: isolate;
-}
-
-.m-rolling-text--numeric {
-  direction: ltr;
-}
-
-.m-rolling-text__cell {
-  position: relative;
-  display: inline-block;
-}
-
-.m-rolling-text__char {
-  display: inline-block;
-}
-
 .m-rolling-text__char--out {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  translate: var(--m-rolling-shift, 0);
   animation: m-rolling-text-out calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out) both;
-  pointer-events: none;
 }
 
 .m-rolling-text__char--in {
