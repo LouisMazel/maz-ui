@@ -160,6 +160,13 @@ export interface MazUiNuxtOptions {
      * @default true
      */
     purge?: boolean | MazUiPurgeCssOptions
+    /**
+     * Put the styles of the components in the `components` cascade layer: the utility classes of the app win over them
+     * without `!` (`<MazBtn class="bg-destructive">`). Leave it off when the app has CSS without layer that targets
+     * elements (a reset on `button`, a CSS framework): it would win over the components too.
+     * @default false
+     */
+    componentsLayer?: boolean
   }
 
   /**
