@@ -23,6 +23,12 @@ describe('given the MazUi plugin', () => {
     })
   })
 
+  describe('when componentsLayer is true', () => {
+    it('then it puts the components in their layer', () => {
+      expect(MazUi({ componentsLayer: true }).map(plugin => plugin.name)).toEqual(['maz-ui:icons', 'maz-ui:purge-css', 'maz-ui:components-layer'])
+    })
+  })
+
   describe('when it has presets', () => {
     it('then it keeps only these theme presets', () => {
       expect(MazUi({ presets: [] }).map(plugin => plugin.name)).toEqual(['maz-ui:icons', 'maz-ui:purge-css', 'maz-ui:theme-presets'])
