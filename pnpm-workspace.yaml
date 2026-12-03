@@ -73,7 +73,7 @@ catalog:
   postcss: ^8.5.33
   postcss-nested: ^9.0.1
   shiki: ^4.6.0
-  stylelint: ^17.16.0
+  stylelint: ^18.2.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
   tsx: ^4.23.15
