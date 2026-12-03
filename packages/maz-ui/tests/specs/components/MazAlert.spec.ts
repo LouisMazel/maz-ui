@@ -40,6 +40,18 @@ describe('given MazAlert component', () => {
     })
   })
 
+  describe('when its content is a single long line', () => {
+    it('then the content can shrink below its own width to let a truncated child truncate', () => {
+      const wrapper = mount(MazAlert, {
+        props: { title: 'Alert title' },
+        slots: { default: '<span class="truncate">A very long line</span>' },
+      })
+
+      expect(wrapper.get('.m-alert-body').classes()).toContain('maz:min-w-0')
+      expect(wrapper.get('.m-alert-body').element.parentElement?.classList).toContain('maz:min-w-0')
+    })
+  })
+
   describe('when rendered with the neutral color', () => {
     it.each(['soft', 'solid'] as const)('then the %s variant uses the foreground text and the divider border', (variant) => {
       const wrapper = mount(MazAlert, {

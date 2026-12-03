@@ -250,8 +250,8 @@ const drawnIcon = computed(() => icon ? undefined : DRAWN_ICON[color])
       />
     </div>
 
-    <div class="maz:flex maz:flex-1 maz:items-start maz:gap-3 maz:self-center">
-      <div class="m-alert-body maz:flex maz:flex-1 maz:flex-col maz:gap-1">
+    <div class="maz:flex maz:min-w-0 maz:flex-1 maz:items-start maz:gap-3 maz:self-center">
+      <div class="m-alert-body maz:flex maz:min-w-0 maz:flex-1 maz:flex-col maz:gap-1">
         <p v-if="hasTitle" :id="headingId" class="m-alert-title maz:m-0 maz:type-title-4">
           <!-- @slot Title slot - overrides title prop -->
           <slot name="title">
