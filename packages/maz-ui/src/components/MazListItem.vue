@@ -65,7 +65,7 @@ export interface MazListItemProps {
   disabled?: boolean
   /**
    * Density of the row; inherited from the parent `MazList` when omitted
-   * @values `'sm' | 'md' | 'lg'`
+   * @values `'sm' | 'md' | 'lg' | 'xl'`
    */
   size?: MazListSize
   /**
@@ -183,13 +183,23 @@ const SIZE_CLASS = {
   sm: 'maz:min-h-9 maz:gap-2.5 maz:px-3 maz:py-1.5',
   md: 'maz:min-h-11 maz:gap-3 maz:px-3 maz:py-2',
   lg: 'maz:min-h-14 maz:gap-3 maz:px-4 maz:py-2.5',
+  xl: 'maz:min-h-16 maz:gap-4 maz:px-5 maz:py-3',
 } as const satisfies Record<MazListSize, string>
+
+/** The space between the edge of the row and the controls outside of its clickable area: the padding of the row */
+const EDGE_MARGIN = {
+  sm: { start: 'maz:ms-3', end: 'maz:me-3' },
+  md: { start: 'maz:ms-3', end: 'maz:me-3' },
+  lg: { start: 'maz:ms-4', end: 'maz:me-4' },
+  xl: { start: 'maz:ms-5', end: 'maz:me-5' },
+} as const satisfies Record<MazListSize, { start: string, end: string }>
 
 /** The classes keep the sizes of the default density, the style scales them with the active density */
 const SIZE_UNITS = {
   sm: { height: 9, paddingBlock: 1.5 },
   md: { height: 11, paddingBlock: 2 },
   lg: { height: 14, paddingBlock: 2.5 },
+  xl: { height: 16, paddingBlock: 3 },
 } as const satisfies Record<MazListSize, { height: number, paddingBlock: number }>
 
 const sizeStyle = computed(() => {
@@ -216,7 +226,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
   >
     <div class="m-list-item__row maz:group/list-row maz:relative maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
       <!-- Above the stretched area of the main element, which comes after it -->
-      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="resolvedSize === 'lg' ? 'maz:ms-4' : 'maz:ms-3'">
+      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="EDGE_MARGIN[resolvedSize].start">
         <!-- @slot start-actions - Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot -->
         <slot name="start-actions" />
       </div>
@@ -284,7 +294,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         :icon="MazChevronRight"
         class="m-list-item__chevron maz:pointer-events-none maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
         :class="[
-          resolvedSize === 'lg' ? 'maz:me-4' : 'maz:me-3',
+          EDGE_MARGIN[resolvedSize].end,
           { 'maz:rotate-90': openModel, 'maz:disabled-opacity': disabled },
         ]"
         aria-hidden="true"

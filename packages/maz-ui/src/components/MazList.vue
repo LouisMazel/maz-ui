@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComputedRef, InjectionKey } from 'vue'
 
-export type MazListSize = 'sm' | 'md' | 'lg'
+export type MazListSize = 'sm' | 'md' | 'lg' | 'xl'
 
 export interface MazListContext {
   size: ComputedRef<MazListSize>
@@ -31,7 +31,7 @@ export interface MazListProps {
   bordered?: boolean
   /**
    * Density of the items: height and padding of their row
-   * @values `'sm' | 'md' | 'lg'`
+   * @values `'sm' | 'md' | 'lg' | 'xl'`
    * @default 'md'
    */
   size?: MazListSize
