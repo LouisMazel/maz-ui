@@ -1001,7 +1001,7 @@ onBeforeMount(() => {
                       <div v-if="header.sortable ?? sortable" class="m-table-sort-icon-wrapper maz:size-4">
                         <MazArrowUp
                           aria-hidden="true"
-                          class="m-table-sort-icon maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
+                          class="m-table-sort-icon maz:transition-transform maz:duration-normal maz:ease-out"
                           :class="columnIndex === sortedColumnIndex
                             ? ['--sorted maz:block maz:text-foreground', sortType === 'DESC' ? '--up maz:rotate-0' : '', sortType === 'ASC' ? '--down maz:rotate-180' : '']
                             : 'maz:hidden maz:text-muted maz:group-hover:block'"
@@ -1059,7 +1059,7 @@ onBeforeMount(() => {
                       :aria-label="t('aria.rowDetails')"
                       @click.stop="toggleExpanded(row, rowIndex)"
                     >
-                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon maz:transition-transform maz:duration-(--duration-fast) maz:ease-out maz:motion-reduce:transition-none" :class="{ '--open maz:rotate-90': isExpanded(row, rowIndex) }" aria-hidden="true" />
+                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon maz:transition-transform maz:duration-fast maz:ease-out maz:motion-reduce:transition-none" :class="{ '--open maz:rotate-90': isExpanded(row, rowIndex) }" aria-hidden="true" />
                     </button>
                   </MazTableCell>
                   <MazTableCell v-if="isSelectable" class="m-table-select-column maz:w-[2.9rem]">

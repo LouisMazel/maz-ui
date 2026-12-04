@@ -453,7 +453,7 @@ function onBlurTrigger(event: FocusEvent) {
                   v-if="dropdownIconProps"
                   v-bind="dropdownIconProps"
                   :class="[{ '--open maz:rotate-180': isOpen && dropdownIconAnimation }, iconClassSize]"
-                  class="m-dropdown__icon maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring"
+                  class="m-dropdown__icon maz:transition-transform maz:duration-normal maz:ease-spring"
                 />
               </slot>
             </template>

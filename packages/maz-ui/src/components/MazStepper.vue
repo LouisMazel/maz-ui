@@ -238,7 +238,7 @@ function isLastStep(step: number): boolean {
         :aria-expanded="isStepOpen(step) ? 'true' : 'false'"
         :aria-controls="getContentId(step)"
         :disabled="isStepDisabled(step)"
-        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:select-text"
+        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:focus-ring maz:transition-colors maz:duration-fast maz:select-text"
         :class="[
           {
             '--is-current-step maz:cursor-default': step === currentStep || allStepsOpened,

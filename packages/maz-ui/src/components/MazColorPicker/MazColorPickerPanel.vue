@@ -318,7 +318,7 @@ function selectSwatch(swatch?: Rgba) {
         v-for="swatch in resolvedSwatches"
         :key="swatch.value"
         type="button"
-        class="m-color-picker-panel__swatch m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:cursor-interactive maz:flex-center maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:transition-transform maz:duration-(--maz-motion-fast) maz:hover:scale-110 maz:disabled:disabled-state"
+        class="m-color-picker-panel__swatch m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:cursor-interactive maz:flex-center maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:transition-transform maz:duration-fast maz:hover:scale-110 maz:disabled:disabled-state"
         :class="CHECKERBOARD"
         :aria-label="labels.selectSwatch(swatch.value)"
         :aria-pressed="isSelected(swatch.rgba)"

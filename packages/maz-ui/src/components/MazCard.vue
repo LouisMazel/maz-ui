@@ -218,7 +218,7 @@ function toggleCollapse() {
     <component
       :is="collapsible ? 'button' : 'div'"
       v-if="hasSlotContent(slots.title) || title || collapsible"
-      class="m-card__header maz:flex maz:items-center maz:border-b maz:border-solid maz:px-4 maz:py-3 maz:text-title-3 maz:text-foreground maz:transition-colors maz:duration-(--duration-fast) maz:ease-out"
+      class="m-card__header maz:flex maz:items-center maz:border-b maz:border-solid maz:px-4 maz:py-3 maz:text-title-3 maz:text-foreground maz:transition-colors maz:duration-fast maz:ease-out"
       :class="[
         collapseOpenModel ? 'maz:rounded-t-md maz:border-divider' : 'maz:border-transparent',
         { '--is-collapsible maz:cursor-interactive maz:hover:bg-foreground/5': collapsible },
@@ -242,7 +242,7 @@ function toggleCollapse() {
         <MazIcon
           :icon="MazChevronDown"
           :class="collapseOpenModel ? '--is-open maz:rotate-180' : 'maz:rotate-0'"
-          class="m-card__collapse-icon maz:text-xl maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
+          class="m-card__collapse-icon maz:text-xl maz:transition-transform maz:duration-normal maz:ease-out"
         />
       </div>
     </component>

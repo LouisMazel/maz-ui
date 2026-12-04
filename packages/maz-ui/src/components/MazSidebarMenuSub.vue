@@ -57,7 +57,7 @@ function onKeyDown(event: KeyboardEvent) {
   <div class="m-sidebar-menu-sub m-reset-css">
     <button
       type="button"
-      class="m-sidebar-menu-sub__trigger maz:relative maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:gap-2 maz:rounded-md maz:bg-transparent maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:py-2 maz:font-medium maz:text-foreground maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:ease-in-out maz:hover:bg-foreground/5 maz:motion-reduce:transition-none"
+      class="m-sidebar-menu-sub__trigger maz:relative maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:gap-2 maz:rounded-md maz:bg-transparent maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:py-2 maz:font-medium maz:text-foreground maz:focus-ring maz:transition-colors maz:duration-fast maz:ease-in-out maz:hover:bg-foreground/5 maz:motion-reduce:transition-none"
       :aria-expanded="isOpen"
       :aria-controls="subMenuId"
       :aria-label="label"
@@ -71,7 +71,7 @@ function onKeyDown(event: KeyboardEvent) {
       </span>
 
       <span
-        class="m-sidebar-menu-sub__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-(--duration-fast) maz:motion-reduce:transition-none"
+        class="m-sidebar-menu-sub__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-fast maz:motion-reduce:transition-none"
         :class="isIconCollapsed ? 'maz:opacity-0' : 'maz:opacity-100'"
         :aria-hidden="isIconCollapsed || undefined"
       >
@@ -80,7 +80,7 @@ function onKeyDown(event: KeyboardEvent) {
 
       <span
         v-if="!isIconCollapsed"
-        class="m-sidebar-menu-sub__chevron maz:shrink-0 maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
+        class="m-sidebar-menu-sub__chevron maz:shrink-0 maz:transition-transform maz:duration-normal maz:ease-spring maz:motion-reduce:transition-none"
         :class="{ 'maz:rotate-180': isOpen }"
         aria-hidden="true"
       >
