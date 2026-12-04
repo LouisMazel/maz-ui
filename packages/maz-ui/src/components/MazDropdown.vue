@@ -7,7 +7,7 @@ import type { MazPopoverProps } from './MazPopover.vue'
 import type { MazColor, MazNeutralColor, MazSize } from './types.ts'
 import { MazChevronDown } from '@maz-ui/icons/raw/MazChevronDown'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, shallowRef, useTemplateRef } from 'vue'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
@@ -15,6 +15,8 @@ import { useRovingFocus } from '../composables/useRovingFocus.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { createLazyTooltipDirective } from '../utils/lazyTooltip.ts'
+import MazBtn from './MazBtn.vue'
+import MazIcon from './MazIcon.vue'
 import MazPopover from './MazPopover.vue'
 
 export type MazDropdownMenuItem = Record<string, unknown> & {
@@ -214,9 +216,6 @@ const emits = defineEmits<{
 const vTooltip = createLazyTooltipDirective()
 
 const { size } = useGlobalConfig<{ size: MazSize }>('MazDropdown', { size: 'md' })
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const { iconProps: dropdownIconProps } = useMazIconProps(() => dropdownIcon ?? MazChevronDown)
 

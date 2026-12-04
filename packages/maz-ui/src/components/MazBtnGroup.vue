@@ -3,11 +3,12 @@ import type { ButtonHTMLAttributes } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { MazBtnProps } from './MazBtn.vue'
 import type { MazColor, MazFillVariant, MazNeutralColor, MazSize } from './types.ts'
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useRovingFocus } from '../composables/useRovingFocus.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
 
 const {
   items,
@@ -160,8 +161,6 @@ const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazB
   size: 'md',
   roundedSize: 'md',
 })
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const rootRef = ref<HTMLElement>()
 const buttons = shallowRef<HTMLElement[]>([])

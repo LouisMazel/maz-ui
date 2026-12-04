@@ -5,6 +5,7 @@ import { useTranslations } from '@maz-ui/translations/composables/useTranslation
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useFieldTopLabel } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import MazBtn from './MazBtn.vue'
 import MazInput from './MazInput.vue'
 
 defineOptions({
@@ -170,7 +171,6 @@ export interface MazInputSecretProps {
   animated?: boolean
 }
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 const MazDrawnIcon = defineAsyncComponent(() => import('./MazDrawnIcon.vue'))
 

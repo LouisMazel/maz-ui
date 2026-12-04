@@ -5,6 +5,8 @@ import type { MazDatePickerShortcut, MazDatePickerValue } from './types.ts'
 import dayjs from 'dayjs/esm/index.js'
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { useReducedMotion } from '../../composables/useReducedMotion.ts'
+import MazPickerCalendarMonth from './MazPickerCalendarMonth/MazPickerCalendarMonth.vue'
+import MazPickerCalendarSwitcher from './MazPickerCalendarSwitcher.vue'
 
 const props = defineProps<{
   modelValue: MazDatePickerValue | undefined
@@ -26,8 +28,7 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits(['update:model-value', 'update:calendar-date'])
-const MazPickerCalendarMonth = defineAsyncComponent(() => import('./MazPickerCalendarMonth/MazPickerCalendarMonth.vue'))
-const MazPickerCalendarSwitcher = defineAsyncComponent(() => import('./MazPickerCalendarSwitcher.vue'))
+
 const MazPickerMonthSwitcher = defineAsyncComponent(() => import('./MazPickerMonthSwitcher.vue'))
 const MazPickerShortcuts = defineAsyncComponent(() => import('./MazPickerShortcuts.vue'))
 const MazPickerYearSwitcher = defineAsyncComponent(() => import('./MazPickerYearSwitcher.vue'))

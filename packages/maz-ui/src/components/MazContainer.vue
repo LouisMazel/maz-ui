@@ -3,13 +3,14 @@ import type { MazIconLike } from '../composables/useMazIconProps.ts'
 import type { MazElevation } from '../utils/elevation.ts'
 import type { MazIconProps } from './MazIcon.vue'
 import type { MazRoundedSize } from './types.ts'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { setBorderDrawFrom } from '../utils/borderDraw.ts'
 import { getElevationClass } from '../utils/elevation.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazIcon from './MazIcon.vue'
 
 export interface MazContainerProps {
   /**
@@ -109,8 +110,6 @@ const { elevation, padding, bordered, roundedSize, transparent, overflowHidden }
   transparent: false,
   overflowHidden: true,
 })
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const { iconProps: startIconProps } = useMazIconProps(() => startIcon, () => ({ size: iconSize }))
 const { iconProps: endIconProps } = useMazIconProps(() => endIcon, () => ({ size: iconSize }))

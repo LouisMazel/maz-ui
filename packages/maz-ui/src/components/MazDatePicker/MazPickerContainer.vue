@@ -5,6 +5,8 @@ import type { DateTimeFormatOptions } from './utils.ts'
 
 import dayjs from 'dayjs/esm/index.js'
 import { computed, defineAsyncComponent, ref } from 'vue'
+import MazPickerCalendar from './MazPickerCalendar.vue'
+import MazPickerHeader from './MazPickerHeader.vue'
 
 const {
   modelValue,
@@ -48,8 +50,6 @@ const {
 
 const emits = defineEmits(['update:model-value', 'update:calendar-date', 'close'])
 
-const MazPickerCalendar = defineAsyncComponent(() => import('./MazPickerCalendar.vue'))
-const MazPickerHeader = defineAsyncComponent(() => import('./MazPickerHeader.vue'))
 const MazTimePickerPanel = defineAsyncComponent(() => import('../MazTimePicker/MazTimePickerPanel.vue'))
 
 const lastTimeValue = ref<string>(typeof modelValue === 'string' && hasTime

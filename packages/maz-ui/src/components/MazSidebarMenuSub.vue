@@ -16,15 +16,14 @@ export interface MazSidebarMenuSubProps {
 
 <script lang="ts" setup generic="_T">
 import { MazChevronDown } from '@maz-ui/icons/lazy/MazChevronDown'
-import { computed, defineAsyncComponent, ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useInjectStrict } from '../composables/useInjectStrict.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
+import MazExpandAnimation from './MazExpandAnimation.vue'
+import MazIcon from './MazIcon.vue'
 import { mazSidebarKey } from './MazSidebar.vue'
 
 const { icon, defaultOpen = false } = defineProps<MazSidebarMenuSubProps>()
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
 const sidebar = useInjectStrict(
   mazSidebarKey,

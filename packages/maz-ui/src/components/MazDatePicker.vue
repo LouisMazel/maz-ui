@@ -15,7 +15,7 @@ import customParseFormat from 'dayjs/esm/plugin/customParseFormat/index.js'
 import isBetween from 'dayjs/esm/plugin/isBetween/index.js'
 import {
   computed,
-  defineAsyncComponent,
+
   onBeforeMount,
   ref,
   useTemplateRef,
@@ -36,6 +36,7 @@ import {
   isValueDisabledWeekly,
 } from './MazDatePicker/utils.ts'
 import MazIcon from './MazIcon.vue'
+import MazInput from './MazInput.vue'
 import MazPopover from './MazPopover.vue'
 
 defineOptions({
@@ -365,8 +366,6 @@ export interface MazDatePickerProps {
    */
   transition?: MazPopoverProps['transition']
 }
-
-const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 
 const instanceId = useInstanceUniqId({ componentName: 'MazDatePicker', providedId: id })
 

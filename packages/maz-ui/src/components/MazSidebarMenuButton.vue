@@ -57,6 +57,7 @@ import { useInjectStrict } from '../composables/useInjectStrict.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazSidebarKey } from './MazSidebar.vue'
 import { mazSidebarMenuKey } from './MazSidebarMenu.vue'
 
@@ -85,7 +86,6 @@ function onClick(event: MouseEvent) {
   emits('click', event)
 }
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazBadge = defineAsyncComponent(() => import('./MazBadge.vue'))
 const MazIndicator = defineAsyncComponent(() => import('./MazIndicator.vue'))
 
