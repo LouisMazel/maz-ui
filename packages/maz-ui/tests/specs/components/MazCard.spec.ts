@@ -135,3 +135,16 @@ describe('given a MazUi global default applied to MazCard', () => {
     })
   })
 })
+
+describe('given a MazCard with a gallery and actions', () => {
+  describe('when it renders', () => {
+    it('then the actions are spaced', () => {
+      const wrapper = mount(MazCard, {
+        props: { gallery: { images: ['image1.jpg'] } },
+        slots: { actions: '<button>A</button><button>B</button>' },
+      })
+
+      expect(wrapper.find('.m-card__actions').classes()).toContain('maz:*:not-last:me-2')
+    })
+  })
+})

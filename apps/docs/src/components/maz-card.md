@@ -58,7 +58,6 @@ description: MazCard is a standalone component to display some texts and images 
     <MazBtn
       fab
       color="destructive"
-      class="maz:me-2"
     >
       <MazIcon icon="/trash.svg" class="maz:text-xl" />
     </MazBtn>
@@ -96,7 +95,6 @@ description: MazCard is a standalone component to display some texts and images 
         size="md"
         fab
         color="destructive"
-        class="me-2"
       >
         <MazIcon icon="/trash.svg" />
       </MazBtn>
