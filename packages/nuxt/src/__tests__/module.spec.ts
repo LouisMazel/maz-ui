@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import moduleConfig from '../module'
 
-const { addComponent, addPlugin, addVitePlugin, MazUiPurgeCss, MazUiThemePresets, MazUiIcons, generateIconTypes, loadIconNames, resolveIconTypesModule, addImports, addTemplate, addTypeTemplate, updateTemplates, resolvePath, createResolver, defineNuxtModule, onDevtoolsReady, register, useLogger, logger, setupAgents, readPackageVersion, createRequire } = vi.hoisted(() => {
+const { addComponent, addPlugin, addVitePlugin, MazUiComponentsLayer, MazUiPurgeCss, MazUiThemePresets, MazUiIcons, generateIconTypes, loadIconNames, resolveIconTypesModule, addImports, addTemplate, addTypeTemplate, updateTemplates, resolvePath, createResolver, defineNuxtModule, onDevtoolsReady, register, useLogger, logger, setupAgents, readPackageVersion, createRequire } = vi.hoisted(() => {
   const logger = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -23,6 +23,7 @@ const { addComponent, addPlugin, addVitePlugin, MazUiPurgeCss, MazUiThemePresets
     addPlugin: vi.fn(),
     addVitePlugin: vi.fn(),
     MazUiPurgeCss: vi.fn((options: Record<string, unknown>) => ({ name: 'maz-ui:purge-css', options })),
+    MazUiComponentsLayer: vi.fn(() => ({ name: 'maz-ui:components-layer' })),
     MazUiIcons: vi.fn((options: Record<string, unknown>) => ({ name: 'maz-ui:icons', options })),
     generateIconTypes: vi.fn((names: string[], options: Record<string, unknown>) => `types of ${names.join(', ')} ${JSON.stringify(options)}`),
     loadIconNames: vi.fn((_options: Record<string, unknown>) => ['x-mark', 'app:hero']),
@@ -71,6 +72,7 @@ vi.mock('@nuxt/kit', () => ({
 
 vi.mock('@maz-ui/vite-plugin', () => ({
   MazUiPurgeCss,
+  MazUiComponentsLayer,
   MazUiIcons,
   generateIconTypes,
   loadIconNames,
@@ -132,6 +134,7 @@ describe('nuxt module', () => {
         injectCss: true,
         injectUtilities: false,
         purge: true,
+        componentsLayer: false,
       })
     })
 
@@ -630,6 +633,24 @@ describe('nuxt module', () => {
 
             finishModules(nuxt)
             expect(nuxt.options.css).not.toContain('maz-ui/utilities.css')
+          })
+        })
+      })
+
+      describe('given the componentsLayer option', () => {
+        describe('when it is not set', () => {
+          it('then the components stay out of the layer', () => {
+            callSetup({})
+
+            expect(MazUiComponentsLayer).not.toHaveBeenCalled()
+          })
+        })
+
+        describe('when it is true', () => {
+          it('then the plugin puts the components in their layer', () => {
+            callSetup({ css: { componentsLayer: true } })
+
+            expect(addVitePlugin).toHaveBeenCalledWith({ name: 'maz-ui:components-layer' })
           })
         })
       })

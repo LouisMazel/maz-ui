@@ -167,7 +167,7 @@ const revealStyle = computed(() => ({
     </div>
     <div
       v-if="!revealed"
-      class="m-skeleton m-skeleton--cover maz:absolute maz:inset-0 maz:overflow-hidden maz:bg-linear-to-r maz:from-surface-800/40 maz:via-surface-700/30 maz:to-surface-800/40 maz:dark:from-foreground/12 maz:dark:via-foreground/6 maz:dark:to-foreground/12"
+      class="m-skeleton m-skeleton--cover maz:absolute maz:inset-0 maz:overflow-hidden maz:bg-linear-to-r maz:from-surface-800/40 maz:via-surface-700/30 maz:to-surface-800/40 maz:bg-size-[400%_100%] maz:dark:from-foreground/12 maz:dark:via-foreground/6 maz:dark:to-foreground/12"
       :class="[boneClass, { 'm-skeleton--revealing': revealing }]"
       :style="shimmerDelay && animated ? { animationDelay: shimmerDelay } : undefined"
       :aria-label="ariaLabelValue"
@@ -179,7 +179,7 @@ const revealStyle = computed(() => ({
   </div>
   <div
     v-else
-    class="m-skeleton m-reset-css maz:relative maz:overflow-hidden maz:bg-linear-to-r maz:from-surface-800/40 maz:via-surface-700/30 maz:to-surface-800/40 maz:dark:from-foreground/12 maz:dark:via-foreground/6 maz:dark:to-foreground/12"
+    class="m-skeleton m-reset-css maz:relative maz:overflow-hidden maz:bg-linear-to-r maz:from-surface-800/40 maz:via-surface-700/30 maz:to-surface-800/40 maz:bg-size-[400%_100%] maz:dark:from-foreground/12 maz:dark:via-foreground/6 maz:dark:to-foreground/12"
     :class="boneClass"
     :style="boneStyle"
     :aria-label="ariaLabelValue"
@@ -191,10 +191,6 @@ const revealStyle = computed(() => ({
 </template>
 
 <style scoped>
-.m-skeleton {
-  background-size: 400% 100%;
-}
-
 .m-skeleton--animated {
   animation: m-skeleton-shimmer 5s linear infinite;
 }

@@ -245,49 +245,53 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="root"
-    class="m-before-after m-reset-css maz:relative maz:grid maz:overflow-hidden maz:rounded-lg maz:bg-surface-600"
-    :class="[isVertical ? 'm-before-after--vertical' : 'm-before-after--horizontal', { 'm-before-after--dragging': isDragging }]"
+    class="m-before-after m-reset-css maz:relative maz:grid maz:overflow-hidden maz:rounded-lg maz:bg-surface-600 maz:select-none maz:[--m-before-after-direction:1] maz:[&:dir(rtl)]:[--m-before-after-direction:-1]"
+    :class="[isVertical ? 'm-before-after--vertical maz:cursor-ns-resize maz:touch-pan-x' : 'm-before-after--horizontal maz:cursor-ew-resize maz:touch-pan-y', { 'm-before-after--dragging': isDragging }]"
     :style="{ '--m-before-after-position': `${shown}%`, 'aspectRatio': aspectRatio }"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
   >
-    <div class="m-before-after__layer m-before-after__layer--before">
+    <div class="m-before-after__layer m-before-after__layer--before maz:relative maz:col-start-1 maz:row-start-1 maz:min-h-0 maz:min-w-0">
       <!--
         @slot before - The "before" content, instead of the `before` image
       -->
       <slot name="before">
         <img
           v-if="before"
-          class="m-before-after__image"
+          class="m-before-after__image maz:pointer-events-none maz:block maz:size-full maz:object-cover"
           :src="before"
           :alt="beforeAlt"
           draggable="false"
         >
       </slot>
-      <span v-if="showLabels && beforeText" class="m-before-after__label m-before-after__label--before">{{ beforeText }}</span>
+      <span v-if="showLabels && beforeText" class="m-before-after__label m-before-after__label--before maz:pointer-events-none maz:absolute maz:inset-s-3 maz:top-3 maz:rounded-full maz:bg-[color-mix(in_oklab,var(--maz-surface,white)_82%,transparent)] maz:px-2.5 maz:py-1 maz:text-xs/tight maz:font-semibold maz:text-(--maz-foreground,black)">{{ beforeText }}</span>
     </div>
 
-    <div class="m-before-after__layer m-before-after__layer--after">
+    <div
+      class="m-before-after__layer m-before-after__layer--after maz:relative maz:col-start-1 maz:row-start-1 maz:min-h-0 maz:min-w-0"
+      :class="isVertical ? 'maz:[clip-path:inset(var(--m-before-after-position)_0_0_0)]' : 'maz:[clip-path:inset(0_0_0_var(--m-before-after-position))] maz:[&:dir(rtl)]:[clip-path:inset(0_var(--m-before-after-position)_0_0)]'"
+    >
       <!--
         @slot after - The "after" content, instead of the `after` image
       -->
       <slot name="after">
         <img
           v-if="after"
-          class="m-before-after__image"
+          class="m-before-after__image maz:pointer-events-none maz:block maz:size-full maz:object-cover"
           :src="after"
           :alt="afterAlt"
           draggable="false"
         >
       </slot>
-      <span v-if="showLabels && afterText" class="m-before-after__label m-before-after__label--after">{{ afterText }}</span>
+      <span v-if="showLabels && afterText" class="m-before-after__label m-before-after__label--after maz:pointer-events-none maz:absolute maz:rounded-full maz:bg-[color-mix(in_oklab,var(--maz-surface,white)_82%,transparent)] maz:px-2.5 maz:py-1 maz:text-xs/tight maz:font-semibold maz:text-(--maz-foreground,black)" :class="isVertical ? 'maz:inset-s-3 maz:bottom-3' : 'maz:inset-e-3 maz:top-3'">{{ afterText }}</span>
     </div>
 
     <div
       ref="handle"
-      class="m-before-after__handle"
+      class="m-before-after__handle maz:group/handle maz:absolute maz:flex maz:cursor-[inherit] maz:flex-center maz:rounded-[0.5rem] maz:text-(--maz-foreground,black) maz:outline-none"
+      :class="isVertical ? 'maz:inset-x-0 maz:top-(--m-before-after-position) maz:h-11 maz:-translate-y-1/2' : 'maz:inset-y-0 maz:inset-s-(--m-before-after-position) maz:w-11 maz:translate-x-[calc(-50%*var(--m-before-after-direction))]'"
       role="slider"
       tabindex="0"
       :aria-label="label ?? t('aria.resize')"
@@ -298,10 +302,11 @@ onBeforeUnmount(() => {
       :aria-valuetext="valueText"
       @keydown="onKeydown"
     >
-      <span class="m-before-after__line" />
-      <span class="m-before-after__grip" aria-hidden="true">
+      <span class="m-before-after__line maz:absolute maz:bg-(--maz-surface,white)" :class="isVertical ? 'maz:inset-x-0' : 'maz:inset-y-0'" />
+      <span class="m-before-after__grip maz:relative maz:flex maz:size-10 maz:flex-center maz:rounded-full maz:bg-(--maz-surface,white) maz:group-focus-visible/handle:outline-(length:--maz-focus-ring-width,0.125rem) maz:group-focus-visible/handle:outline-offset-2 maz:group-focus-visible/handle:outline-(--maz-focus-ring-color,var(--maz-primary)) maz:group-focus-visible/handle:outline-solid" :class="{ 'maz:scale-[1.1]': isDragging }" aria-hidden="true">
         <svg
-          class="m-before-after__arrows"
+          class="m-before-after__arrows maz:size-5"
+          :class="{ 'maz:rotate-90': isVertical }"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -317,158 +322,26 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.m-before-after {
-  --m-before-after-direction: 1;
-
-  touch-action: pan-y;
-  cursor: ew-resize;
-  user-select: none;
-}
-
-.m-before-after:dir(rtl) {
-  --m-before-after-direction: -1;
-}
-
-.m-before-after--vertical {
-  touch-action: pan-x;
-  cursor: ns-resize;
-}
-
-.m-before-after__layer {
-  position: relative;
-  grid-area: 1 / 1;
-  min-inline-size: 0;
-  min-block-size: 0;
-}
-
-.m-before-after__image {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.m-before-after--horizontal .m-before-after__layer--after {
-  clip-path: inset(0 0 0 var(--m-before-after-position));
-}
-
-.m-before-after--horizontal:dir(rtl) .m-before-after__layer--after {
-  clip-path: inset(0 var(--m-before-after-position) 0 0);
-}
-
-.m-before-after--vertical .m-before-after__layer--after {
-  clip-path: inset(var(--m-before-after-position) 0 0 0);
-}
-
+/* Shadows in px: they stay the same whatever the root font size */
 .m-before-after__label {
-  position: absolute;
-  padding-block: 0.25rem;
-  padding-inline: 0.625rem;
-  border-radius: 9999px;
-  background-color: color-mix(in oklab, var(--maz-surface, white) 82%, transparent);
-  color: var(--maz-foreground, black);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-  pointer-events: none;
   box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
 }
 
-.m-before-after--horizontal .m-before-after__label {
-  inset-block-start: 0.75rem;
-}
-
-.m-before-after--horizontal .m-before-after__label--before {
-  inset-inline-start: 0.75rem;
-}
-
-.m-before-after--horizontal .m-before-after__label--after {
-  inset-inline-end: 0.75rem;
-}
-
-.m-before-after--vertical .m-before-after__label {
-  inset-inline-start: 0.75rem;
-}
-
-.m-before-after--vertical .m-before-after__label--before {
-  inset-block-start: 0.75rem;
-}
-
-.m-before-after--vertical .m-before-after__label--after {
-  inset-block-end: 0.75rem;
-}
-
-.m-before-after__handle {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  color: var(--maz-foreground, black);
-  outline: none;
-  cursor: inherit;
-}
-
-.m-before-after--horizontal .m-before-after__handle {
-  inset-block: 0;
-  inset-inline-start: var(--m-before-after-position);
-  inline-size: 2.75rem;
-  translate: calc(-50% * var(--m-before-after-direction)) 0;
-}
-
-.m-before-after--vertical .m-before-after__handle {
-  inset-inline: 0;
-  inset-block-start: var(--m-before-after-position);
-  block-size: 2.75rem;
-  translate: 0 -50%;
-}
-
 .m-before-after__line {
-  position: absolute;
-  background-color: var(--maz-surface, white);
   box-shadow: 0 0 6px rgb(0 0 0 / 35%);
 }
 
 .m-before-after--horizontal .m-before-after__line {
-  inset-block: 0;
   inline-size: 2px;
 }
 
 .m-before-after--vertical .m-before-after__line {
-  inset-inline: 0;
   block-size: 2px;
 }
 
 .m-before-after__grip {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 9999px;
-  background-color: var(--maz-surface, white);
   box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
   transition: scale calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-before-after--vertical .m-before-after__arrows {
-  rotate: 90deg;
-}
-
-.m-before-after__arrows {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-}
-
-.m-before-after__handle:focus-visible .m-before-after__grip {
-  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-  outline-offset: 2px;
-}
-
-.m-before-after--dragging .m-before-after__grip {
-  scale: 1.1;
 }
 
 @media (prefers-reduced-motion: reduce) {

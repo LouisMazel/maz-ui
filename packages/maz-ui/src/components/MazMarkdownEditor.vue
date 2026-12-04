@@ -1002,7 +1002,7 @@ defineExpose({
           <div
             v-if="lineNumbers"
             ref="gutterEl"
-            class="m-markdown-editor__gutter maz:overflow-hidden maz:border-r maz:border-divider maz:py-3 maz:pr-2 maz:pl-3 maz:text-right maz:type-code maz:text-sm maz:text-muted maz:select-none maz:dark:border-divider-400"
+            class="m-markdown-editor__gutter maz:overflow-hidden maz:border-r maz:border-divider maz:py-3 maz:pr-2 maz:pl-3 maz:text-right maz:type-code maz:text-sm maz:leading-[1.6] maz:text-muted maz:select-none maz:dark:border-divider-400"
             aria-hidden="true"
           >
             <span v-for="n in lineCount" :key="n" class="maz:block">{{ n }}</span>
@@ -1012,7 +1012,7 @@ defineExpose({
             ref="textareaEl"
             v-bind="$attrs"
             v-model="inputValue"
-            class="m-markdown-editor__textarea maz:min-w-0 maz:flex-1 maz:resize-y maz:bg-transparent maz:px-4 maz:py-3 maz:type-code maz:text-sm maz:outline-hidden"
+            class="m-markdown-editor__textarea maz:field-sizing-content maz:min-w-0 maz:flex-1 maz:resize-y maz:bg-transparent maz:px-4 maz:py-3 maz:type-code maz:text-sm maz:leading-[1.6] maz:outline-hidden"
             :name
             :rows
             :placeholder
@@ -1076,15 +1076,6 @@ defineExpose({
 
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
-
-.m-markdown-editor__textarea {
-  field-sizing: content;
-  line-height: 1.6;
-}
-
-.m-markdown-editor__gutter {
-  line-height: 1.6;
-}
 
 .m-markdown-editor__box.--is-disabled * {
   @apply maz:disabled-cursor maz:text-muted;

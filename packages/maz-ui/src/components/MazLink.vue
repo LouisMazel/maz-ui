@@ -4,11 +4,12 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { MazIconLike } from '../composables/useMazIconProps.ts'
 import type { MazColor, MazNeutralColor } from './types.ts'
 import { MazArrowTopRightOnSquare } from '@maz-ui/icons/lazy/MazArrowTopRightOnSquare'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { useInstanceUniqId } from '../composables/index.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 
 export interface MazLinkProps {
   /**
@@ -124,8 +125,6 @@ const {
   startIcon,
   endIcon,
 } = defineProps<MazLinkProps>()
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const { iconProps: startIconProps } = useMazIconProps(() => startIcon)
 const { iconProps: endIconProps } = useMazIconProps(() => endIcon)

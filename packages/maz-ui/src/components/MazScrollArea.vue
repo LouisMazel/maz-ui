@@ -92,15 +92,19 @@ defineExpose({
 <template>
   <div
     ref="scroller"
-    class="m-scroll-area m-reset-css maz:relative maz:scrollbar-themed"
+    class="m-scroll-area m-reset-css maz:relative maz:scrollbar-themed maz:-outline-offset-2 maz:focus-visible:outline-(length:--maz-focus-ring-width,0.125rem) maz:focus-visible:outline-(--maz-focus-ring-color,var(--maz-primary)) maz:focus-visible:outline-solid"
     :class="[
       className,
       {
         'm-scroll-area--fade': fade,
         'm-scroll-area--top': edges.top,
+        'maz:[--m-scroll-area-top:var(--m-scroll-area-fade)]': edges.top,
         'm-scroll-area--bottom': edges.bottom,
+        'maz:[--m-scroll-area-bottom:var(--m-scroll-area-fade)]': edges.bottom,
         'm-scroll-area--start': edges.start,
+        'maz:[--m-scroll-area-start:var(--m-scroll-area-fade)]': edges.start,
         'm-scroll-area--end': edges.end,
+        'maz:[--m-scroll-area-end:var(--m-scroll-area-fade)]': edges.end,
         'maz:overflow-x-hidden maz:overflow-y-auto': orientation === 'vertical',
         'maz:overflow-x-auto maz:overflow-y-hidden': orientation === 'horizontal',
         'maz:overflow-auto': orientation === 'both',
@@ -146,14 +150,6 @@ defineExpose({
   initial-value: 0;
 }
 
-.m-scroll-area {
-  outline-offset: -2px;
-}
-
-.m-scroll-area:focus-visible {
-  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-}
-
 .m-scroll-area--fade {
   transition:
     --m-scroll-area-top calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
@@ -196,22 +192,6 @@ defineExpose({
       #000 calc(100% - var(--m-scroll-area-end)),
       transparent
     );
-}
-
-.m-scroll-area--top {
-  --m-scroll-area-top: var(--m-scroll-area-fade);
-}
-
-.m-scroll-area--bottom {
-  --m-scroll-area-bottom: var(--m-scroll-area-fade);
-}
-
-.m-scroll-area--start {
-  --m-scroll-area-start: var(--m-scroll-area-fade);
-}
-
-.m-scroll-area--end {
-  --m-scroll-area-end: var(--m-scroll-area-fade);
 }
 
 @supports not (scrollbar-width: thin) {

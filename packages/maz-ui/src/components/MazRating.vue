@@ -219,6 +219,7 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
   <div
     class="m-rating m-reset-css maz:inline-flex maz:w-fit maz:max-w-full maz:flex-col maz:gap-1"
     :class="{
+      'maz:opacity-50': disabled,
       '--scale': isScale,
       '--reduced': shouldReduceMotion,
       '--disabled': disabled,
@@ -233,14 +234,14 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
     <div class="m-rating__row maz:inline-flex maz:items-center maz:gap-3">
       <div
         class="m-rating__items maz:inline-flex maz:items-center"
-        :class="[isScale ? 'm-rating__segments' : '', SIZE_CLASS[size]]"
+        :class="[isScale ? 'm-rating__segments maz:max-w-full maz:overflow-hidden maz:rounded-[0.5em] maz:border maz:border-divider maz:bg-(--maz-container,transparent)' : '', SIZE_CLASS[size]]"
       >
         <component
           :is="readonly ? 'span' : 'label'"
           v-for="value in values"
           :key="value"
-          class="m-rating__item"
-          :class="{ '--on': isScale ? value === shown : value <= shown, '--partial': !isScale && fraction(value) > 0 && fraction(value) < 1, '--selected': value === current }"
+          class="m-rating__item maz:relative maz:inline-flex"
+          :class="[disabled || readonly ? 'maz:cursor-default' : 'maz:cursor-pointer', { 'maz:flex-auto': isScale }, { '--on': isScale ? value === shown : value <= shown, '--partial': !isScale && fraction(value) > 0 && fraction(value) < 1, '--selected': value === current }]"
           @mouseenter="hover(value)"
         >
           <input
@@ -256,14 +257,14 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
             @click="onClick(value)"
           >
 
-          <span v-if="isScale" class="m-rating__box" aria-hidden="true">
-            <span class="m-rating__box-fill" />
-            <span class="m-rating__box-text">{{ value }}</span>
+          <span v-if="isScale" class="m-rating__box maz:relative maz:box-border maz:inline-flex maz:h-[2.6em] maz:w-full maz:min-w-[2.6em] maz:flex-center maz:overflow-hidden maz:px-[0.5em] maz:text-[0.5em] maz:font-semibold maz:tabular-nums" aria-hidden="true">
+            <span class="m-rating__box-fill maz:absolute maz:inset-0 maz:origin-bottom maz:bg-(--m-rating-color)" />
+            <span class="m-rating__box-text maz:relative">{{ value }}</span>
           </span>
 
-          <span v-else class="m-rating__icon" aria-hidden="true">
+          <span v-else class="m-rating__icon maz:relative maz:inline-flex maz:size-[1em] maz:rounded-[0.2em] maz:text-foreground/18" aria-hidden="true">
             <MazIcon :icon class="m-rating__base" />
-            <span class="m-rating__fill" :style="fillStyle(value)">
+            <span class="m-rating__fill maz:absolute maz:inset-0 maz:flex maz:text-(--m-rating-color)" :style="fillStyle(value)">
               <MazIcon :icon class="m-rating__lit" />
             </span>
           </span>
@@ -272,7 +273,7 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 
       <span
         v-if="labels?.length && !isScale"
-        class="m-rating__label maz:text-sm maz:text-muted"
+        class="m-rating__label maz:text-sm maz:whitespace-nowrap maz:text-muted"
         :style="{ minInlineSize: labelMinWidth }"
         aria-hidden="true"
       >
@@ -293,36 +294,11 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 </template>
 
 <style scoped>
-.m-rating__item {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.m-rating.--disabled .m-rating__item,
-.m-rating.--readonly .m-rating__item {
-  cursor: default;
-}
-
-.m-rating.--disabled {
-  opacity: 0.5;
-}
-
 .m-rating__icon {
-  position: relative;
-  display: inline-flex;
-  inline-size: 1em;
-  block-size: 1em;
-  border-radius: 0.2em;
-  color: color-mix(in oklab, var(--maz-foreground) 18%, transparent);
   transition: transform calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
 .m-rating__fill {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  color: var(--m-rating-color);
   transform: scale(0.6);
   transition:
     opacity calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
@@ -384,39 +360,14 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 }
 
 .m-rating__box {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  inline-size: 100%;
-  min-inline-size: 2.6em;
-  block-size: 2.6em;
-  padding-inline: 0.5em;
-  font-size: 0.5em;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
   color: var(--maz-foreground);
   transition:
     background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
-.m-rating__segments {
-  overflow: hidden;
-  max-inline-size: 100%;
-  border: 1px solid var(--maz-divider);
-  border-radius: 0.5em;
-  background-color: var(--maz-container, transparent);
-
-  & > .m-rating__item {
-    flex: 1 1 auto;
-  }
-
-  & > .m-rating__item + .m-rating__item .m-rating__box {
-    border-inline-start: 1px solid var(--maz-divider);
-  }
+.m-rating__segments > .m-rating__item + .m-rating__item .m-rating__box {
+  border-inline-start: 1px solid var(--maz-divider);
 }
 
 .m-rating__segments > .m-rating__item:has(input:focus-visible) .m-rating__box {
@@ -424,17 +375,9 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 }
 
 .m-rating__box-fill {
-  position: absolute;
-  inset: 0;
-  background-color: var(--m-rating-color);
   transform: scaleY(0);
-  transform-origin: bottom;
   transition: transform calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
-}
-
-.m-rating__box-text {
-  position: relative;
 }
 
 .m-rating__item.--on .m-rating__box-fill {
@@ -457,9 +400,5 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 
 .m-rating.--reduced .m-rating__item.--on .m-rating__box-fill {
   opacity: 1;
-}
-
-.m-rating__label {
-  white-space: nowrap;
 }
 </style>

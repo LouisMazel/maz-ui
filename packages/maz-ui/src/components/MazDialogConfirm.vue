@@ -17,6 +17,7 @@ import type {
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 
+import MazBtn from './MazBtn.vue'
 import MazDialog from './MazDialog.vue'
 import { defaultData, useMazDialogConfirm } from './MazDialogConfirm/useMazDialogConfirm.ts'
 
@@ -129,7 +130,6 @@ defineEmits<{
   close: [value: void]
 }>()
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 
 const { t } = useTranslations()

@@ -237,6 +237,9 @@ const css = {
   // Remove from the CSS of maz-ui the rules of the components, plugins, directives and utilities the app does not use
   // (build only). false disables it, an object sets the options (content, entries, safelist, report)
   purge: true,
+
+  // Put the styles of the components in the `components` cascade layer: your Tailwind classes win over them without `!`
+  componentsLayer: false,
 }
 ```
 

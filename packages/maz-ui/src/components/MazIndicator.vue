@@ -2,10 +2,11 @@
 import type { VNode } from 'vue'
 import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { isFreeColor, resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazIcon from './MazIcon.vue'
 import { getColor } from './types.ts'
 
 export type MazIndicatorPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
@@ -117,8 +118,6 @@ const isWrapper = computed(() => hasSlotContent(slots.default))
 
 const isPlaced = computed(() => isWrapper.value || attached)
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-
 const isDot = computed(() => !icon && (content === undefined || content === null || content === ''))
 
 const isVisible = computed(() => !invisible && (!!icon || showZero || content !== 0))
@@ -170,7 +169,7 @@ const indicatorClass = computed(() => [
   isPlaced.value
     ? ['maz:pointer-events-none maz:absolute maz:z-1', POSITION_CLASS[overlap][position]]
     : 'maz:relative maz:align-middle',
-  { '--bordered': bordered ?? isPlaced.value },
+  { '--bordered maz:[box-shadow:0_0_0_0.15em_var(--m-indicator-ring,var(--maz-container-bg,var(--maz-surface)))]': bordered ?? isPlaced.value },
 ])
 
 /** A light grey dot would disappear: neutral uses its foreground as the mark, and its grey for what sits on it */
@@ -213,10 +212,3 @@ const indicatorStyle = computed(() => color === 'neutral'
     <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
   </span>
 </template>
-
-<style scoped>
-/* The ring takes the color of the background behind the indicator: override `--m-indicator-ring` on another surface. */
-.m-indicator__badge.--bordered {
-  box-shadow: 0 0 0 0.15em var(--m-indicator-ring, var(--maz-container-bg, var(--maz-surface)));
-}
-</style>

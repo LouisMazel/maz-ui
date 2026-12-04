@@ -4,9 +4,10 @@ import type { MazColor, MazRoundedSize, MazSize } from './types.ts'
 import { MazPlus } from '@maz-ui/icons/raw/MazPlus'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { provideInnerFieldsWithoutTopLabel, useFieldTopLabel } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import MazBtn from './MazBtn.vue'
 import MazInput from './MazInput.vue'
 
 defineOptions({
@@ -108,8 +109,6 @@ interface Row {
   value: string
   focus: boolean
 }
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const { t } = useTranslations()
 

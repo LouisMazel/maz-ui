@@ -2,9 +2,11 @@
 import type { Hsva, Rgba } from './color.ts'
 import { MazCheck } from '@maz-ui/icons/lazy/MazCheck'
 import { MazEyeDropper } from '@maz-ui/icons/lazy/MazEyeDropper'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../../composables/useReducedMotion.ts'
 import { readMotionDuration, readMotionEasing } from '../../utils/motionTokens.ts'
+import MazBtn from '../MazBtn.vue'
+import MazIcon from '../MazIcon.vue'
 import { formatColor, getLuminance, hsvToRgb, resolveCssColor } from './color.ts'
 
 export interface MazColorPickerPanelLabels {
@@ -31,11 +33,10 @@ const emits = defineEmits<{
   pick: [value: Rgba]
 }>()
 
-const MazBtn = defineAsyncComponent(() => import('../MazBtn.vue'))
-const MazIcon = defineAsyncComponent(() => import('../MazIcon.vue'))
-
 const hsva = defineModel<Hsva>({ required: true })
 
+const CHECKERBOARD = 'maz:bg-[conic-gradient(var(--maz-divider)_25%,transparent_0_50%,var(--maz-divider)_0_75%,transparent_0)] maz:bg-size-[0.5rem_0.5rem]'
+const SLIDER = 'maz:m-0 maz:h-3 maz:w-full maz:cursor-interactive maz:appearance-none maz:rounded-full maz:bg-transparent maz:focus-visible:outline-none maz:disabled:disabled-cursor'
 const KEY_STEP = 0.01
 const KEY_STEP_LARGE = 0.1
 
@@ -233,11 +234,12 @@ function selectSwatch(swatch?: Rgba) {
 </script>
 
 <template>
-  <div class="m-color-picker-panel m-reset-css maz:flex maz:flex-col maz:gap-3" :class="{ '--disabled': disabled }">
+  <div class="m-color-picker-panel m-reset-css maz:flex maz:flex-col maz:gap-3" :class="{ '--disabled maz:disabled-opacity': disabled }">
     <div
       :id="`${id}-area`"
       ref="areaRef"
-      class="m-color-picker-panel__area maz:relative maz:h-40 maz:w-full maz:touch-none maz:rounded-md maz:outline-none"
+      class="m-color-picker-panel__area maz:relative maz:h-40 maz:w-full maz:touch-none maz:rounded-md maz:bg-[linear-gradient(to_top,black,transparent),linear-gradient(to_right,white,transparent)] maz:outline-none maz:focus-visible:ring-2 maz:focus-visible:ring-primary maz:focus-visible:ring-offset-2 maz:focus-visible:ring-offset-surface"
+      :class="disabled ? 'maz:disabled-cursor' : 'maz:cursor-crosshair'"
       :style="{ backgroundColor: hueColor }"
       role="slider"
       tabindex="0"
@@ -277,7 +279,8 @@ function selectSwatch(swatch?: Rgba) {
         <input
           :id="`${id}-hue`"
           type="range"
-          class="m-color-picker-panel__slider --hue"
+          class="m-color-picker-panel__slider --hue maz:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]"
+          :class="SLIDER"
           min="0"
           max="360"
           step="1"
@@ -291,7 +294,8 @@ function selectSwatch(swatch?: Rgba) {
           v-if="alpha"
           :id="`${id}-alpha`"
           type="range"
-          class="m-color-picker-panel__slider --alpha"
+          class="m-color-picker-panel__slider --alpha maz:bg-[linear-gradient(to_right,transparent,var(--m-color-picker-opaque)),conic-gradient(var(--maz-divider)_25%,transparent_0_50%,var(--maz-divider)_0_75%,transparent_0)] maz:bg-size-[100%_100%,0.5rem_0.5rem]"
+          :class="SLIDER"
           min="0"
           max="100"
           step="1"
@@ -304,7 +308,7 @@ function selectSwatch(swatch?: Rgba) {
         >
       </div>
 
-      <span class="m-color-picker-panel__preview m-color-picker-checkerboard maz:relative maz:size-9 maz:shrink-0 maz:overflow-hidden maz:rounded-md maz:border maz:border-foreground/20" aria-hidden="true">
+      <span class="m-color-picker-panel__preview m-color-picker-checkerboard maz:relative maz:size-9 maz:shrink-0 maz:overflow-hidden maz:rounded-md maz:border maz:border-foreground/20" :class="CHECKERBOARD" aria-hidden="true">
         <span class="maz:absolute maz:inset-0" :style="{ backgroundColor: current }" />
       </span>
     </div>
@@ -314,7 +318,8 @@ function selectSwatch(swatch?: Rgba) {
         v-for="swatch in resolvedSwatches"
         :key="swatch.value"
         type="button"
-        class="m-color-picker-panel__swatch m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:cursor-interactive maz:flex-center maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:transition-transform maz:duration-(--maz-motion-fast) maz:hover:scale-110 maz:disabled:disabled-state"
+        class="m-color-picker-panel__swatch m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:cursor-interactive maz:flex-center maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:transition-transform maz:duration-fast maz:hover:scale-110 maz:disabled:disabled-state"
+        :class="CHECKERBOARD"
         :aria-label="labels.selectSwatch(swatch.value)"
         :aria-pressed="isSelected(swatch.rgba)"
         :title="swatch.value"
@@ -338,85 +343,34 @@ function selectSwatch(swatch?: Rgba) {
 <style scoped>
 @reference "../../tailwindcss/tailwind.css";
 
-.m-color-picker-panel {
-  &.--disabled {
-    @apply maz:disabled-opacity;
-  }
-
-  /* The white and black layers draw the saturation and brightness of the HSV model */
-  .m-color-picker-panel__area {
-    background-image: linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent);
-    cursor: crosshair;
-
-    &:focus-visible {
-      @apply maz:ring-2 maz:ring-primary maz:ring-offset-2 maz:ring-offset-surface;
-    }
-
-    &[aria-disabled='true'] {
-      @apply maz:disabled-cursor;
-    }
-  }
-
-  .m-color-picker-panel__slider {
-    @apply maz:h-3 maz:w-full maz:cursor-interactive maz:rounded-full maz:disabled:disabled-cursor;
-
-    appearance: none;
-    margin: 0;
-    background-color: transparent;
-
-    &:focus-visible {
-      @apply maz:outline-none;
-
-      &::-webkit-slider-thumb {
-        @apply maz:ring-2 maz:ring-primary maz:ring-offset-1 maz:ring-offset-surface;
-      }
-
-      &::-moz-range-thumb {
-        @apply maz:ring-2 maz:ring-primary maz:ring-offset-1 maz:ring-offset-surface;
-      }
-    }
-
+.m-color-picker-panel__slider {
+  &:focus-visible {
     &::-webkit-slider-thumb {
-      @apply maz:size-4 maz:rounded-full maz:border-2 maz:border-white;
-
-      appearance: none;
-      background-color: transparent;
-      box-shadow:
-        0 0 0 1px rgb(0 0 0 / 25%),
-        0 1px 3px rgb(0 0 0 / 30%);
+      @apply maz:ring-2 maz:ring-primary maz:ring-offset-1 maz:ring-offset-surface;
     }
 
     &::-moz-range-thumb {
-      @apply maz:size-3 maz:rounded-full maz:border-2 maz:border-white;
-
-      background-color: transparent;
-      box-shadow:
-        0 0 0 1px rgb(0 0 0 / 25%),
-        0 1px 3px rgb(0 0 0 / 30%);
-    }
-
-    &.--hue {
-      background-image: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
-    }
-
-    &.--alpha {
-      background-image:
-        linear-gradient(to right, transparent, var(--m-color-picker-opaque)),
-        conic-gradient(var(--maz-divider) 25%, transparent 0 50%, var(--maz-divider) 0 75%, transparent 0);
-      background-size:
-        100% 100%,
-        0.5rem 0.5rem;
+      @apply maz:ring-2 maz:ring-primary maz:ring-offset-1 maz:ring-offset-surface;
     }
   }
 
-  .m-color-picker-checkerboard {
-    background-image: conic-gradient(
-      var(--maz-divider) 25%,
-      transparent 0 50%,
-      var(--maz-divider) 0 75%,
-      transparent 0
-    );
-    background-size: 0.5rem 0.5rem;
+  &::-webkit-slider-thumb {
+    @apply maz:size-4 maz:rounded-full maz:border-2 maz:border-white;
+
+    appearance: none;
+    background-color: transparent;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 25%),
+      0 1px 3px rgb(0 0 0 / 30%);
+  }
+
+  &::-moz-range-thumb {
+    @apply maz:size-3 maz:rounded-full maz:border-2 maz:border-white;
+
+    background-color: transparent;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 25%),
+      0 1px 3px rgb(0 0 0 / 30%);
   }
 }
 </style>

@@ -54,11 +54,42 @@ export default defineNuxtConfig({
 @import 'maz-ui/tailwindcss/utilities.css';
 ```
 
+### Override the styles of the components
+
+Most styles of the components are Tailwind classes, in the `utilities` layer of `maz-ui/style.css`: your classes override them when your CSS is imported after `maz-ui/style.css`. The other styles of a component have no cascade layer by default: they win over your classes, which are in the `utilities` layer. Add `!` to a class that overrides one of them:
+
+```vue
+<MazBtn class="bg-destructive!">Delete</MazBtn>
+```
+
+With `componentsLayer: true`, these styles go in the `components` layer, before `utilities`: your classes win without `!`.
+
+```ts
+// vite.config.ts, with @maz-ui/vite-plugin
+MazUi({ componentsLayer: true })
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@maz-ui/nuxt'],
+  mazUi: {
+    css: { componentsLayer: true },
+  },
+})
+```
+
+CSS without layer wins over every layer. So with `componentsLayer: true`, a global CSS of your app that targets elements (a reset on `button`, a CSS framework) wins over the components too. Put it in a layer, before `components`:
+
+```css
+@import './legacy.css' layer(base);
+```
+
 ### Never use the `maz:` prefix
 
 The maz-ui library compiles its own utilities with an internal `prefix(maz)`, and its documentation site does the same. That prefix never applies to your project: in your code, write `bg-primary`, `flex`, `tab-m:grid`, without `maz:`.
 
-The utilities used inside the components ship precompiled in `maz-ui/style.css`, prefixed, so they never conflict with yours.
+The utilities used inside the components ship precompiled in `maz-ui/style.css`, prefixed, so they never conflict with yours. The build gives them short names (`maz:flex` becomes `maz:a`), the same from one version to the next. They are internal: never target them in your CSS nor in your tests, use the `m-*` classes of the components.
 
 ### Granular entries
 
@@ -376,9 +407,9 @@ The `review_code` tool of the [MCP server](./../ecosystem/mcp.md) reports solid 
 | `font-mono` | `var(--maz-font-mono-stack)` |
 | `font-display` | `var(--maz-font-display-stack)` (headings) |
 | `ease-out`, `ease-in`, `ease-in-out`, `ease-spring`, `ease-bounce` | `var(--maz-easing-*)` |
-| `duration-(--duration-instant)`, `duration-(--duration-fast)`, `duration-(--duration-normal)`, `duration-(--duration-slow)`, `duration-(--duration-slower)` | `var(--maz-motion-*)` times `var(--maz-motion-scale)` |
+| `duration-instant`, `duration-fast`, `duration-normal`, `duration-slow`, `duration-slower` | `var(--maz-motion-*)` times `var(--maz-motion-scale)` |
 
-The default border width and the default transition duration and easing follow the preset too. Durations are theme variables, not named utilities: write `transition-colors duration-(--duration-fast)`.
+The default border width and the default transition duration and easing follow the preset too: write `transition-colors duration-fast`. The theme variables (`duration-(--duration-fast)`) still work.
 
 ### Type scale and rich text
 

@@ -16,9 +16,11 @@ import { onAutofillSync, readInitialAutofillValue } from '../utils/autofillSync.
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS, SIZE_TEXT_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 import MazFieldMessage from './MazField/MazFieldMessage.vue'
 import { getFieldFocusColor, useFieldState } from './MazField/useFieldState.ts'
+import MazIcon from './MazIcon.vue'
 
 export type MazInputValue = string | number | null | undefined | boolean
 
@@ -343,8 +345,6 @@ const attrs = useAttrs()
 const { shouldReduceMotion } = useReducedMotion()
 const { t } = useTranslations()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazSpinner = defineAsyncComponent(() => import('./MazSpinner.vue'))
 
 const { iconProps: startIconProps } = useMazIconProps(() => startIcon)
@@ -395,7 +395,8 @@ const hasBorder = computed(() => bordered ?? border)
 
 const { state, hasState, borderClass, importantTextClass: stateColor } = useFieldState(() => ({ error, success, warning }))
 
-const borderStyle = computed(() => (hasBorder.value ? borderClass.value : undefined))
+/** The border color of the state; `field-focused` sets it when `borderActive` */
+const borderStyle = computed(() => (hasBorder.value && !borderActive ? borderClass.value : undefined))
 
 const { labelOnTop, topLabelText } = useFieldTopLabel(() => ({ label, topLabel }))
 
@@ -476,6 +477,34 @@ function emitInputEvent(event: Event) {
 }
 
 const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
+
+const WRAPPER_STATE_CLASS = 'maz:focus-within:z-3 maz:has-[input:disabled]:bg-surface-600 maz:has-[input:disabled]:text-muted maz:dark:has-[input:disabled]:bg-surface-300 maz:has-[.m-input-input:-webkit-autofill]:bg-[color-mix(in_oklab,var(--maz-primary)_12%,var(--maz-input-bg,var(--maz-surface)))]'
+
+const WRAPPER_INPUT_SIZE_CLASS = {
+  xl: 'maz:h-[calc(var(--maz-control-height-xl,4rem)-(var(--maz-border-width)*2))]',
+  lg: 'maz:h-[calc(var(--maz-control-height-lg,3.5rem)-(var(--maz-border-width)*2))]',
+  md: 'maz:h-[calc(var(--maz-control-height-md,3rem)-(var(--maz-border-width)*2))]',
+  sm: 'maz:h-[calc(var(--maz-control-height-sm,2.5rem)-(var(--maz-border-width)*2))]',
+  xs: 'maz:h-[calc(var(--maz-control-height-xs,2rem)-(var(--maz-border-width)*2))]',
+  mini: 'maz:h-[calc(var(--maz-control-height-mini,1.5rem)-(var(--maz-border-width)*2))]',
+} as const
+
+const LABEL_STATE_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[1em] maz:peer-not-placeholder-shown:text-xs maz:peer-[:-webkit-autofill]:-translate-y-[1em] maz:peer-[:-webkit-autofill]:text-xs'
+const LABEL_UP_CLASS = 'maz:-translate-y-[1em] maz:text-xs'
+
+const INPUT_LABEL_PADDING_CLASS = 'maz:not-placeholder-shown:pt-4 maz:[&:-webkit-autofill]:pt-4'
+
+const wrapperZClass = computed(() => {
+  if (borderActive)
+    return 'maz:z-3'
+
+  return hasState.value ? 'maz:z-2' : 'maz:z-1'
+})
+
+const inputPaddingTopClass = computed(() => [
+  alwaysUp.value || (!!placeholder && hasLabel.value) ? 'maz:pt-4' : 'maz:pt-0',
+  hasLabel.value && INPUT_LABEL_PADDING_CLASS,
+])
 </script>
 
 <template>
@@ -509,13 +538,15 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
     </label>
 
     <div
-      class="m-input-wrapper maz:relative maz:z-1 maz:flex maz:size-full maz:flex-1 maz:overflow-hidden maz:bg-input"
+      class="m-input-wrapper maz:relative maz:flex maz:size-full maz:flex-1 maz:overflow-hidden maz:bg-input"
       :class="[
         inputClasses,
         borderStyle,
         ROUNDED_CLASS[roundedSize],
         `--rounded-${roundedSize}`,
-        { '--block': block, '--border': hasBorder, 'maz:w-full': block, 'maz:border maz:border-solid maz:field-focus': hasBorder, 'maz:focus-within-ring maz:field-transition': !hasBorder },
+        WRAPPER_STATE_CLASS,
+        wrapperZClass,
+        { '--block': block, '--border': hasBorder, 'maz:w-full': block, 'maz:border maz:border-solid maz:field-focus': hasBorder, 'maz:field-focused': borderActive && hasBorder, 'maz:focus-within-ring maz:field-transition': !hasBorder, 'maz:text-muted': !hasState },
       ]"
     >
       <div v-if="hasStartPart()" class="m-input-wrapper-start maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:ps-2">
@@ -532,6 +563,7 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
         class="m-input-wrapper-input maz:relative maz:flex maz:w-full maz:max-w-full maz:flex-1 maz:items-center"
         :class="[
           `--${size}`,
+          WRAPPER_INPUT_SIZE_CLASS[size],
           { '--top-label': !!topLabelText,
             '--has-start-icon': hasStartPart(),
             '--has-end-icon': hasEndPart(),
@@ -554,8 +586,8 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
           :disabled
           :readonly
           :required
-          class="m-input-input maz:m-0 maz:size-full maz:appearance-none maz:truncate maz:border-none maz:bg-transparent maz:px-(--maz-control-padding-x-md,1rem) maz:py-0 maz:text-foreground maz:shadow-none maz:outline-hidden"
-          :class="[{ 'maz:ps-2!': hasStartPart(), 'maz:pe-2!': hasEndPart() }]"
+          class="m-input-input maz:peer maz:m-0 maz:size-full maz:appearance-none maz:truncate maz:border-none maz:bg-transparent maz:px-(--maz-control-padding-x-md,1rem) maz:pb-0 maz:text-foreground maz:shadow-none maz:outline-hidden maz:placeholder:text-muted maz:disabled:disabled-cursor maz:disabled:text-muted"
+          :class="[{ 'maz:ps-2!': hasStartPart(), 'maz:pe-2!': hasEndPart(), 'maz:cursor-default!': readonly && !disabled }, inputPaddingTopClass]"
           v-on="{
             blur,
             focus,
@@ -566,7 +598,7 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
         >
 
         <span
-          v-if="floatingText" class="m-input-label maz:pointer-events-none maz:absolute maz:inset-s-(--maz-control-padding-x-md,1rem) maz:w-full maz:origin-top-left maz:items-center maz:truncate maz:overflow-hidden maz:text-start maz:leading-6 maz:whitespace-nowrap" :class="[stateColor, { 'maz:inset-s-2!': hasStartPart(), 'maz:pe-3!': hasLabel }]"
+          v-if="floatingText" class="m-input-label maz:pointer-events-none maz:absolute maz:inset-s-(--maz-control-padding-x-md,1rem) maz:w-full maz:origin-top-left maz:items-center maz:truncate maz:overflow-hidden maz:text-start maz:leading-6 maz:whitespace-nowrap" :class="[stateColor, LABEL_STATE_CLASS, { [LABEL_UP_CLASS]: alwaysUp || !!placeholder, 'maz:inset-s-2!': hasStartPart(), 'maz:pe-3!': hasLabel }]"
         >
           {{ floatingText }}
         </span>
@@ -629,73 +661,15 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-input {
   /* Tint variant derived from --m-input-tint-bg via OKLCh lightness offset
    * (mirrors SCALE_OFFSETS step -100). */
   --maz-input-color: oklch(from var(--m-input-tint-bg) clamp(0, calc(l + 0.32), 1) calc(c * 0.35) h); /* ↔ scale -100 */
-
-  &.--always-up .m-input-label,
-  &.--has-placeholder .m-input-label,
-  & .m-input-input:not(:placeholder-shown) ~ .m-input-label,
-  & .m-input-input:-webkit-autofill ~ .m-input-label {
-    @apply maz:text-xs;
-
-    transform: translateY(-1em);
-  }
-
-  &.--always-up .m-input-input,
-  &.--has-placeholder.--has-label .m-input-input,
-  &.--has-label .m-input-input:not(:placeholder-shown),
-  &.--has-label .m-input-input:-webkit-autofill {
-    @apply maz:pt-4;
-  }
-
-  &:not(.--has-state) .m-input-wrapper {
-    @apply maz:text-muted;
-  }
-
-  &.--has-z-2 {
-    & .m-input-wrapper {
-      @apply maz:z-2;
-    }
-  }
-
-  &.--is-readonly {
-    & .m-input-input {
-      @apply maz:cursor-default;
-    }
-  }
-
-  &:has(input:disabled) {
-    & .m-input-wrapper {
-      @apply maz:bg-surface-600 maz:text-muted maz:dark:bg-surface-300;
-    }
-
-    & .m-input-input {
-      @apply maz:disabled-cursor maz:text-muted;
-    }
-  }
-
-  & .m-input-wrapper:focus-within,
-  &.--border-active .m-input-wrapper {
-    @apply maz:z-3;
-  }
-
-  &.--border-active .m-input-wrapper.--border {
-    @apply maz:field-focused;
-  }
 }
 
 .m-input-label {
-  transition: transform calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
+  transition: translate calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1));
-}
-
-/* The browsers only paint the autofilled <input>: the whole field gets an autofill tint instead */
-.m-input-wrapper:has(.m-input-input:-webkit-autofill) {
-  background-color: color-mix(in oklab, var(--maz-primary) 12%, var(--maz-input-bg, var(--maz-surface)));
 }
 
 .m-input-input {
@@ -710,36 +684,6 @@ const ROUNDED_CLASS = ROUNDED_SIZE_CLASS
         var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1)),
       background-color 0s 600000s,
       color 0s 600000s;
-  }
-
-  &::placeholder {
-    @apply maz:text-muted;
-  }
-}
-
-.m-input-wrapper-input {
-  &.--xl {
-    block-size: calc(var(--maz-control-height-xl, 4rem) - (var(--maz-border-width) * 2));
-  }
-
-  &.--lg {
-    block-size: calc(var(--maz-control-height-lg, 3.5rem) - (var(--maz-border-width) * 2));
-  }
-
-  &.--md {
-    block-size: calc(var(--maz-control-height-md, 3rem) - (var(--maz-border-width) * 2));
-  }
-
-  &.--sm {
-    block-size: calc(var(--maz-control-height-sm, 2.5rem) - (var(--maz-border-width) * 2));
-  }
-
-  &.--xs {
-    block-size: calc(var(--maz-control-height-xs, 2rem) - (var(--maz-border-width) * 2));
-  }
-
-  &.--mini {
-    block-size: calc(var(--maz-control-height-mini, 1.5rem) - (var(--maz-border-width) * 2));
   }
 }
 

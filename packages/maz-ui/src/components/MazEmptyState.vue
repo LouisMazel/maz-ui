@@ -111,6 +111,15 @@ const queryText = computed(() => query
   ? t('emptyState.noResultsFor', { query })
   : undefined)
 
+const SIZE_CLASS = {
+  mini: 'maz:text-[length:0.75rem] maz:[--m-empty-state-badge:2.5rem]',
+  xs: 'maz:text-[length:0.75rem] maz:[--m-empty-state-badge:2.5rem]',
+  sm: 'maz:text-[length:0.875rem] maz:[--m-empty-state-badge:3rem]',
+  md: 'maz:text-[length:1rem] maz:[--m-empty-state-badge:4rem]',
+  lg: 'maz:text-[length:1.125rem] maz:[--m-empty-state-badge:5rem]',
+  xl: 'maz:text-[length:1.25rem] maz:[--m-empty-state-badge:6rem]',
+} as const satisfies Record<MazSize, string>
+
 const accent = computed(() => resolveColor(color === 'neutral' ? 'neutral-foreground' : color))
 
 const illustrationStyle = computed(() => ({
@@ -138,8 +147,8 @@ function onPointerLeave() {
 
 <template>
   <div
-    class="m-empty-state m-reset-css maz:flex maz:flex-col maz:items-center maz:text-center"
-    :class="[`m-empty-state--${size}`, `m-empty-state--${variant}`]"
+    class="m-empty-state m-reset-css maz:flex maz:flex-col maz:items-center maz:gap-(--m-empty-state-gap,0.5rem) maz:px-4 maz:py-6 maz:text-center"
+    :class="[`m-empty-state--${size}`, `m-empty-state--${variant}`, SIZE_CLASS[size]]"
     :role="isSearch ? 'status' : undefined"
     :style="{ '--m-empty-state-color': accent }"
     @pointermove="onPointerMove"
@@ -147,30 +156,30 @@ function onPointerLeave() {
   >
     <div
       ref="illustrationRef"
-      class="m-empty-state__illustration"
-      :class="{ 'm-empty-state__illustration--follow': canFollow }"
+      class="m-empty-state__illustration maz:mbe-2"
+      :class="{ 'm-empty-state__illustration--follow maz:[translate:var(--m-empty-state-x,0)_var(--m-empty-state-y,0)]': canFollow }"
       :style="illustrationStyle"
     >
       <!-- @slot illustration - Replaces the illustration -->
       <slot name="illustration">
-        <span class="m-empty-state__badge maz:flex-center" aria-hidden="true">
-          <MazIcon :icon="resolvedIcon" class="m-empty-state__icon" />
+        <span class="m-empty-state__badge maz:size-(--m-empty-state-badge) maz:flex-center maz:rounded-full maz:bg-[color-mix(in_srgb,var(--m-empty-state-color)_12%,transparent)] maz:text-(--m-empty-state-color)" aria-hidden="true">
+          <MazIcon :icon="resolvedIcon" class="m-empty-state__icon maz:text-[calc(var(--m-empty-state-badge)*0.5)]" />
         </span>
       </slot>
     </div>
 
-    <h3 v-if="hasTitle" class="m-empty-state__title maz:font-semibold maz:text-foreground">
+    <h3 v-if="hasTitle" class="m-empty-state__title maz:text-[1.125em] maz:leading-[1.3] maz:font-semibold maz:text-foreground">
       <!-- @slot title - Replaces the title -->
       <slot name="title">
         {{ resolvedTitle }}
       </slot>
     </h3>
 
-    <p v-if="isSearch && queryText" dir="auto" class="m-empty-state__query maz:wrap-break-word maz:text-muted">
+    <p v-if="isSearch && queryText" dir="auto" class="m-empty-state__query maz:max-w-[28em] maz:wrap-break-word maz:text-muted">
       {{ queryText }}
     </p>
 
-    <p v-if="hasDescription" class="m-empty-state__description maz:text-muted">
+    <p v-if="hasDescription" class="m-empty-state__description maz:max-w-[28em] maz:text-muted">
       <!-- @slot description - Replaces the description -->
       <slot name="description">
         {{ description }}
@@ -180,7 +189,7 @@ function onPointerLeave() {
     <!-- @slot default - Extra content under the description -->
     <slot />
 
-    <div v-if="hasActions" class="m-empty-state__actions maz:flex maz:flex-wrap maz:flex-center maz:gap-2">
+    <div v-if="hasActions" class="m-empty-state__actions maz:mbs-3 maz:flex maz:flex-wrap maz:flex-center maz:gap-2">
       <!-- @slot actions - The actions, the primary one first -->
       <slot name="actions" />
     </div>
@@ -188,79 +197,13 @@ function onPointerLeave() {
 </template>
 
 <style scoped>
-.m-empty-state {
-  --m-empty-state-badge: 4rem;
-  --m-empty-state-gap: 0.5rem;
-
-  gap: var(--m-empty-state-gap);
-  padding-block: 1.5rem;
-  padding-inline: 1rem;
-}
-
-.m-empty-state--mini,
-.m-empty-state--xs {
-  --m-empty-state-badge: 2.5rem;
-
-  font-size: 0.75rem;
-}
-
-.m-empty-state--sm {
-  --m-empty-state-badge: 3rem;
-
-  font-size: 0.875rem;
-}
-
-.m-empty-state--md {
-  font-size: 1rem;
-}
-
-.m-empty-state--lg {
-  --m-empty-state-badge: 5rem;
-
-  font-size: 1.125rem;
-}
-
-.m-empty-state--xl {
-  --m-empty-state-badge: 6rem;
-
-  font-size: 1.25rem;
-}
-
-.m-empty-state__illustration {
-  margin-block-end: 0.5rem;
-}
-
 .m-empty-state__illustration--follow {
-  translate: var(--m-empty-state-x, 0) var(--m-empty-state-y, 0);
   transition: translate calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
 }
 
 .m-empty-state__badge {
-  inline-size: var(--m-empty-state-badge);
-  block-size: var(--m-empty-state-badge);
-  border-radius: 9999px;
-  color: var(--m-empty-state-color);
-  background: color-mix(in srgb, var(--m-empty-state-color) 12%, transparent);
   box-shadow: 0 0 0 calc(var(--m-empty-state-badge) * 0.14)
     color-mix(in srgb, var(--m-empty-state-color) 6%, transparent);
-}
-
-.m-empty-state__icon {
-  font-size: calc(var(--m-empty-state-badge) * 0.5);
-}
-
-.m-empty-state__title {
-  font-size: 1.125em;
-  line-height: 1.3;
-}
-
-.m-empty-state__description,
-.m-empty-state__query {
-  max-inline-size: 28em;
-}
-
-.m-empty-state__actions {
-  margin-block-start: 0.75rem;
 }
 </style>

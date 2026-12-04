@@ -121,3 +121,13 @@ describe('given a MazAnimatedText with a block tag', () => {
     })
   })
 })
+
+describe('given a MazAnimatedText with a last word', () => {
+  describe('when it is rendered', () => {
+    it('then the glow of the last word is stronger in dark mode', () => {
+      const wrapper = mount(MazAnimatedText, { props: { text: 'Hello', lastWord: 'world' } })
+
+      expect(wrapper.find('.m-animated-text__last-word-inner').classes()).toEqual(expect.arrayContaining(['maz:before:opacity-40', 'maz:dark:before:opacity-50']))
+    })
+  })
+})

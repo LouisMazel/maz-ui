@@ -324,7 +324,6 @@ The command exits with an error code when it finds errors (or more warnings than
 | `native-dialog` | warning | `alert()`, `confirm()`, `prompt()` instead of `useToast()` and `useDialog()` |
 | `prefer-dialog-confirm` | warning | A `MazDialog` with a cancel and a confirm button: use `useDialog().confirm()` or `MazDialogConfirm` |
 | `before-close-event` | warning | `@before-close` on `MazDialog`, `MazDrawer`, `MazBottomSheet` or `MazBackdrop`: the event cannot cancel the close, use the `before-close` prop returning `false` |
-| `btn-important-text` | warning | An important text class on `MazBtn` (`!text-red-500`): its text colors are plain utilities now, drop the `!` |
 | `prefer-input-secret` | warning | A password `MazInput` with a bullet placeholder: use `MazInputSecret` for a saved secret |
 | `prefer-markdown` | warning | `MazMarkdownEditor mode="preview"` or `v-html` of `marked(...)` used as a markdown renderer: use `MazMarkdown` |
 | `prefer-open-external` | warning | A `MazLink as="button"` whose click opens a URL (`openExternal`, `openUrl`, `window.open`): keep the `href` and set the `openExternal` option of the MazUi plugin |
@@ -332,7 +331,7 @@ The command exits with an error code when it finds errors (or more warnings than
 | `prefer-ecosystem`, `prefer-utils` | warning / info | lodash, VueUse, toast, icon, tooltip, date picker... libraries that maz-ui already covers, and hand-written code it provides (`Intl.NumberFormat` for a currency, a `setTimeout` debounce, a loading `ref` shared by a module, `JSON.stringify` to compare objects, a click outside listener, `navigator.clipboard`, a countdown with `setInterval`, the iOS detection, a case conversion regex, `document.cookie`, a `resize` or `scroll` listener, a `new IntersectionObserver`, `body.style.overflow`...). Warning when the tool covers the case, info when the hand-written code can be intended |
 | `theme-colors` | warning | Default Tailwind palette (`bg-blue-500`, `text-gray-600`, `bg-white`) |
 | `hardcoded-color` | warning | `bg-[#1d90ff]`, `color: #fff` |
-| `hardcoded-motion` | info | `duration-300`, `transition: opacity 300ms`: the motion tokens follow the preset and the reduced motion (`var(--maz-motion-normal)`, `duration-(--duration-normal)`) |
+| `hardcoded-motion` | info | `duration-300`, `transition: opacity 300ms`: the motion tokens follow the preset and the reduced motion (`var(--maz-motion-normal)`, `duration-normal`) |
 | `transition-all`, `layout-transition` | info | `transition-all`, `transition: all`, `transition: height`: animate `transform` and `opacity` |
 | `pale-brand-color` | warning | A `primary` or `secondary` of `definePreset` under 3:1 against the surface: they are strong brand colors, not subtle backgrounds |
 | `internal-prefix` | error | The internal `maz:` prefix |

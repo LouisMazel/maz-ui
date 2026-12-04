@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 
-const ORDER_STATEMENT = '@layer theme, base, components, utilities;'
 const componentsDir = join(__dirname, '../../../src/components')
 
 function vueFiles(dir: string): string[] {
@@ -13,22 +12,13 @@ function vueFiles(dir: string): string[] {
 }
 
 describe('given the styles of the components', () => {
-  const styled = vueFiles(componentsDir)
-    .map(file => ({ file, style: /<style[^>]*>([\s\S]*)<\/style>/.exec(readFileSync(file, 'utf8'))?.[1] }))
-    .filter(({ style }) => style && /@layer\s+components\b/.test(style))
+  describe('when they are read', () => {
+    it('then none of them uses a cascade layer, the components layer is an opt-in of the build', () => {
+      const layered = vueFiles(componentsDir)
+        .filter(file => [...readFileSync(file, 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].some(([, style]) => /@layer\b/.test(style!)))
+        .map(file => relative(componentsDir, file))
 
-  describe('when a style uses the components layer', () => {
-    it('then at least one component does', () => {
-      expect(styled.length).toBeGreaterThan(0)
-    })
-
-    it('then the layer order statement comes before the first layer block', () => {
-      for (const { file, style } of styled) {
-        const statement = style!.indexOf(ORDER_STATEMENT)
-        const block = style!.search(/@layer\s+components\s*\{/)
-
-        expect({ file, ordered: statement !== -1 && statement < block }).toEqual({ file, ordered: true })
-      }
+      expect(layered).toEqual([])
     })
   })
 })

@@ -296,15 +296,15 @@ function focusInput() {
     <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
     <div
       ref="field"
-      class="m-input-tags__field maz:relative maz:flex maz:w-full maz:flex-wrap maz:items-center maz:gap-1 maz:border maz:border-solid maz:field-focus maz:bg-input"
-      :class="[borderClass, ROUNDED_CLASS[roundedSize]]" :style="{ '--m-field-color': getFieldFocusColor(color, fieldState) }"
+      class="m-input-tags__field maz:relative maz:flex maz:min-h-(--m-input-tags-height) maz:w-full maz:flex-wrap maz:items-center maz:gap-1 maz:border maz:border-solid maz:field-focus maz:p-(--m-input-tags-padding)"
+      :class="[borderClass, ROUNDED_CLASS[roundedSize], disabled ? 'maz:disabled-cursor maz:bg-surface-600 maz:text-muted maz:dark:bg-surface-300' : 'maz:cursor-text maz:bg-input']" :style="{ '--m-field-color': getFieldFocusColor(color, fieldState) }"
       @click="focusInput"
     >
       <TransitionGroup name="m-tags" :css="motionEnabled" @before-leave="pinLeavingTag">
         <MazBadge
           v-for="tag in tags"
           :key="tag"
-          class="m-input-tags__tag"
+          class="m-input-tags__tag maz:h-[min(var(--m-input-tags-line),2em)] maz:max-w-full maz:min-w-0 maz:py-0! maz:leading-none!"
           :color="tagToDelete === tag ? 'destructive' : color"
           :size
           :removable="!disabled"
@@ -321,7 +321,7 @@ function focusInput() {
         ref="input"
         v-model="inputValue"
         v-bind="$attrs"
-        class="m-input-tags__input"
+        class="m-input-tags__input maz:m-0 maz:h-(--m-input-tags-line) maz:min-w-16 maz:grow maz:basis-24 maz:appearance-none maz:border-none maz:bg-transparent maz:px-1 maz:py-0 maz:text-foreground maz:shadow-none maz:outline-hidden maz:placeholder:text-muted maz:disabled:disabled-cursor maz:disabled:text-muted"
         type="text"
         :placeholder="inputPlaceholder"
         :aria-label="label || placeholder"
@@ -345,8 +345,6 @@ function focusInput() {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 /* One line of the field has the height of MazInput: the tags and the input share its inner line */
 .m-input-tags {
   --m-input-tags-height: var(--maz-control-height-md, 3rem);
@@ -376,45 +374,15 @@ function focusInput() {
     --m-input-tags-height: var(--maz-control-height-mini, 1.5rem);
     --m-input-tags-padding: 0.1875rem;
   }
-
-  &.--disabled .m-input-tags__field {
-    @apply maz:disabled-cursor maz:bg-surface-600 maz:text-muted maz:dark:bg-surface-300;
-  }
 }
 
 .m-input-tags__field {
   --m-input-tags-inner: calc(var(--m-input-tags-height) - (var(--maz-border-width) * 2));
   --m-input-tags-line: calc(var(--m-input-tags-inner) - (var(--m-input-tags-padding) * 2));
-
-  min-block-size: var(--m-input-tags-height);
-  padding: var(--m-input-tags-padding);
-  cursor: text;
-}
-
-.m-input-tags__field .m-input-tags__tag {
-  @apply maz:max-w-full maz:min-w-0;
-
-  block-size: min(var(--m-input-tags-line), 2em);
-  padding-block: 0;
-  line-height: 1;
 }
 
 .m-input-tags__input {
-  @apply maz:m-0 maz:min-w-16 maz:flex-1 maz:appearance-none maz:border-none maz:bg-transparent maz:text-foreground maz:shadow-none maz:outline-hidden;
-
-  flex-basis: 6rem;
-  block-size: var(--m-input-tags-line);
-  padding-block: 0;
-  padding-inline: 0.25rem;
   font: inherit;
-
-  &::placeholder {
-    @apply maz:text-muted;
-  }
-
-  &:disabled {
-    @apply maz:disabled-cursor maz:text-muted;
-  }
 }
 
 .m-tags-enter-active,

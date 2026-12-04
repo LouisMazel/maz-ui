@@ -2,6 +2,7 @@
 import type { MazUiTranslationsNestedSchema } from '@maz-ui/translations'
 import type { DeepPartial } from '@maz-ui/utils/ts-helpers/DeepPartial'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
+import { computed, defineAsyncComponent, defineComponent, onBeforeMount, onMounted, provide, ref, shallowRef, toRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import MazIcon from './MazIcon.vue'
 
 type NonRecursiveClassValue = string | Record<string, any> | (string | false | null | undefined | Record<string, any>)[]
@@ -305,6 +306,16 @@ export interface MazTableProvide {
 }
 
 export const mazTableKey: InjectionKey<MazTableProvide> = Symbol('maz-table')
+
+export const mazTableDefaultHeadKey: InjectionKey<boolean> = Symbol('maz-table-default-head')
+
+const MazTableDefaultHead = defineComponent({
+  setup(_, { slots }) {
+    provide(mazTableDefaultHeadKey, true)
+
+    return () => slots.default?.()
+  },
+})
 </script>
 
 <script lang="ts" setup generic="T extends MazTableRow<T>">
@@ -318,11 +329,14 @@ import { MazChevronLeft } from '@maz-ui/icons/lazy/MazChevronLeft'
 import { MazChevronRight } from '@maz-ui/icons/lazy/MazChevronRight'
 import { MazMagnifyingGlass } from '@maz-ui/icons/lazy/MazMagnifyingGlass'
 
-import { computed, defineAsyncComponent, onBeforeMount, onMounted, provide, ref, shallowRef, toRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazBtn from './MazBtn.vue'
+import MazTableCell from './MazTableCell.vue'
+import MazTableRowComponent from './MazTableRow.vue'
+import MazTableTitle from './MazTableTitle.vue'
 
 const {
   tableClass,
@@ -399,14 +413,10 @@ const expandedModel = defineModel<(string | number)[]>('expanded', { default: ()
 
 const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazRoundedSize }>('MazTable', { size: 'md', roundedSize: 'md' })
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazCheckbox = defineAsyncComponent(() => import('./MazCheckbox.vue'))
 const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 const MazLoadingBar = defineAsyncComponent(() => import('./MazLoadingBar.vue'))
 const MazSelect = defineAsyncComponent(() => import('./MazSelect.vue'))
-const MazTableCell = defineAsyncComponent(() => import('./MazTableCell.vue'))
-const MazTableRowComponent = defineAsyncComponent(() => import('./MazTableRow.vue'))
-const MazTableTitle = defineAsyncComponent(() => import('./MazTableTitle.vue'))
 
 const { t } = useTranslations()
 /* eslint-disable complexity */
@@ -538,6 +548,7 @@ watch(
 )
 
 const sortedColumnIndex = ref<number>()
+
 const sortType = ref<'ASC' | 'DESC'>()
 
 const headersNormalized = computed<MazTableHeadersNormalized[]>(() => (getNormalizedHeaders(headers)))
@@ -678,6 +689,26 @@ const totalColumns = computed<number>(
 const tableWrapper = useTemplateRef<HTMLElement>('tableWrapper')
 
 const isVirtualized = computed<boolean>(() => virtualized && !animatedRows && !hasSlotContent(slots.default))
+
+const WRAPPER_ROUNDED_CLASS: Partial<Record<MazRoundedSize, string>> = {
+  none: '',
+  sm: 'maz:rounded-xs',
+  md: 'maz:rounded-md',
+  lg: 'maz:rounded-lg',
+}
+
+const TABLE_ROUNDED_CLASS: Partial<Record<MazRoundedSize, string>> = {
+  sm: 'maz:rounded-xs',
+  md: 'maz:rounded-md',
+  lg: 'maz:rounded-lg',
+  xl: 'maz:rounded-xl',
+}
+
+const isScrollContainer = computed(() => scrollable || isVirtualized.value)
+
+const wrapperRoundedClass = computed(() => WRAPPER_ROUNDED_CLASS[roundedSize.value] ?? 'maz:rounded-xl')
+
+const tableRoundedClass = computed(() => TABLE_ROUNDED_CLASS[roundedSize.value] ?? (hasHeader.value ? '' : 'maz:rounded-md'))
 
 const isExpandable = computed<boolean>(() => expandable && !isVirtualized.value && !animatedRows)
 const expandIdPrefix = useInstanceUniqId({ componentName: 'MazTable' })
@@ -848,7 +879,7 @@ onBeforeMount(() => {
 </script>
 
 <template>
-  <div class="m-table m-reset-css maz:relative maz:max-w-full" :class="{ '--has-header': hasHeader }">
+  <div class="m-table m-reset-css maz:relative maz:max-w-full" :class="{ '--has-header maz:rounded-md': hasHeader }">
     <div v-if="hasHeader" class="m-table-header maz:flex maz:max-w-full maz:flex-col maz:items-start maz:justify-between maz:gap-2 maz:py-2 maz:mob-l:flex-row maz:mob-l:items-center">
       <div v-if="title || hasSlotContent(slots.title)" class="m-table-spacer">
         <!--
@@ -885,7 +916,7 @@ onBeforeMount(() => {
     </div>
     <div
       ref="tableWrapper"
-      class="m-table-wrapper maz:border maz:border-solid maz:border-divider" :class="[`--rounded-${roundedSize}`, {
+      class="m-table-wrapper maz:border maz:border-solid maz:border-divider" :class="[`--rounded-${roundedSize}`, wrapperRoundedClass, {
         '--scrollable maz:scrollbar-themed maz:overflow-auto': scrollable || isVirtualized,
         '--virtualized': isVirtualized,
         'maz:overflow-hidden': !scrollable && !isVirtualized,
@@ -893,12 +924,12 @@ onBeforeMount(() => {
       :style="{ maxHeight: (scrollable || isVirtualized) ? maxHeight : undefined }"
     >
       <table
-        :class="[{ '--elevation': elevation, '--has-layout': tableLayout }, tableClass]"
+        :class="[{ '--elevation maz:shadow-elevation maz:drop-shadow-md': elevation, '--has-layout': tableLayout }, tableRoundedClass, tableClass]"
         :style="tableStyle"
         :aria-rowcount="isVirtualized ? rowsFiltered.length : undefined"
         class="maz:table maz:w-full maz:border-collapse maz:bg-container"
       >
-        <caption v-if="caption || hasSlotContent(slots.caption)">
+        <caption v-if="caption || hasSlotContent(slots.caption)" class="maz:p-3">
           <!--
             @slot Add caption on top or bottom of the table
           -->
@@ -907,83 +938,88 @@ onBeforeMount(() => {
           </slot>
         </caption>
 
-        <thead v-if="headersNormalized">
+        <thead v-if="headersNormalized" class="maz:border-divider maz:break-all" :class="isScrollContainer ? 'maz:border-b-0' : 'maz:border-b'">
           <!--
             @slot Content in thead element
           -->
           <slot name="thead">
-            <MazTableRowComponent is-head>
-              <MazTableTitle v-if="isExpandable" align="left" :class="`--${size}`" class="m-table-expand-column" scope="col">
-                <span class="maz:sr-only">{{ t('aria.rowDetails') }}</span>
-              </MazTableTitle>
-              <MazTableTitle
-                v-if="isSelectable"
-                align="left"
-                :class="`--${size}`"
-                class="m-table-select-column"
-                scope="col"
-              >
-                <MazCheckbox v-model="allSelected" size="sm" :aria-label="t('aria.selectAll')" />
-              </MazTableTitle>
-              <MazTableTitle
-                v-for="(header, columnIndex) in headersNormalized"
-                :key="columnIndex"
-                :scope="header.scope ?? 'col'"
-                :aria-sort="(header.sortable ?? sortable) ? getAriaSort(columnIndex) : undefined"
-                :tabindex="(header.sortable ?? sortable) ? 0 : undefined"
-                :align="header.align"
-                :rowspan="header.rowspan"
-                :colspan="header.colspan"
-                :headers="header.thHeaders"
-                :style="{ width: header.width, textAlign: header.align, maxWidth: header.maxWidth, minWidth: header.minWidth }"
-                class="maz:group"
-                :class="[
-                  { '--hidden': header.hidden, '--sortable': header.sortable ?? sortable, '--sorted-column': columnIndex === sortedColumnIndex },
-                  header.classes,
-                  `--${size}`,
-                ]"
-                @click="(header.sortable ?? sortable) && sortColumn(columnIndex)"
-                @keydown="(header.sortable ?? sortable) && onSortableHeaderKeydown($event, columnIndex)"
-              >
-                <span :class="{ 'maz:sr-only': header.srOnly }">
-                  <!--
+            <MazTableDefaultHead>
+              <MazTableRowComponent is-head>
+                <MazTableTitle v-if="isExpandable" align="left" :class="[`--${size}`, { 'maz:sticky maz:top-0 maz:z-1 maz:bg-container': isScrollContainer }]" class="m-table-expand-column maz:w-10 maz:gap-2 maz:font-normal maz:tracking-tight maz:break-all maz:text-muted" scope="col">
+                  <span class="maz:sr-only maz:inline-flex maz:items-center maz:gap-1">{{ t('aria.rowDetails') }}</span>
+                </MazTableTitle>
+                <MazTableTitle
+                  v-if="isSelectable"
+                  align="left"
+                  :class="[`--${size}`, { 'maz:sticky maz:top-0 maz:z-1 maz:bg-container': isScrollContainer }]"
+                  class="m-table-select-column maz:w-[2.9rem] maz:gap-2 maz:font-normal maz:tracking-tight maz:break-all maz:text-muted"
+                  scope="col"
+                >
+                  <MazCheckbox v-model="allSelected" size="sm" :aria-label="t('aria.selectAll')" />
+                </MazTableTitle>
+                <MazTableTitle
+                  v-for="(header, columnIndex) in headersNormalized"
+                  :key="columnIndex"
+                  :scope="header.scope ?? 'col'"
+                  :aria-sort="(header.sortable ?? sortable) ? getAriaSort(columnIndex) : undefined"
+                  :tabindex="(header.sortable ?? sortable) ? 0 : undefined"
+                  :align="header.align"
+                  :rowspan="header.rowspan"
+                  :colspan="header.colspan"
+                  :headers="header.thHeaders"
+                  :style="{ width: header.width, textAlign: header.align, maxWidth: header.maxWidth, minWidth: header.minWidth }"
+                  class="maz:group maz:gap-2 maz:font-normal maz:tracking-tight maz:break-all maz:text-muted"
+                  :class="[
+                    {
+                      '--hidden maz:hidden': header.hidden,
+                      '--sortable maz:cursor-interactive': header.sortable ?? sortable,
+                      '--sorted-column': columnIndex === sortedColumnIndex,
+                      'maz:sticky maz:top-0 maz:z-1 maz:bg-container': isScrollContainer,
+                    },
+                    header.classes,
+                    `--${size}`,
+                  ]"
+                  @click="(header.sortable ?? sortable) && sortColumn(columnIndex)"
+                  @keydown="(header.sortable ?? sortable) && onSortableHeaderKeydown($event, columnIndex)"
+                >
+                  <span class="maz:inline-flex maz:items-center maz:gap-1" :class="{ 'maz:sr-only': header.srOnly }">
+                    <!--
                   @slot Replace column header
                     @binding {Object} header - Header data
                     @binding {String} label - Header label
                 -->
-                  <slot name="header" :header="header" :label="header.label">
-                    <!--
+                    <slot name="header" :header="header" :label="header.label">
+                      <!--
                       @slot Replace column header label
                         @binding {Object} header - Header data
                         @binding {String} label - Header label
                     -->
-                    <slot :name="`header-label-${header.key}`" :header="header" :label="header.label">
-                      {{ header.label }}
-                    </slot>
+                      <slot :name="`header-label-${header.key}`" :header="header" :label="header.label">
+                        {{ header.label }}
+                      </slot>
 
-                    <div v-if="header.sortable ?? sortable" class="m-table-sort-icon-wrapper">
-                      <MazArrowUp
-                        aria-hidden="true"
-                        class="m-table-sort-icon maz:hidden maz:group-hover:block"
-                        :class="{
-                          '--sorted': columnIndex === sortedColumnIndex,
-                          '--up': sortType === 'DESC',
-                          '--down': sortType === 'ASC',
-                        }"
-                      />
-                    </div>
-                  </slot>
-                </span>
-              </MazTableTitle>
-              <MazTableTitle v-if="hasSlotContent(slots.actions)" align="left" scope="col" :class="`--${size}`">
-                <!--
+                      <div v-if="header.sortable ?? sortable" class="m-table-sort-icon-wrapper maz:size-4">
+                        <MazArrowUp
+                          aria-hidden="true"
+                          class="m-table-sort-icon maz:transition-transform maz:duration-normal maz:ease-out"
+                          :class="columnIndex === sortedColumnIndex
+                            ? ['--sorted maz:block maz:text-foreground', sortType === 'DESC' ? '--up maz:rotate-0' : '', sortType === 'ASC' ? '--down maz:rotate-180' : '']
+                            : 'maz:hidden maz:text-muted maz:group-hover:block'"
+                        />
+                      </div>
+                    </slot>
+                  </span>
+                </MazTableTitle>
+                <MazTableTitle v-if="hasSlotContent(slots.actions)" align="left" scope="col" :class="[`--${size}`, { 'maz:sticky maz:top-0 maz:z-1 maz:bg-container': isScrollContainer }]" class="maz:gap-2 maz:font-normal maz:tracking-tight maz:break-all maz:text-muted">
+                  <!--
                   @slot Replace text of actions header
                 -->
-                <slot name="actions-header">
-                  {{ messages.actionColumnTitle }}
-                </slot>
-              </MazTableTitle>
-            </MazTableRowComponent>
+                  <slot name="actions-header">
+                    {{ messages.actionColumnTitle }}
+                  </slot>
+                </MazTableTitle>
+              </MazTableRowComponent>
+            </MazTableDefaultHead>
           </slot>
         </thead>
 
@@ -992,7 +1028,7 @@ onBeforeMount(() => {
         <component
           :is="animatedRows ? TransitionGroup : 'tbody'"
           v-bind="animatedRows ? { tag: 'tbody', name: 'm-table-row', moveClass: 'm-table-row-move' } : {}"
-          :class="{ '--divider': hasDivider }"
+          :class="{ '--divider maz:divide-y maz:divide-divider': hasDivider }"
         >
           <slot>
             <template v-if="rowsFiltered.length > 0">
@@ -1014,19 +1050,19 @@ onBeforeMount(() => {
                   :class="row.classes"
                   @click="row.action && row.action(row)"
                 >
-                  <MazTableCell v-if="isExpandable" class="m-table-expand-column">
+                  <MazTableCell v-if="isExpandable" class="m-table-expand-column maz:w-10">
                     <button
                       type="button"
-                      class="m-table-expand-button"
+                      class="m-table-expand-button maz:flex maz:cursor-interactive maz:flex-center maz:rounded-md maz:border-none maz:bg-transparent maz:p-1 maz:text-muted maz:outline-none maz:hover:bg-foreground/5 maz:focus-visible:outline-2 maz:focus-visible:outline-primary"
                       :aria-expanded="isExpanded(row, rowIndex)"
                       :aria-controls="getDetailId(row, rowIndex)"
                       :aria-label="t('aria.rowDetails')"
                       @click.stop="toggleExpanded(row, rowIndex)"
                     >
-                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon" :class="{ '--open': isExpanded(row, rowIndex) }" aria-hidden="true" />
+                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon maz:transition-transform maz:duration-fast maz:ease-out maz:motion-reduce:transition-none" :class="{ '--open maz:rotate-90': isExpanded(row, rowIndex) }" aria-hidden="true" />
                     </button>
                   </MazTableCell>
-                  <MazTableCell v-if="isSelectable" class="m-table-select-column">
+                  <MazTableCell v-if="isSelectable" class="m-table-select-column maz:w-[2.9rem]">
                     <!--
                     @slot Replace checkbox component
                       @binding {Object} row - Row data
@@ -1045,7 +1081,7 @@ onBeforeMount(() => {
                     v-for="({ key, align, classes }, dataIndex) in headersNormalized"
                     :key="dataIndex"
                     :align="align"
-                    :class="[classes, { '--sorted-column': dataIndex === sortedColumnIndex }]"
+                    :class="[classes, { '--sorted-column maz:relative maz:isolate': dataIndex === sortedColumnIndex }]"
                   >
                     <!--
                     @slot Replace all row cells
@@ -1079,7 +1115,7 @@ onBeforeMount(() => {
                   :hoverable="false"
                   class="m-table-expanded-row"
                 >
-                  <td :colspan="totalColumns" class="m-table-expanded-cell">
+                  <td :colspan="totalColumns" class="m-table-expanded-cell maz:p-3">
                     <!--
                     @slot Detail displayed under a row when it is opened (with `expandable`), rendered at the first opening then kept
                       @binding {Object} row - Row data
@@ -1187,166 +1223,38 @@ onBeforeMount(() => {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-table {
-  &.--has-header {
-    @apply maz:rounded-md;
-  }
+.m-table table {
+  table-layout: v-bind('isVirtualized ? "fixed" : tableLayout');
 
-  &:not(.--has-header) {
-    table {
-      @apply maz:rounded-md;
-    }
-  }
-
-  table {
-    table-layout: v-bind('isVirtualized ? "fixed" : tableLayout');
-
-    &.--has-layout {
-      @apply maz:w-full;
-    }
-
-    &.--elevation {
-      @apply maz:drop-shadow-md maz:shadow-elevation;
-    }
-
-    & .m-table-select-column {
-      @apply maz:w-[2.9rem];
-    }
-
-    caption {
-      @apply maz:p-3;
-
-      caption-side: v-bind('captionSide');
-    }
-
-    thead {
-      @apply maz:break-all maz:border-b maz:border-divider;
-
-      th {
-        @apply maz:gap-2 maz:break-all maz:font-normal maz:text-muted maz:tracking-tight;
-
-        &.--hidden {
-          @apply maz:hidden;
-        }
-
-        &.--sortable {
-          @apply maz:cursor-interactive;
-
-          &:hover {
-            background-image: linear-gradient(color-mix(in srgb, var(--maz-foreground) 5%, transparent) 0 0);
-          }
-
-          &:focus-visible {
-            outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-            outline-offset: calc(var(--maz-focus-ring-width, 2px) * -1);
-          }
-        }
-
-        &.--xl {
-          @apply maz:px-5 maz:py-5 maz:text-lg;
-        }
-
-        &.--lg {
-          @apply maz:px-4 maz:py-4 maz:text-base;
-        }
-
-        &.--md {
-          @apply maz:px-3 maz:py-3 maz:text-sm;
-        }
-
-        &.--sm {
-          @apply maz:px-2 maz:py-2 maz:text-xs;
-        }
-
-        &.--xs {
-          @apply maz:px-1 maz:py-1 maz:text-xs;
-        }
-
-        &.--mini {
-          @apply maz:px-0.5 maz:py-0.5 maz:text-xs;
-        }
-
-        span {
-          @apply maz:inline-flex maz:items-center maz:gap-1;
-
-          .m-table-sort-icon-wrapper {
-            @apply maz:h-4 maz:w-4;
-          }
-
-          .m-table-sort-icon {
-            @apply maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-out;
-
-            &.--sorted {
-              @apply maz:block maz:text-foreground;
-
-              &.--up {
-                @apply maz:rotate-0;
-              }
-
-              &.--down {
-                @apply maz:rotate-180;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    tbody {
-      &.--divider {
-        @apply maz:divide-y maz:divide-divider;
-      }
-    }
-  }
-}
-
-.m-table-expand-column {
-  @apply maz:w-10;
-}
-
-.m-table-expand-button {
-  @apply maz:flex maz:cursor-interactive maz:items-center maz:justify-center maz:rounded-md maz:border-none maz:bg-transparent maz:p-1 maz:text-muted maz:outline-none maz:hover:bg-foreground/5 maz:focus-visible:outline-2 maz:focus-visible:outline-primary;
-}
-
-.m-table-expand-icon {
-  @apply maz:transition-transform maz:duration-(--duration-fast) maz:ease-out maz:motion-reduce:transition-none;
-
-  &.--open {
-    @apply maz:rotate-90;
-  }
-}
-
-.m-table-expanded-cell {
-  @apply maz:px-3 maz:py-3;
-}
-
-.m-table-wrapper.--scrollable {
-  /* With `border-collapse: collapse` the thead bottom border belongs to the
-     collapsed grid, not the sticky cells, so it scrolls away. Drop it and redraw
-     the divider as an inset shadow on the sticky th, which follows the header
-     (and avoids a double line at the top). */
-  thead {
-    @apply maz:border-b-0;
+  caption {
+    caption-side: v-bind('captionSide');
   }
 
   thead th {
-    @apply maz:sticky maz:top-0 maz:z-1 maz:bg-container;
+    &.--sortable {
+      &:hover {
+        background-image: linear-gradient(color-mix(in srgb, var(--maz-foreground) 5%, transparent) 0 0);
+      }
 
-    box-shadow: inset 0 calc(-1 * var(--maz-border-width, 1px)) 0 var(--maz-color-divider, var(--maz-divider));
+      &:focus-visible {
+        outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
+        outline-offset: calc(var(--maz-focus-ring-width, 2px) * -1);
+      }
+    }
   }
 }
 
+.m-table-wrapper.--scrollable thead th {
+  /* With `border-collapse: collapse` the thead bottom border belongs to the
+     collapsed grid, not the sticky cells, so it scrolls away. The divider is redrawn
+     as an inset shadow on the sticky th, which follows the header
+     (and avoids a double line at the top). */
+  box-shadow: inset 0 calc(-1 * var(--maz-border-width, 1px)) 0 var(--maz-color-divider, var(--maz-divider));
+}
+
 .m-table-wrapper {
-  &:not(.--rounded-none) {
-    @apply maz:rounded-xl;
-  }
-
   &.--rounded-sm {
-    @apply maz:rounded-xs;
-
     table {
-      @apply maz:rounded-xs;
-
       thead tr:hover:first-child {
         @apply maz:rounded-b-sm;
 
@@ -1374,11 +1282,7 @@ onBeforeMount(() => {
   }
 
   &.--rounded-md {
-    @apply maz:rounded-md;
-
     table {
-      @apply maz:rounded-md;
-
       thead tr:hover:first-child {
         @apply maz:rounded-b-md;
 
@@ -1406,11 +1310,7 @@ onBeforeMount(() => {
   }
 
   &.--rounded-lg {
-    @apply maz:rounded-lg;
-
     table {
-      @apply maz:rounded-lg;
-
       thead tr:hover:first-child {
         @apply maz:rounded-b-lg;
 
@@ -1438,11 +1338,7 @@ onBeforeMount(() => {
   }
 
   &.--rounded-xl {
-    @apply maz:rounded-xl;
-
     table {
-      @apply maz:rounded-xl;
-
       thead tr:hover:first-child {
         @apply maz:rounded-b-xl;
 
@@ -1480,9 +1376,6 @@ onBeforeMount(() => {
 }
 
 .m-table td.--sorted-column {
-  position: relative;
-  isolation: isolate;
-
   &::before {
     position: absolute;
     inset: 0;

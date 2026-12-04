@@ -8,6 +8,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { useResizeObserver } from '../composables/useResizeObserver.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 
 const {
@@ -20,7 +21,6 @@ const {
   dragScroll = false,
 } = defineProps<MazCarouselProps>()
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 
 export interface MazCarouselProps {
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="m-carousel m-reset-css maz:relative maz:flex maz:flex-col"
+    class="m-carousel m-reset-css maz:group/carousel maz:relative maz:flex maz:flex-col"
     :class="{
       '--hide-scrollbar': hideScrollbar,
       '--indicator': progress || counter,
@@ -338,14 +338,14 @@ onBeforeUnmount(() => {
         </MazBtn>
       </div>
     </div>
-    <div ref="MazCarouselItems" class="m-carousel__items maz:z-1 maz:flex maz:flex-1 maz:items-center maz:justify-start maz:space-x-5 maz:overflow-y-hidden maz:py-4 maz:ps-3" :class="hideScrollbar ? 'maz:overflow-x-hidden' : 'maz:overflow-x-auto'" @scroll="setScrollState">
+    <div ref="MazCarouselItems" class="m-carousel__items maz:z-1 maz:flex maz:flex-1 maz:items-center maz:justify-start maz:space-x-5 maz:overflow-y-hidden maz:py-4 maz:ps-3" :class="[hideScrollbar ? 'maz:overflow-x-hidden maz:group-focus-within/carousel:overflow-x-auto maz:group-hover/carousel:overflow-x-auto maz:group-focus/carousel:overflow-x-auto maz:group-active/carousel:overflow-x-auto' : 'maz:overflow-x-auto', isDragging ? 'maz:scroll-auto maz:select-none' : 'maz:scroll-smooth', dragScroll && (isDragging ? 'maz:cursor-grabbing' : 'maz:cursor-grab')]" @scroll="setScrollState">
       <!-- Insert your items -->
       <slot />
-      <div class="m-carousel__items__spacer" />
+      <div class="m-carousel__items__spacer maz:size-px maz:shrink-0 maz:grow-0 maz:basis-px" />
     </div>
     <div v-if="progress" class="m-carousel__progress maz:relative maz:mx-auto maz:h-1 maz:w-16 maz:overflow-hidden maz:rounded-full maz:bg-foreground/10" aria-hidden="true">
       <div
-        class="m-carousel__progress-bar maz:absolute maz:inset-y-0 maz:inset-s-0 maz:rounded-full maz:bg-primary"
+        class="m-carousel__progress-bar maz:absolute maz:inset-y-0 maz:inset-s-0 maz:w-(--m-carousel-thumb-size,100%) maz:rounded-full maz:bg-primary"
         :style="{ '--m-carousel-thumb-size': `${thumbSize}%`, '--m-carousel-thumb-x': `${thumbOffset}%` }"
       />
     </div>
@@ -355,30 +355,7 @@ onBeforeUnmount(() => {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-carousel {
-  &.--hide-scrollbar:hover .m-carousel__items,
-  &.--hide-scrollbar:focus-within .m-carousel__items,
-  &.--hide-scrollbar:active .m-carousel__items,
-  &.--hide-scrollbar:focus .m-carousel__items {
-    @apply maz:overflow-x-auto;
-  }
-}
-
-.m-carousel.--drag-scroll .m-carousel__items {
-  cursor: grab;
-}
-
-.m-carousel.--dragging .m-carousel__items {
-  scroll-behavior: auto;
-  user-select: none;
-}
-
-.m-carousel.--dragging.--drag-scroll .m-carousel__items {
-  cursor: grabbing;
-}
-
 .m-carousel__progress-bar {
-  inline-size: var(--m-carousel-thumb-size, 100%);
   transform: translateX(var(--m-carousel-thumb-x, 0%));
   transition: transform calc(var(--maz-motion-fast) * var(--maz-motion-scale)) var(--maz-easing-out);
 }
@@ -387,20 +364,8 @@ onBeforeUnmount(() => {
   transform: translateX(calc(var(--m-carousel-thumb-x, 0%) * -1));
 }
 
-.m-carousel.--indicator .m-carousel__items {
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.m-carousel__btn.--muted {
-  @apply maz:text-muted maz:fill-current;
-}
-
 .m-carousel__items {
-  @apply maz:scroll-smooth maz:scrollbar-themed;
+  @apply maz:scrollbar-themed;
 
   &::-webkit-scrollbar {
     inline-size: 0.1875rem;
@@ -416,9 +381,15 @@ onBeforeUnmount(() => {
   }
 }
 
-.m-carousel__items__spacer {
-  flex: 0 0 1px;
-  inline-size: 1px;
-  block-size: 1px;
+.m-carousel.--indicator .m-carousel__items {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.m-carousel__btn.--muted {
+  @apply maz:text-muted maz:fill-current;
 }
 </style>

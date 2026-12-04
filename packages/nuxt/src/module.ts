@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { readPackageVersion, setupAgents } from '@maz-ui/node'
 import { capitalize } from '@maz-ui/utils/helpers/capitalize'
 import { getErrorMessage } from '@maz-ui/utils/helpers/getErrorMessage'
-import { generateIconTypes, loadIconNames, MazUiIcons, MazUiPurgeCss, MazUiThemePresets, resolveIconTypesModule } from '@maz-ui/vite-plugin'
+import { generateIconTypes, loadIconNames, MazUiComponentsLayer, MazUiIcons, MazUiPurgeCss, MazUiThemePresets, resolveIconTypesModule } from '@maz-ui/vite-plugin'
 import { onDevtoolsReady } from '@nuxt/devtools-kit'
 import {
   addComponent,
@@ -82,6 +82,7 @@ const defaults = {
     injectCss: true,
     injectUtilities: false,
     purge: true,
+    componentsLayer: false,
   },
   theme: {
     preset: 'maz-ui',
@@ -420,6 +421,10 @@ export default defineNuxtModule<MazUiNuxtOptions>({
     nuxt.hook('ready', () => {
       nuxt.options.css.unshift(...injectedCss.filter(file => !nuxt.options.css.includes(file)))
     })
+
+    if (moduleOptions.css.componentsLayer) {
+      addVitePlugin(MazUiComponentsLayer())
+    }
 
     if (moduleOptions.css.purge !== false && !nuxt.options.dev) {
       const purgeOptions = typeof moduleOptions.css.purge === 'object'

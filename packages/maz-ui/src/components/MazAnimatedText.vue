@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
 <template>
   <component :is="rootTag" class="m-reset-css m-animated-text maz:block" :style="{ '--maz-gradient-style': gradientStyle }">
     <!-- eslint-disable better-tailwindcss/no-deprecated-classes -->
-    <component :is="tag" v-if="!effect" v-reveal="options" v-bind="$attrs" class="m-animated-text__root maz:inline-flex maz:flex-wrap" :style="{ columnGap: `${columnGap}rem`, rowGap: `${rowGap}rem` }">
+    <component :is="tag" v-if="!effect" v-reveal="options" v-bind="$attrs" class="m-animated-text__root maz:inline-flex maz:flex-wrap maz:[--maz-reveal-distance:1.25rem] maz:[--maz-reveal-easing:cubic-bezier(0.16,1,0.3,1)]" :style="{ columnGap: `${columnGap}rem`, rowGap: `${rowGap}rem` }">
       <span
         v-for="(word, index) in words"
         :key="word + index"
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
         class="m-animated-text__last-word maz:inline-flex"
         data-maz-reveal-item
       >
-        <span class="m-animated-text__last-word-inner maz:relative maz:inline-flex">
+        <span class="m-animated-text__last-word-inner maz:relative maz:inline-flex maz:before:absolute maz:before:inset-0 maz:before:z-0 maz:before:size-full maz:before:bg-(image:--maz-gradient-style) maz:before:opacity-40 maz:before:blur-[1rem] maz:dark:before:opacity-50">
           <span class="m-animated-text__last-word-inner-text maz:relative">{{ lastWord }}</span>
         </span>
       </span>
@@ -377,8 +377,8 @@ onBeforeUnmount(() => {
       v-else
       ref="effectRoot"
       v-bind="$attrs"
-      class="m-animated-text__effect"
-      :class="[`m-animated-text__effect--${effect}`, { 'm-animated-text__effect--armed': armed, 'm-animated-text__effect--idle': !visible, 'm-animated-text__effect--played': played }]"
+      class="m-animated-text__effect maz:isolate"
+      :class="[`m-animated-text__effect--${effect}`, { 'm-animated-text__effect--armed': armed, 'm-animated-text__effect--idle': !visible, 'm-animated-text__effect--played': played, 'maz:inline-grid': hasOverlay, 'maz:leading-normal': effect === 'highlight' }]"
       :style="effectStyle"
       :aria-live="effect === 'rotate' ? 'off' : undefined"
       @pointerenter="paused = true"
@@ -387,15 +387,15 @@ onBeforeUnmount(() => {
       @focusout="paused = false"
     >
       <template v-if="hasOverlay">
-        <span class="m-animated-text__sizer">{{ text }}</span>
-        <span v-if="armed" class="m-animated-text__overlay" aria-hidden="true">{{ display }}<span v-if="typing" class="m-animated-text__caret" /></span>
+        <span class="m-animated-text__sizer maz:col-start-1 maz:row-start-1" :class="{ 'maz:text-transparent': armed }">{{ text }}</span>
+        <span v-if="armed" class="m-animated-text__overlay maz:col-start-1 maz:row-start-1 maz:whitespace-pre-wrap" aria-hidden="true">{{ display }}<span v-if="typing" class="m-animated-text__caret maz:ms-[0.05em] maz:inline-block maz:h-[1em] maz:w-[0.08em] maz:bg-current maz:align-[-0.12em]" /></span>
       </template>
 
       <template v-else-if="effect === 'rotate'">
-        {{ rotateParts.before }}<span class="m-animated-text__rotator"><span
+        {{ rotateParts.before }}<span class="m-animated-text__rotator maz:my-[-0.12em] maz:inline-grid maz:overflow-hidden maz:py-[0.12em] maz:align-bottom"><span
           v-for="(word, index) in rotatingWords"
           :key="word + index"
-          class="m-animated-text__rotator-word"
+          class="m-animated-text__rotator-word maz:col-start-1 maz:row-start-1 maz:translate-y-full maz:opacity-0 maz:data-[state=active]:translate-y-0 maz:data-[state=active]:opacity-100 maz:data-[state=out]:-translate-y-full"
           :data-state="index === activeIndex ? 'active' : index === previousIndex ? 'out' : 'idle'"
           :aria-hidden="index === activeIndex ? undefined : 'true'"
         >{{ word }}</span></span>{{ rotateParts.after }}
@@ -419,91 +419,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.m-animated-text__root {
-  --maz-reveal-distance: 20px;
-  --maz-reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:where(.dark, [data-theme='dark']) .m-animated-text__last-word-inner::before {
-  opacity: 0.5;
-}
-
-.m-animated-text__last-word-inner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  z-index: 0;
-  opacity: 0.4;
-  background-image: var(--maz-gradient-style);
-  filter: blur(16px);
-}
-
-.m-animated-text__effect {
-  --m-hl-duration: var(--m-animated-text-duration, 800ms);
-
-  isolation: isolate;
-}
-
-.m-animated-text__effect--scramble,
-.m-animated-text__effect--typewriter {
-  display: inline-grid;
-}
-
-.m-animated-text__sizer,
-.m-animated-text__overlay {
-  grid-area: 1 / 1;
-}
-
-.m-animated-text__effect--armed .m-animated-text__sizer {
-  color: transparent;
-}
-
-.m-animated-text__overlay {
-  white-space: pre-wrap;
-}
-
 .m-animated-text__caret {
-  display: inline-block;
-  inline-size: 0.08em;
-  block-size: 1em;
-  margin-inline-start: 0.05em;
-  vertical-align: -0.12em;
-  background: currentcolor;
   animation: m-animated-text-caret 1s steps(1) infinite;
 }
 
-@keyframes m-animated-text-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-.m-animated-text__rotator {
-  display: inline-grid;
-  overflow: hidden;
-  padding-block: 0.12em;
-  margin-block: -0.12em;
-  vertical-align: bottom;
-}
-
 .m-animated-text__rotator-word {
-  grid-area: 1 / 1;
-  opacity: 0;
-  transform: translateY(100%);
   transition:
-    transform calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+    translate calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     opacity calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-animated-text__rotator-word[data-state='active'] {
-  opacity: 1;
-  transform: none;
-}
-
-.m-animated-text__rotator-word[data-state='out'] {
-  transform: translateY(-100%);
 }
 
 .m-animated-text__shimmer {
@@ -527,16 +450,7 @@ onBeforeUnmount(() => {
   animation-direction: reverse;
 }
 
-@keyframes m-animated-text-shimmer {
-  to {
-    background-position: 0 0;
-  }
-}
-
-.m-animated-text__effect--highlight {
-  line-height: 1.5;
-}
-
+/* The marks of the text and their strokes are not in the template: the slot and `drawMarks()` create them */
 .m-animated-text__effect--highlight :deep(mark) {
   position: relative;
   color: inherit;
@@ -563,7 +477,7 @@ onBeforeUnmount(() => {
 
 .m-animated-text__effect--highlight.m-animated-text__effect--played :deep(.m-animated-text__stroke path) {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset calc(var(--m-hl-duration) * var(--maz-motion-scale, 1))
+  transition: stroke-dashoffset calc(var(--m-animated-text-duration, 800ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-in-out, ease-in-out) calc(var(--m-i, 0) * 200ms);
 }
 
@@ -590,6 +504,18 @@ onBeforeUnmount(() => {
   inline-size: calc(100% + 0.8em);
   block-size: calc(100% + 0.6em);
   stroke-width: 0.07em;
+}
+
+@keyframes m-animated-text-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes m-animated-text-shimmer {
+  to {
+    background-position: 0 0;
+  }
 }
 </style>
 
