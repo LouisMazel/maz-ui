@@ -21,6 +21,12 @@ const TEXT_CLASS: Record<MazFieldState, string> = {
   warning: 'maz:text-warning-600',
 }
 
+const IMPORTANT_TEXT_CLASS: Record<MazFieldState, string> = {
+  error: 'maz:text-destructive-600!',
+  success: 'maz:text-success-600!',
+  warning: 'maz:text-warning-600!',
+}
+
 const DEFAULT_BORDER_CLASS = '--default-border maz:border-divider maz:dark:border-divider-400'
 
 /**
@@ -45,7 +51,7 @@ export function useFieldState(source: MaybeRefOrGetter<MazFieldStateSource>) {
 
   const textClass = computed(() => (state.value ? TEXT_CLASS[state.value] : undefined))
 
-  const importantTextClass = computed(() => (state.value ? `${TEXT_CLASS[state.value]}!` : undefined))
+  const importantTextClass = computed(() => (state.value ? IMPORTANT_TEXT_CLASS[state.value] : undefined))
 
   return { state, hasState: computed(() => !!state.value), borderClass, textClass, importantTextClass }
 }
