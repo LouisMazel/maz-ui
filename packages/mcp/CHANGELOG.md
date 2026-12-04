@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🚀 Features
+
+- **mcp:** Feedbacks of a real app (slots, MazAlert, prompt, MazList xl...) and stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  The review reads the components of the project (`components.d.ts` of Vue and Nuxt, else the `Maz*.vue` files): a `Maz*` component of the project is no longer checked against the API of maz-ui.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

@@ -1,5 +1,34 @@
 # Changelog
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🚀 Features
+
+- **vite-plugin:** Opt-in cascade layer of the components and their styles in Tailwind classes ([#1780](https://github.com/LouisMazel/maz-ui/pull/1780))
+
+  With `componentsLayer: true`, the styles of the maz-ui components go in the `components` cascade layer: the utility classes of your app override them without `!` (`<MazBtn class="bg-destructive">`). It is off by default: the CSS of your app without layer (a reset on `button`, a CSS framework) would override the components too.
+
+  ```ts
+  import { MazUi } from '@maz-ui/vite-plugin'
+  import { defineConfig } from 'vite'
+
+  export default defineConfig({
+    plugins: [MazUi({ componentsLayer: true })],
+  })
+  ```
+
+  See [Override the styles of the components](https://maz-ui.com/guide/tailwind#override-the-styles-of-the-components).
+
+### 🔥 Performance
+
+- **vite-plugin:** Lighter and faster maz-ui (purge, theme, lazy loading, short class names) ([#1781](https://github.com/LouisMazel/maz-ui/pull/1781))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

@@ -1,5 +1,38 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🚀 Features
+
+- Opt-in cascade layer of the components and their styles in Tailwind classes ([#1780](https://github.com/LouisMazel/maz-ui/pull/1780))
+
+### 🔥 Performance
+
+- Lighter and faster maz-ui (purge, theme, lazy loading, short class names) ([#1781](https://github.com/LouisMazel/maz-ui/pull/1781))
+
+### 🩹 Fixes
+
+- **maz-ui:** The page no longer jumps when a dialog, drawer or lightbox locks its scroll ([6b3162b3e](https://github.com/LouisMazel/maz-ui/commit/6b3162b3e))
+
+  The space of the scrollbar is kept with `scrollbar-gutter: stable`, so the fixed elements (headers, nav bars) no longer move. Browsers without `scrollbar-gutter` keep the padding and `--scrollbar-width`. MazBackdrop no longer sets the `--has-scrollbar` class on `html`, nor `--scrollbar-width` when the gutter is used.
+
+- **deps:** Fix 3 vulnerabilities in 3 packages ([#1778](https://github.com/LouisMazel/maz-ui/pull/1778))
+
+  - GHSA-ghv9-86vm-4v8m (critical) cross-spawn@7.0.6 -> 7.1.2, from @modelcontextprotocol/inspector, @modelcontextprotocol/sdk, @nuxt/devtools, @nuxt/test-utils, cross-env, eslint, nuxt, vite
+  - GHSA-cf2h-pxjq-68xw (high) minimatch@11.0.6 -> 3.1.5, 10.2.5, 10.2.6, 11.0.9, from @antfu/eslint-config, @typescript-eslint/rule-tester, eslint, glob
+  - GHSA-ph3c-p786-j4rp (high) tar@7.5.22 -> 7.5.24, from @nuxt/devtools, @nuxt/devtools-kit, nuxt
+
+- **maz-ui:** Feedbacks of a real app (slots, MazAlert, prompt, MazList xl...) and stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+- **deps:** Fix GHSA-hrxw-jjj6-2g2j in dompurify ([#1782](https://github.com/LouisMazel/maz-ui/pull/1782))
+
+  - dompurify ^3.4.18 -> ^3.5.0
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

@@ -1,5 +1,29 @@
 # Changelog
 
+## @maz-ui/stylelint-config@6.0.0-beta.0 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@5.4.1...@maz-ui/stylelint-config@6.0.0-beta.0)
+
+### 🚀 Features
+
+- **stylelint-config:** ⚠️ Support stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  The peer dependency is now `stylelint ^18`: upgrade stylelint to 18 in your project. Projects on stylelint 16 or 17 keep the previous major of `@maz-ui/stylelint-config`.
+
+  The `logical` option keeps the `liberty/use-logical-spec` rule and its options, without the `stylelint-use-logical-spec` dependency.
+
+#### ⚠️ Breaking Changes
+
+- **stylelint-config:** ⚠️ Support stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  The peer dependency is now `stylelint ^18`: upgrade stylelint to 18 in your project. Projects on stylelint 16 or 17 keep the previous major of `@maz-ui/stylelint-config`.
+
+  The `logical` option keeps the `liberty/use-logical-spec` rule and its options, without the `stylelint-use-logical-spec` dependency.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/stylelint-config@5.4.1 (2026-11-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@5.4.0...@maz-ui/stylelint-config@5.4.1)

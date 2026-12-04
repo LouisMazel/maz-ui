@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🩹 Fixes
+
+- **utils:** Feedbacks of a real app (slots, MazAlert, prompt, MazList xl...) and stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  `formatCurrency(10, 'en-US', { currency: 'JPY', maximumFractionDigits: 0 })` no longer throws: the minimum fraction digits default to 2, or to `maximumFractionDigits` when it is lower.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

@@ -1,5 +1,20 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🩹 Fixes
+
+- **themes:** Lighter and faster maz-ui (purge, theme, lazy loading, short class names) ([#1781](https://github.com/LouisMazel/maz-ui/pull/1781))
+
+  - The plugin keeps the `<style>` of the theme rendered by the server (SSR, `@maz-ui/nuxt`) when its CSS is the same: the page is no longer restyled at startup.
+  - The CSS of the theme applied in the browser goes in a stylesheet adopted by the document: a strict CSP allows it, `style-src` needs no `'unsafe-inline'`. See [Strict Content Security Policy](https://maz-ui.com/ecosystem/themes#strict-content-security-policy).
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

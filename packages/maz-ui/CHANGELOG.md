@@ -1,5 +1,30 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🔥 Performance
+
+- **maz-ui:** Lighter and faster maz-ui (purge, theme, lazy loading, short class names) ([#1781](https://github.com/LouisMazel/maz-ui/pull/1781))
+
+### 🩹 Fixes
+
+- **maz-ui:** The page no longer jumps when a dialog, drawer or lightbox locks its scroll ([6b3162b3e](https://github.com/LouisMazel/maz-ui/commit/6b3162b3e))
+
+  The space of the scrollbar is kept with `scrollbar-gutter: stable`, so the fixed elements (headers, nav bars) no longer move. Browsers without `scrollbar-gutter` keep the padding and `--scrollbar-width`. MazBackdrop no longer sets the `--has-scrollbar` class on `html`, nor `--scrollbar-width` when the gutter is used.
+
+- **maz-ui:** Feedbacks of a real app (slots, MazAlert, prompt, MazList xl...) and stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+- **deps:** Fix GHSA-hrxw-jjj6-2g2j in dompurify ([#1782](https://github.com/LouisMazel/maz-ui/pull/1782))
+
+  - dompurify ^3.4.18 -> ^3.5.0
+
+- **maz-ui:** Opt-in cascade layer of the components and their styles in Tailwind classes ([#1780](https://github.com/LouisMazel/maz-ui/pull/1780))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)

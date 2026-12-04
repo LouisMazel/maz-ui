@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🚀 Features
+
+- **nuxt:** Opt-in cascade layer of the components and their styles in Tailwind classes ([#1780](https://github.com/LouisMazel/maz-ui/pull/1780))
+
+  With `css: { componentsLayer: true }`, the styles of the maz-ui components go in the `components` cascade layer: the utility classes of your app override them without `!`. It is off by default: the CSS of your app without layer would override the components too. See [Override the styles of the components](https://maz-ui.com/guide/tailwind#override-the-styles-of-the-components).
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.5 (2026-12-01)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
