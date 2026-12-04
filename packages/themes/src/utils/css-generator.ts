@@ -380,27 +380,61 @@ function appendComponents(lines: string[], preset: ThemePreset, prefix: string, 
 
 export const CSS_ID = 'maz-theme-css'
 
+/** The sheets adopted by the document, by id: their CSS applies with a strict CSP (`style-src` without `'unsafe-inline'`) */
+const adoptedSheets = new Map<string, { sheet: CSSStyleSheet, css: string }>()
+
+function supportsAdoptedSheets(): boolean {
+  return 'adoptedStyleSheets' in document && typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype
+}
+
+/**
+ * Applies the CSS of the theme. A `<style>` with the same id and the same CSS (rendered by the server or in the static
+ * HTML) is kept as it is: rewriting it would recompute the styles of the whole page. Otherwise the CSS goes in a sheet
+ * adopted by the document, which a strict CSP allows, or in a `<style>` in the browsers without adopted sheets.
+ */
 export function injectCSS(id = CSS_ID, css: string): void {
   if (isServer())
     return
 
-  const styleElements = document.querySelectorAll<HTMLStyleElement>(`#${id}`)
-  // Keep the last element (most recent), drop the rest, then update its content.
-  // If none exist, create a fresh <style>.
-  let target = styleElements[styleElements.length - 1] as HTMLStyleElement | undefined
-  for (let i = 0; i < styleElements.length - 1; i++) {
-    styleElements[i].remove()
+  const styleElements = [...document.querySelectorAll<HTMLStyleElement>(`#${id}`)]
+  const adopted = adoptedSheets.get(id)
+  const rendered = styleElements.at(-1)
+
+  for (const element of styleElements.slice(0, -1))
+    element.remove()
+
+  if (!adopted && rendered?.textContent === css)
+    return
+
+  if (adopted || supportsAdoptedSheets()) {
+    const target = adopted ?? { sheet: new CSSStyleSheet(), css: '' }
+
+    if (!adopted) {
+      adoptedSheets.set(id, target)
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, target.sheet]
+    }
+    if (target.css !== css) {
+      target.sheet.replaceSync(css)
+      target.css = css
+    }
+
+    rendered?.remove()
+    return
   }
-  if (!target) {
-    target = document.createElement('style')
-    target.id = id
-    document.head.appendChild(target)
-  }
+
+  const target = rendered ?? document.head.appendChild(Object.assign(document.createElement('style'), { id }))
   target.textContent = css
 }
 
 export function removeCSS(id = CSS_ID): void {
   if (isServer())
     return
+
   document.querySelectorAll<HTMLStyleElement>(`#${id}`).forEach(el => el.remove())
+
+  const adopted = adoptedSheets.get(id)
+  if (adopted) {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== adopted.sheet)
+    adoptedSheets.delete(id)
+  }
 }
