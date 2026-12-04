@@ -9,7 +9,7 @@ minimumReleaseAgeExclude:
   - '@tsconfig/node22@22.0.7'
   - '@vitejs/plugin-vue@6.0.11'
   - glob@14.0.6
-  - '@relizy/core@2.5.0'
+  - '@relizy/core@2.6.0-beta.11'
   - '@vue/compiler-core@3.5.46'
   - '@vue/compiler-dom@3.5.46'
   - '@vue/compiler-sfc@3.5.46'
@@ -33,6 +33,14 @@ packages:
   - tools/*
   - .
 
+permissions:
+  '@modelcontextprotocol/inspector':
+    skills: false
+
+overrides:
+  tinypool@>=2.0.0 <2.1.1: ^2.1.1
+  tinypool@>=2.0.0 <2.1.2: ^2.1.2
+
 allowBuilds:
   '@modelcontextprotocol/inspector': false
   '@parcel/watcher': true
@@ -41,10 +49,6 @@ allowBuilds:
   nx: true
   sharp: false
   vue-demi: true
-
-permissions:
-  '@modelcontextprotocol/inspector':
-    skills: false
 
 # Versions of the dependencies shared by several projects of the workspace, referenced with `catalog:`
 catalog:
@@ -69,7 +73,7 @@ catalog:
   postcss: ^8.5.33
   postcss-nested: ^9.0.1
   shiki: ^4.6.0
-  stylelint: ^17.16.0
+  stylelint: ^18.2.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
   tsx: ^4.23.15

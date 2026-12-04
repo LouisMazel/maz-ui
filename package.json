@@ -1,7 +1,7 @@
 {
   "name": "root",
   "type": "module",
-  "version": "5.8.1",
+  "version": "5.9.0-beta.6",
   "private": true,
   "packageManager": "pnpm@12.14.0",
   "description": "A standalone components library for Vue.Js & Nuxt.Js",
@@ -62,7 +62,7 @@
     "husky": "^9.1.7",
     "lint-staged": "17.6.1",
     "nx": "^24.0.6",
-    "relizy": "2.4.0",
+    "relizy": "2.5.0-beta.15",
     "semver": "^7.8.6",
     "twitter-api-v2": "^1.31.0",
     "typescript": "catalog:",

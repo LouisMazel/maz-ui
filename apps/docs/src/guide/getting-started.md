@@ -93,7 +93,7 @@ function signUp() {
   </template>
 </ComponentDemo>
 
-Each component, composable and helper has its own import (`maz-ui/components/MazBtn`, `@maz-ui/utils/helpers/debounce`): only what you import is bundled. The icons are used by name, with [`MazUi()`](../ecosystem/vite-plugin.md) or [`@maz-ui/nuxt`](../ecosystem/nuxt.md).
+Each component, composable and helper has its own import (`maz-ui/components/MazBtn`, `@maz-ui/utils/helpers/debounce`): only what you import is bundled. The icons are used by name, and the CSS of maz-ui keeps only what your app uses (about 3 times less CSS for a few components), with [`MazUi()`](../ecosystem/vite-plugin.md) or [`@maz-ui/nuxt`](../ecosystem/nuxt.md).
 
 ## Ecosystem
 
@@ -126,7 +126,7 @@ Each component, composable and helper has its own import (`maz-ui/components/Maz
   <MazCard href="/guide/ai-agents" bordered block>
     <MazIcon icon="sparkles" class="maz:text-2xl maz:text-primary" />
     <p class="maz:mt-2 maz:font-semibold">AI agents</p>
-    <p class="maz:text-sm maz:text-muted">MCP server and rules for your coding agents</p>
+    <p class="maz:text-sm maz:text-muted">MCP server, rules and Claude Code plugin for your coding agents</p>
   </MazCard>
 </div>
 

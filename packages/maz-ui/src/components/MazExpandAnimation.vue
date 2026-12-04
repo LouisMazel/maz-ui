@@ -3,13 +3,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 export interface MazExpandAnimationProps {
   /**
-   * Duration of the animation in milliseconds
-   * @default '300ms'
+   * Duration of the opening (the closing is faster), any CSS time
+   * @default the `--maz-motion-slow` token of the theme
    */
   duration?: string
   /**
    * Timing function of the animation
-   * @default 'ease-in-out'
+   * @default the `--maz-easing-in-out` token of the theme
    */
   timingFunction?: string
   /**
@@ -23,7 +23,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const { duration = '300ms', timingFunction = 'ease-in-out', lazy = false } = defineProps<MazExpandAnimationProps>()
+const { duration = undefined, timingFunction = undefined, lazy = false } = defineProps<MazExpandAnimationProps>()
 
 const isOpen = defineModel<boolean>()
 const hasOverflowHidden = ref(!isOpen.value)
@@ -64,18 +64,16 @@ onUnmounted(() => {
 <template>
   <div
     ref="expandAnimationRef"
-    class="m-expand-animation m-reset-css maz:max-w-full maz:scrollbar-themed maz:overflow-x-auto"
-    :class="{ 'm-expand-animation--expanded': isOpen }"
+    class="m-expand-animation m-reset-css maz:grid maz:max-w-full maz:scrollbar-themed maz:overflow-x-auto"
+    :class="isOpen ? 'm-expand-animation--expanded maz:grid-rows-[1fr]' : 'maz:grid-rows-[0fr]'"
     :aria-hidden="!isOpen"
     role="region"
-    :style="[{ '--expand-animation-duration': duration, '--expand-animation-timing-function': timingFunction }]"
+    :style="{ '--expand-animation-duration': duration, '--expand-animation-timing-function': timingFunction }"
   >
     <div
-      class="m-expand-animation__inner maz:max-w-full maz:overflow-x-auto"
+      class="m-expand-animation__inner maz:max-w-full"
       v-bind="$attrs"
-      :class="{
-        '--overflow-hidden': hasOverflowHidden,
-      }"
+      :class="hasOverflowHidden ? '--overflow-hidden maz:overflow-hidden' : 'maz:overflow-x-auto'"
     >
       <!-- @slot Default Slot - Display content -->
       <slot v-if="isContentRendered" />
@@ -85,16 +83,12 @@ onUnmounted(() => {
 
 <style scoped>
 .m-expand-animation {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--expand-animation-duration) var(--expand-animation-timing-function);
+  transition: grid-template-rows
+    calc(var(--expand-animation-duration, calc(var(--maz-motion-slow) * var(--maz-motion-scale))) * 0.7)
+    var(--expand-animation-timing-function, var(--maz-easing-in-out));
 }
 
 .m-expand-animation--expanded {
-  grid-template-rows: 1fr;
-}
-
-.m-expand-animation__inner.--overflow-hidden {
-  overflow: hidden;
+  transition-duration: var(--expand-animation-duration, calc(var(--maz-motion-slow) * var(--maz-motion-scale)));
 }
 </style>

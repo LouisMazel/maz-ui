@@ -66,6 +66,7 @@ export default defineConfig({
 | `icons` | `boolean \| object` | `true` | [Icons by name](#icons-by-name) |
 | `purge` | `boolean \| object` | `true` | [CSS purge](#css-purge) |
 | `presets` | `string[]` | every preset | [Theme presets](#theme-presets) |
+| `componentsLayer` | `boolean` | `false` | [Components layer](#components-layer) |
 
 ## Icons by name
 
@@ -164,13 +165,13 @@ MazUiPurgeCss()
 Keep importing `maz-ui/style.css` as usual. The build prints a report:
 
 ```txt
-[maz-ui:purge-css] 86.9 kB -> 32.8 kB of maz-ui CSS (-62%, 412 unused classes removed)
+[maz-ui:purge-css] 143.4 kB -> 31.6 kB of maz-ui CSS (-78%, 1353 unused classes removed)
 ```
 
 ### How it works
 
 1. At the build of maz-ui, `dist/css/purge-manifest.json` lists every class of `style.css`, the public utilities, and for each entry (`components/MazBtn`, `plugins/toast`, `directives/vTooltip`...) the classes it renders, with the entries it imports.
-2. In your build, the plugin scans the source files of the project and finds the entries you use by their names: `MazBtn`, `<maz-btn>`, `LazyMazBtn`, `useToast`, `v-tooltip`, `ToastPlugin`... A namespace import of a barrel (`import * as components from 'maz-ui/components'`) keeps every component. It also finds the public utilities used (`text-title-1`, `padded-container`...).
+2. In your build, the plugin scans the source files of the project and finds the entries you use by their names: `MazBtn`, `<maz-btn>`, `LazyMazBtn`, `useToast`, `v-tooltip`, `AosPlugin`... A namespace import of a barrel (`import * as components from 'maz-ui/components'`) keeps every component. It also finds the public utilities used (`text-title-1`, `padded-container`...).
 3. When Vite transforms a CSS file, the plugin removes the rules of the unused entries and utilities, before the hash of the asset is computed, so the cache stays correct. It also removes the classes of `main.css` that no component renders.
 4. At the end of the build, it checks the final JS and HTML: a purged class found there prints a warning, see [Bundle check](#bundle-check).
 
@@ -178,19 +179,13 @@ The plugin only touches the CSS of maz-ui. The CSS of your own app is never modi
 
 ### Gains
 
-Measured with `vite build`, the maz-ui preset, on the CSS assets of the app. Every Vue app imports `maz-ui/style.css`.
+Measured with `vite build` on Vue apps that import `maz-ui/style.css` with the maz-ui preset: the CSS files of the app.
 
 | App | Without purge | With purge | Saved |
 | --- | --- | --- | --- |
-| Landing (MazBtn, MazCard, MazBadge, MazAvatar, MazAccordion) | 103.2 kB (15.6 kB gzip) | 49.1 kB (8.8 kB gzip) | -52% |
-| Sign in (MazInput, MazCheckbox, MazBtn, MazCard, MazLink, toast plugin) | 108.3 kB (16.0 kB gzip) | 64.7 kB (10.1 kB gzip) | -40% |
-| Dashboard (MazTable, MazSelect, MazDatePicker, MazDialog, MazSidebar, MazTabs, MazDropdown, MazSwitch, toast, dialog, vTooltip...) | 156.1 kB (24.2 kB gzip) | 119.5 kB (19.4 kB gzip) | -23% |
-| No Tailwind, with `maz-ui/utilities.css` (padded-container, text-display, rich-text, MazBtn, MazCard) | 118.8 kB (16.9 kB gzip) | 50.9 kB (8.4 kB gzip) | -57% |
-| Every component | 212.0 kB (29.8 kB gzip) | 195.7 kB (28.0 kB gzip) | -8% |
-
-The `style.css` of maz-ui alone goes from 86.9 kB to 32.8 kB (landing), 43.8 kB (sign in) and 50.3 kB (dashboard).
-
-With Nuxt (2 pages using MazBtn, MazCard, MazBadge, LazyMazAccordion, MazInput, MazCheckbox, the toast plugin and vTooltip, `nuxi generate`), the CSS files go from 122.3 kB (21.0 kB gzip) to 78.6 kB (14.8 kB gzip) with the default `css.purge: true`, which is -36%.
+| MazBtn | 166.0 kB (23.4 kB gzip) | 49.4 kB (7.3 kB gzip) | -69% gzip |
+| 4 components (MazBtn, MazInput, MazCard, MazSelect) | 176.4 kB (25.3 kB gzip) | 82.1 kB (12.7 kB gzip) | -50% gzip |
+| 16 components (the 4 above, MazDialog, MazTable, MazTabs, MazDatePicker, MazDropdown, MazCheckbox, MazSwitch, MazTextarea, MazAvatar, MazBadge...) | 205.0 kB (29.7 kB gzip) | 129.2 kB (19.8 kB gzip) | -33% gzip |
 
 ::: warning The numbers depend on your app
 They come from the demo apps above and this setup (preset, Tailwind or not, components used). The more components you use, the smaller the gain.
@@ -204,7 +199,7 @@ All options are optional.
 | --- | --- | --- |
 | `content` | `string[]` | Globs of the files that use maz-ui, relative to the root of the project. Added to the defaults |
 | `entries` | `string[]` | Entries of maz-ui to keep even if the plugin does not find them in the code: a component (`MazBtn`), a directive (`vTooltip`), a plugin (`plugins/toast`) |
-| `safelist` | `(string \| RegExp)[]` | Classes to keep: `maz:` classes of the components or public utilities (`text-title-1`, `/^rich-text/`) |
+| `safelist` | `(string \| RegExp)[]` | Classes to keep: `maz:` classes of the components, as written in the sources of maz-ui, or public utilities (`text-title-1`, `/^rich-text/`) |
 | `report` | `boolean` | Print the CSS saved by the purge (default: `true`) |
 
 By default, the plugin scans every source file of the project (`vue`, `js`, `jsx`, `ts`, `tsx`, `html`, `md`, `mdx`, `astro`, `svelte`...), and ignores `node_modules`, `dist`, `.output`, `.nuxt`, `coverage` and `.d.ts` files.
@@ -273,6 +268,20 @@ Keep `@import 'maz-ui/tailwindcss/utilities.css'` in your Tailwind entry and do 
 - Build only: the dev server keeps the whole CSS.
 - Entries are found by name in the files of the project: names built at runtime need `entries` or `safelist`.
 - Only the CSS of maz-ui is purged, not the CSS of your app.
+
+## Components layer
+
+`componentsLayer: true` puts the styles of the components in the `components` cascade layer. Your Tailwind classes then win over them without `!`:
+
+```ts
+MazUi({ componentsLayer: true })
+```
+
+```vue
+<MazBtn class="bg-destructive">Delete</MazBtn>
+```
+
+Keep it off when your app has CSS without layer that targets elements (a reset on `button`, a CSS framework): it would win over the components too. See [Override the styles of the components](../guide/tailwind.md#override-the-styles-of-the-components).
 
 ## Theme presets
 

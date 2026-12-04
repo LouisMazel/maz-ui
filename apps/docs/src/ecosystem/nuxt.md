@@ -170,13 +170,9 @@ export default defineNuxtConfig({
     // Icons by name (<MazIcon icon="x-mark" />), with the SVG of app/icons (default: true)
     icons: { prefix: 'app' },
 
-    // Plugins (not enabled by default)
-    plugins: {
-      aos: true,
-      dialog: true,
-      toast: true,
-      wait: true,
-    },
+    // Global options of useToast() and useDialog()
+    toast: { position: 'top-right' },
+    dialog: { acceptText: 'Yes' },
 
     // Composables (enabled by default)
     composables: {
@@ -195,6 +191,8 @@ export default defineNuxtConfig({
       vLazyImg: true,
       vClickOutside: true,
       vFullscreenImg: true,
+      vIntersect: true,
+      vReveal: true,
       vZoomImg: true,
     },
 
@@ -239,10 +237,13 @@ const css = {
   // Remove from the CSS of maz-ui the rules of the components, plugins, directives and utilities the app does not use
   // (build only). false disables it, an object sets the options (content, entries, safelist, report)
   purge: true,
+
+  // Put the styles of the components in the `components` cascade layer: your Tailwind classes win over them without `!`
+  componentsLayer: false,
 }
 ```
 
-`css.purge` adds [`@maz-ui/vite-plugin`](./vite-plugin.md) at build time, with the entries of the enabled `plugins` and `directives` of the module. On a Nuxt app of 2 pages (MazBtn, MazCard, MazBadge, LazyMazAccordion, MazInput, MazCheckbox, the toast plugin and vTooltip, `nuxi generate`), the CSS files go from 122.3 kB (21.0 kB gzip) to 78.6 kB (14.8 kB gzip), which is -36%. The gain depends on your app. To keep components the purge cannot find (names built at runtime, dependencies), pass the options of the plugin:
+`css.purge` adds [`@maz-ui/vite-plugin`](./vite-plugin.md) at build time, with the entries of the enabled `directives` of the module. On a Nuxt app of 2 pages (MazBtn, MazCard, MazBadge, LazyMazAccordion, MazInput, MazCheckbox, useToast and vTooltip, `nuxi generate`), the CSS files go from 122.3 kB (21.0 kB gzip) to 78.6 kB (14.8 kB gzip), which is -36%. The gain depends on your app. To keep components the purge cannot find (names built at runtime, dependencies), pass the options of the plugin:
 
 ```ts
 css: {
@@ -344,7 +345,30 @@ const theme = {
 
 Each named preset is a chunk loaded on demand, never prefetched by the pages. `presets` removes the other ones from the build: `[]` keeps none, for an app that only uses preset objects, and loading another preset by name throws an error. See [Presets in the build](/ecosystem/themes#presets-in-the-build).
 
-The server renders the theme of the user: the preset and the color mode come from the `maz-color-mode` and `maz-preset` cookies, and the system preference from the `Sec-CH-Prefers-Color-Scheme` client hint (or the cookie of the previous visit). A blocking script applies the live system preference before the first paint. See the [persistence of the user preferences](/ecosystem/themes#persistence-of-the-user-preferences).
+The server renders the theme of the user: the preset and the color mode come from the `maz-color-mode` and `maz-preset` cookies, and the system preference from the `Sec-CH-Prefers-Color-Scheme` client hint (or the cookie of the previous visit). A blocking script applies the choice of the user, else the `colorMode` option, before the first paint (in `auto`, the live system preference). See the [persistence of the user preferences](/ecosystem/themes#persistence-of-the-user-preferences).
+
+### Language of the app
+
+The `translations.locale` option is the language of the first render. When the language depends on the page or on the user (`@nuxtjs/i18n`), set it in `app.vue`, and **await it**:
+
+```vue
+<script setup lang="ts">
+const { locale } = useI18n()
+const { setLocale } = useTranslations()
+
+await setLocale(locale.value)
+
+watch(locale, newLocale => setLocale(newLocale))
+</script>
+
+<template>
+  <NuxtPage />
+</template>
+```
+
+A language other than English is loaded on demand. Without `await`, the server does not wait for it: the page is rendered in the previous language, its texts change in the browser, and the hydration can fail.
+
+The codes of your locales must be the ones of maz-ui (`en`, `fr`, `zh-CN`...): map them if they differ (`fr-FR` to `fr`). See [Translations](./translations.md).
 
 ### Global Component Defaults
 
@@ -382,6 +406,20 @@ export default defineNuxtConfig({
 ```
 
 Nothing is added to your build unless `flags` is `'local'`. See [MazSelectCountry](/components/maz-select-country#flags-source) for the details (Content Security Policy, PWA precache).
+
+### External links (Tauri, Electron)
+
+Opens the links of the components outside of the WebView. The option is the path of a file whose default export is `(href: string, event: MouseEvent) => void`.
+
+```ts
+export default defineNuxtConfig({
+  mazUi: {
+    openExternal: '~/utils/open-external',
+  },
+})
+```
+
+Nothing is added to your build unless it is set. See [Desktop apps](/guide/desktop-apps).
 
 ## Theme Strategies Explained
 
@@ -440,6 +478,11 @@ All composables are auto-imported and ready to use:
 
 ```ts
 const composables = {
+  // 🎭 Toast, dialog and loading states
+  useToast: true, // UI notifications
+  useDialog: true, // Display modales without any implementation in template
+  useWait: true, // Loading states
+
   // 🎨 Theming
   useTheme: true, // Theme management and dark mode
 
@@ -448,18 +491,32 @@ const composables = {
 
   // 📱 Responsive & Detection
   useWindowSize: true, // Reactive window dimensions
+  useWindow: true, // The window and its listeners
+  useWindowFocus: true, // Window focus state
+  useMediaQuery: true, // Reactive CSS media query
+  useReducedMotion: true, // prefers-reduced-motion
+  useEventListener: true, // Listener removed on unmount
+  useShortcut: true, // Platform aware shortcut (Cmd or Ctrl)
   useBreakpoints: true, // Responsive breakpoints
   useUserVisibility: true, // Page visibility detection
   useIdleTimeout: true, // User idle detection
 
   // 🛠️ Utilities
   useTimer: true, // Timer and countdown
+  useClipboard: true, // Copy to the clipboard
   useFormValidator: true, // Form validation
   useStringMatching: true, // String utilities
   useReadingTime: true, // Reading time calculation
   useDisplayNames: true, // Display localized names
   useSwipe: true, // Swipe gestures
   usePullToRefresh: true, // Pull to refresh gesture
+
+  // 📜 Scroll & Visibility
+  useScroll: true, // Scroll position, direction and edges
+  useInfiniteScroll: true, // Load the next page at the end of a list
+  useScrollLock: true, // Lock the scroll of the page
+  useIntersectionObserver: true, // Element enters or leaves the viewport
+  useResizeObserver: true, // Size of an element
 
   // 🔧 Advanced
   useFreezeValue: true, // Freeze reactive values
@@ -469,19 +526,52 @@ const composables = {
 }
 ```
 
-### Plugins
+### Toast, dialog and wait
+
+`useToast`, `useDialog` and `useWait` are auto-imported, without plugin to enable. Their global options:
 
 ```ts
-const plugins = {
-  // Animations
-  aos: true,
-  // 🎭 Display modales without any implementation in template
-  dialog: true,
-  // 🎭 UI Notifications
-  toast: true,
-  // 🔄 Loading States
-  wait: true,
-}
+export default defineNuxtConfig({
+  mazUi: {
+    // Options of every toast: https://maz-ui.com/plugins/toast
+    toast: {
+      position: 'bottom-right',
+      timeout: 10_000,
+    },
+    // Options of every dialog: https://maz-ui.com/plugins/dialog
+    dialog: {
+      acceptText: 'Yes',
+      rejectText: 'No',
+    },
+  },
+})
+```
+
+### Motion
+
+By default, the components follow the `prefers-reduced-motion` preference of the user: under reduced motion, they stop their animations. The animations of your app are not touched. The server renders the classes of the option in `<html>`: no animation plays before the hydration.
+
+```ts
+export default defineNuxtConfig({
+  mazUi: {
+    // 'auto' (default) follows the preference, 'reduced' and 'full' force it
+    motion: 'reduced',
+  },
+})
+```
+
+`motion: { scope: 'page' }` also stops the animations of the whole page under reduced motion.
+
+### Density
+
+`density: 'compact'` makes the controls (buttons, fields, segmented, menus...) about 14% shorter: a `md` control goes from 42px to 36px. It is `'default'` unless you set it. The server renders the class `m-density-compact` in `<html>`: no layout shift at the hydration. See [Density](./themes.md#density).
+
+```ts
+export default defineNuxtConfig({
+  mazUi: {
+    density: 'compact',
+  },
+})
 ```
 
 ### Directives
@@ -498,6 +588,8 @@ const directives = {
   // Interaction directives
   vTooltip: { position: 'top' }, // Flexible tooltips
   vClickOutside: true, // Detect outside clicks
+  vIntersect: true, // Run a function when an element enters or leaves the viewport
+  vReveal: true, // Reveal an element when it enters the screen
 }
 ```
 
@@ -594,7 +686,7 @@ You can use [`MazUiProvider`](../guide/maz-ui-provider.md) within a Nuxt app to 
 
 ### Two versions of maz-ui
 
-If the module warns `The app installs maz-ui X and @maz-ui/nuxt uses maz-ui Y`, your app and the module load two copies of `maz-ui`: the options of the module (`mazUi.general`, `mazUi.plugins`...) may not apply to the components. Install the same version of `maz-ui` and `@maz-ui/nuxt`, they are released together:
+If the module warns `The app installs maz-ui X and @maz-ui/nuxt uses maz-ui Y`, your app and the module load two copies of `maz-ui`: the options of the module (`mazUi.general`, `mazUi.toast`...) may not apply to the components. Install the same version of `maz-ui` and `@maz-ui/nuxt`, they are released together:
 
 ```bash
 npm install maz-ui@latest @maz-ui/nuxt@latest

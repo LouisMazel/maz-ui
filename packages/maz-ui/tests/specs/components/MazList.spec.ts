@@ -2,7 +2,7 @@ import MazList from '@components/MazList.vue'
 import MazListItem from '@components/MazListItem.vue'
 import { runAxe } from '@tests/helpers/axe.ts'
 import { mount } from '@vue/test-utils'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 function mountList(props: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
   return mount(MazList, {
@@ -85,6 +85,25 @@ describe('given MazList component', () => {
     })
   })
 
+  describe('when a scrollable list changes of height', () => {
+    it('then it holds the scroll of the page only while its items overflow', async () => {
+      const scrollHeight = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+      const wrapper = mountList({ scrollable: true })
+      await nextTick()
+      const items = wrapper.find('.m-list__items')
+      expect(items.classes()).toContain('maz:overscroll-y-contain')
+
+      scrollHeight.mockReturnValue(0)
+      items.element.append('text')
+      await vi.waitFor(() => expect(items.classes()).not.toContain('maz:overscroll-y-contain'))
+
+      scrollHeight.mockReturnValue(400)
+      await wrapper.setProps({ scrollable: false })
+      expect(items.classes()).not.toContain('maz:overscroll-y-contain')
+      scrollHeight.mockRestore()
+    })
+  })
+
   describe('when not scrollable', () => {
     it('then the bordered block clips its items', () => {
       const items = mountList().find('.m-list__items')
@@ -163,6 +182,62 @@ describe('given MazListItem component', () => {
       })
     })
 
+    describe('when it has actions', () => {
+      it('then the clickable area is stretched over the row and a click on an action does not trigger it', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { actions: '<button>Fix</button>' },
+        })
+
+        await wrapper.find('.m-list-item__actions button').trigger('click')
+
+        expect(wrapper.find('.m-list-item__main').classes()).toEqual(expect.arrayContaining(['maz:before:absolute', 'maz:before:inset-0', 'maz:group-hover/list-row:before:bg-foreground/3']))
+        expect(wrapper.find('.m-list-item__row').classes()).toContain('maz:relative')
+        expect(wrapper.find('.m-list-item__actions').classes()).toContain('maz:relative')
+        expect(wrapper.emitted('click')).toBeUndefined()
+      })
+    })
+
+    describe('when it has start actions', () => {
+      it('then they come before the clickable element, above its stretched area, and do not trigger it', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { 'start-actions': '<input type="checkbox">', 'start': 'icon' },
+        })
+        const main = wrapper.find('.m-list-item__main')
+        const startActions = wrapper.find('.m-list-item__start-actions')
+
+        await startActions.find('input').trigger('click')
+
+        expect(startActions.element.nextElementSibling).toBe(main.element)
+        expect(startActions.classes()).toEqual(expect.arrayContaining(['maz:relative', 'maz:z-1', 'maz:ms-3']))
+        expect(main.find('input').exists()).toBe(false)
+        expect(wrapper.emitted('click')).toBeUndefined()
+      })
+    })
+
+    describe('when it has start actions and the large size', () => {
+      it('then they are aligned with the padding of the row', () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true, size: 'lg' },
+          slots: { 'start-actions': '<input type="checkbox">' },
+        })
+
+        expect(wrapper.find('.m-list-item__start-actions').classes()).toContain('maz:ms-4')
+      })
+    })
+
+    describe('when it has no start actions', () => {
+      it('then their zone is not rendered', () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', clickable: true },
+          slots: { 'start-actions': () => [] },
+        })
+
+        expect(wrapper.find('.m-list-item__start-actions').exists()).toBe(false)
+      })
+    })
+
     describe('when it is disabled and clicked', () => {
       it('then it does not emit click', async () => {
         const wrapper = mount(MazListItem, {
@@ -178,6 +253,22 @@ describe('given MazListItem component', () => {
   })
 
   describe('when the row is collapsible', () => {
+    describe('when a start action is clicked', () => {
+      it('then the row stays closed and the chevron comes after the start actions', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Row', collapsible: true },
+          slots: { 'start-actions': '<input type="checkbox">' },
+        })
+        await vi.dynamicImportSettled()
+
+        await wrapper.find('.m-list-item__start-actions input').trigger('click')
+
+        expect(wrapper.emitted('update:open')).toBeUndefined()
+        expect(wrapper.find('.m-list-item__start-actions .m-list-item__chevron').exists()).toBe(false)
+        expect(wrapper.find('.m-list-item__main .m-list-item__chevron').exists()).toBe(true)
+      })
+    })
+
     describe('when it is clicked twice', () => {
       it('then it toggles the open model and its aria-expanded', async () => {
         const wrapper = mount(MazListItem, {
@@ -257,15 +348,17 @@ describe('given MazListItem component', () => {
     })
 
     describe('when the chevron is at the end', () => {
-      it('then the chevron follows the trailing content', async () => {
+      it('then the chevron is the last element of the row, after the actions', async () => {
         const wrapper = mount(MazListItem, {
           props: { title: 'Repo', collapsible: true, chevronPosition: 'end' },
-          slots: { end: 'count' },
+          slots: { end: 'count', actions: '<button>Fix</button>' },
         })
         await vi.dynamicImportSettled()
-        const children = wrapper.find('.m-list-item__main').element.children
+        const children = [...wrapper.find('.m-list-item__row').element.children]
 
-        expect(children[children.length - 1].classList).toContain('m-list-item__chevron')
+        expect(children[1].classList).toContain('m-list-item__actions')
+        expect(children[2].classList).toContain('m-list-item__chevron')
+        expect(children[2].classList).toContain('maz:pointer-events-none')
       })
     })
   })
@@ -318,6 +411,18 @@ describe('given MazListItem component', () => {
       })
 
       expect(wrapper.find('.m-list-item__main').classes()).toContain('maz:min-h-14')
+    })
+  })
+
+  describe('when rendered with the xl size and controls outside of the clickable area', () => {
+    it('then the row and its controls follow the larger padding', () => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Row', subtitle: 'Details', size: 'xl', collapsible: true, chevronPosition: 'end' },
+        slots: { 'start-actions': '<input type="checkbox">' },
+      })
+
+      expect(wrapper.find('.m-list-item__main').classes()).toEqual(expect.arrayContaining(['maz:min-h-16', 'maz:px-5']))
+      expect(wrapper.find('.m-list-item__start-actions').classes()).toContain('maz:ms-5')
     })
   })
 })

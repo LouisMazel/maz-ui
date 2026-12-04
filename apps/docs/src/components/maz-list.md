@@ -15,8 +15,9 @@ description: MazList and MazListItem group rows in a rounded block, like the set
 | -------------- | ---------------------------------------------------------------------------------------------- |
 | `MazList`      | The block: optional title above, footer below, hairline separators between the rows           |
 | `MazListItem`  | A row: static, clickable, link or collapsible, with slots for icons, values and actions       |
+| `MazListSeparator` | A titled separator that groups the rows under it                                         |
 
-Both are exported by `maz-ui/components/MazList` and `maz-ui/components/MazListItem`.
+They are exported by `maz-ui/components/MazList`, `maz-ui/components/MazListItem` and `maz-ui/components/MazListSeparator`.
 
 ## Basic usage
 
@@ -69,10 +70,11 @@ A row is made of zones, from start to end:
 
 | Zone      | Use                                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------------------- |
-| `start`   | An icon, an avatar, a badge                                                                           |
+| `start-actions` | A checkbox, a favorite button. It is **outside of the clickable element**, so it can be interactive |
+| `start`   | An icon, an avatar, a badge. It is **part of the clickable area** and is not interactive |
 | `title`, `subtitle` | The text (or the `title` and `subtitle` props)                                            |
 | `end`     | A value, a count, a badge. It is **part of the clickable area** and is not interactive                |
-| `actions` | Switches, buttons, menus. It is **outside of the clickable area**, so it can be interactive           |
+| `actions` | Switches, buttons, menus. It is **outside of the clickable element**, so it can be interactive; the rest of the row stays clickable and highlighted on hover |
 
 ## Settings list
 
@@ -316,9 +318,68 @@ const lastAction = ref('None')
   </template>
 </ComponentDemo>
 
+## Selectable rows
+
+Put a checkbox in the `start-actions` slot: it is at the start of the row, before the chevron, and **outside of the clickable element**. The rest of the row keeps its own action (open, expand, follow a link).
+
+<ComponentDemo>
+  <MazList title="Messages">
+    <MazListItem v-for="message in messages" :key="message.id" :title="message.title" :subtitle="message.from" :active="selected.includes(message.id)" clickable @click="opened = message.title">
+      <template #start-actions>
+        <MazCheckbox v-model="selected" :value="message.id" size="sm" :aria-label="`Select ${message.title}`" />
+      </template>
+    </MazListItem>
+  </MazList>
+  <p class="maz:mt-3 maz:text-sm maz:text-muted">Selected: {{ selected.length }} - Opened: {{ opened }}</p>
+
+  <template #code>
+
+```vue
+<script lang="ts" setup>
+import MazCheckbox from 'maz-ui/components/MazCheckbox'
+import MazList from 'maz-ui/components/MazList'
+import MazListItem from 'maz-ui/components/MazListItem'
+import { ref } from 'vue'
+
+const messages = [
+  { id: 'invoice', title: 'Invoice of March', from: 'Billing' },
+  { id: 'review', title: 'Design review', from: 'Camille Durand' },
+]
+
+const selected = ref<string[]>(['invoice'])
+const opened = ref('none')
+</script>
+
+<template>
+  <MazList title="Messages">
+    <MazListItem
+      v-for="message in messages"
+      :key="message.id"
+      :title="message.title"
+      :subtitle="message.from"
+      :active="selected.includes(message.id)"
+      clickable
+      @click="opened = message.title"
+    >
+      <template #start-actions>
+        <MazCheckbox
+          v-model="selected"
+          :value="message.id"
+          size="sm"
+          :aria-label="`Select ${message.title}`"
+        />
+      </template>
+    </MazListItem>
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Collapsible rows
 
-`collapsible` turns the row into a disclosure: the default slot is the expanded content, and a chevron shows the state. Bind `v-model:open` to control it, and use `chevron-position="end"` to move the chevron after the content of the row. Use `content-class` to change the padding or the background of the expanded area.
+`collapsible` turns the row into a disclosure: the default slot is the expanded content, and a chevron shows the state. Bind `v-model:open` to control it, and use `chevron-position="end"` to move the chevron to the very end of the row, after the `actions`. Use `content-class` to change the padding or the background of the expanded area.
 
 The default slot receives `{ open }`: render heavy content (a table, a chart, a request) only when it is `true`, so a list of many rows stays light.
 
@@ -337,7 +398,7 @@ The default slot receives `{ open }`: render heavy content (a table, a chart, a 
         <MazAvatar :caption="project.name" color="auto" size="1.75rem" no-elevation />
       </template>
       <template #end>
-        <MazBadge size="sm" :color="project.status === 'On track' ? 'success' : 'warning'" pastel>
+        <MazBadge size="sm" :color="project.status === 'On track' ? 'success' : 'warning'" variant="soft">
           {{ project.status }}
         </MazBadge>
       </template>
@@ -411,7 +472,7 @@ const projects = reactive([
       </template>
 
       <template #end>
-        <MazBadge size="sm" :color="project.status === 'On track' ? 'success' : 'warning'" pastel>
+        <MazBadge size="sm" :color="project.status === 'On track' ? 'success' : 'warning'" variant="soft">
           {{ project.status }}
         </MazBadge>
       </template>
@@ -511,6 +572,54 @@ Titles and subtitles are truncated on one line. Add `wrap` to let them run on se
   </MazList>
 </template>
 ```
+
+## Content under a row
+
+A row that is not collapsible can show a wide content zone under its title: put it in the default slot. It is always visible, full width, and outside of the clickable area, so it can hold a form, a preview or a long description. `content-class` replaces its padding.
+
+```vue
+<template>
+  <MazList>
+    <MazListItem title="Webhook" subtitle="Called on every release">
+      <MazInput v-model="url" label="URL" block />
+    </MazListItem>
+  </MazList>
+</template>
+```
+
+## Groups with a title
+
+Put a `MazListSeparator` between the rows to start a group. Its `title` (or its default slot) is displayed above the rows that follow, with a hairline above it.
+
+<ComponentDemo>
+  <MazList>
+    <MazListItem title="Profile" />
+    <MazListItem title="Security" />
+    <MazListSeparator title="Workspace" />
+    <MazListItem title="Members" />
+    <MazListItem title="Billing" />
+  </MazList>
+
+  <template #code>
+
+```vue
+<template>
+  <MazList>
+    <MazListItem title="Profile" />
+    <MazListItem title="Security" />
+    <MazListSeparator title="Workspace" />
+    <MazListItem title="Members" />
+    <MazListItem title="Billing" />
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+## Empty list
+
+A list without rows renders only its header and footer (no empty block). A `header-end` slot without a `title` still gets its header row, for a list titled by the page around it.
 
 ## Scrolling items
 
@@ -692,13 +801,85 @@ import MazListItem from 'maz-ui/components/MazListItem'
   </template>
 </ComponentDemo>
 
-## Sizes
-
-`size` sets the density of the rows (`sm`, `md` default, `lg`). The items inherit it, and a single item can override it with its own `size`.
+Put buttons in the `actions` slot of a row. The whole row stays clickable and highlighted on hover, a click on a button only triggers the button, and a chevron at the end comes after the actions.
 
 <ComponentDemo>
-  <div class="maz:grid maz:gap-4 maz:md:grid-cols-3">
-    <MazList v-for="size in ['sm', 'md', 'lg']" :key="size" :size="size" :title="`size=${size}`">
+  <MazList title="Dependencies" :footer="`Last click: ${clicked}`">
+    <MazListItem title="vue" subtitle="3.5.13 to 3.6.0" collapsible chevron-position="end">
+      <template #end>
+        <MazBadge size="sm" color="info" variant="soft">
+          minor
+        </MazBadge>
+      </template>
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update vue'">
+          Update
+        </MazBtn>
+        <MazBtn size="xs" fab color="transparent" text-color="muted" aria-label="Ignore vue" :icon="MazTrash" @click="clicked = 'Ignore vue'" />
+      </template>
+      Vapor mode is stable.
+    </MazListItem>
+    <MazListItem title="pinia" subtitle="Click on the row to open it" clickable @click="clicked = 'Open pinia'">
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update pinia'">
+          Update
+        </MazBtn>
+      </template>
+    </MazListItem>
+  </MazList>
+
+  <template #code>
+
+```vue
+<script lang="ts" setup>
+import { MazTrash } from '@maz-ui/icons/static/MazTrash'
+import MazBadge from 'maz-ui/components/MazBadge'
+import MazBtn from 'maz-ui/components/MazBtn'
+import MazList from 'maz-ui/components/MazList'
+import MazListItem from 'maz-ui/components/MazListItem'
+import { ref } from 'vue'
+
+const clicked = ref('none')
+</script>
+
+<template>
+  <MazList title="Dependencies" :footer="`Last click: ${clicked}`">
+    <MazListItem title="vue" subtitle="3.5.13 to 3.6.0" collapsible chevron-position="end">
+      <template #end>
+        <MazBadge size="sm" color="info" variant="soft">
+          minor
+        </MazBadge>
+      </template>
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update vue'">
+          Update
+        </MazBtn>
+        <MazBtn size="xs" fab color="transparent" text-color="muted" aria-label="Ignore vue" :icon="MazTrash" @click="clicked = 'Ignore vue'" />
+      </template>
+      Vapor mode is stable.
+    </MazListItem>
+
+    <MazListItem title="pinia" subtitle="Click on the row to open it" clickable @click="clicked = 'Open pinia'">
+      <template #actions>
+        <MazBtn size="xs" color="neutral" @click="clicked = 'Update pinia'">
+          Update
+        </MazBtn>
+      </template>
+    </MazListItem>
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+## Sizes
+
+`size` sets the density of the rows (`sm`, `md` default, `lg`, `xl` for airy page lists with two lines of text). The items inherit it, and a single item can override it with its own `size`.
+
+<ComponentDemo>
+  <div class="maz:grid maz:gap-4 maz:md:grid-cols-2">
+    <MazList v-for="size in ['sm', 'md', 'lg', 'xl']" :key="size" :size="size" :title="`size=${size}`">
       <MazListItem title="Inbox" clickable><template #end>12</template></MazListItem>
       <MazListItem title="Drafts" clickable><template #end>3</template></MazListItem>
       <MazListItem title="Archive" clickable />
@@ -782,14 +963,20 @@ import MazListItem from 'maz-ui/components/MazListItem'
   </template>
 </ComponentDemo>
 
+## Motion
+
+- A clickable row gets a soft background on hover and a 2 px ring on keyboard focus only.
+- The chevron of a collapsible row turns with the speed and the easing of the theme (`--maz-motion-*`), and the content opens with the same speed. Reduced motion makes both instant.
+- `MazListItem` is the menu row of the library: `MazDropdown` uses the same hover and focus look.
+
 ## Accessibility
 
 - The list is rendered with `role="list"` and each row with `role="listitem"`, so screen readers announce the count of rows.
 - When the list has a title (the `title` prop or the `header` slot), it names the list through `aria-labelledby`. Without a title, set `aria-label` on `MazList`.
 - A collapsible row is a `<button>` with `aria-expanded` and `aria-controls` pointing at the expanded content. The chevron is decorative (`aria-hidden`).
 - A clickable row is a `<button type="button">`, a row with `to` or `href` is a link, a static row is a plain `div`. Disabled rows use `disabled` (buttons) or `aria-disabled` (links).
-- The `actions` slot is rendered **next to** the clickable area, not inside it, so a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
-- The `end` slot is inside the clickable area: put only text, badges and icons there, never a button or a link.
+- The `start-actions` and `actions` slots are rendered **next to** the clickable area, not inside it, so a checkbox, a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
+- The `start` and `end` slots are inside the clickable area: put only text, badges and icons there, never a checkbox, a button or a link.
 - Everything stays reachable with the keyboard (`Tab`, `Enter` and `Space`), and the chevron rotation respects `prefers-reduced-motion`.
 - Do not rely on the color alone to show the `active` row: add `aria-current="page"` on navigation links when the router does not do it for you.
 
@@ -812,6 +999,17 @@ import { reactive, ref } from 'vue'
 const settings = reactive({ airplane: false, wifi: true, notifications: true })
 
 const lastAction = ref('None')
+
+const messages = [
+  { id: 'invoice', title: 'Invoice of March', from: 'Billing' },
+  { id: 'review', title: 'Design review', from: 'Camille Durand' },
+]
+
+const selected = ref(['invoice'])
+
+const opened = ref('none')
+
+const clicked = ref('none')
 
 const projects = reactive([
   {
@@ -849,3 +1047,7 @@ const team = [
 ## MazListItem
 
 <!--@include: ./../../.vitepress/generated-docs/maz-list-item.doc.md-->
+
+## MazListSeparator
+
+<!--@include: ./../../.vitepress/generated-docs/maz-list-separator.doc.md-->

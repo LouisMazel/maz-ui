@@ -13,7 +13,7 @@ description: Stylelint preset for Vue/Nuxt/JS/TS projects, with first-class Tail
 pnpm add -D @maz-ui/stylelint-config stylelint
 ```
 
-The peer dependencies the preset relies on (`stylelint-config-standard`, `stylelint-config-recommended-vue`, `stylelint-use-logical-spec`, `stylelint-plugin-tailwindcss`, `stylelint-order`, …) are bundled as direct dependencies, so you don't need to install them yourself.
+The peer dependencies the preset relies on (`stylelint-config-standard`, `stylelint-config-recommended-vue`, `stylelint-plugin-tailwindcss`, `stylelint-order`, …) are bundled as direct dependencies, so you don't need to install them yourself.
 
 ## Basic usage
 
@@ -112,7 +112,7 @@ The `logLevel` type comes from `@maz-ui/node` and accepts the full set of consol
 
 ## Logical properties (RTL-friendly)
 
-When `logical: true` (default), the preset enables [`stylelint-use-logical-spec`](https://github.com/Jordan-Hall/stylelint-use-logical-spec) which warns whenever you use a physical CSS property that has a logical equivalent:
+When `logical: true` (default), the preset enables the built-in `liberty/use-logical-spec` rule (a port of [`stylelint-use-logical-spec`](https://github.com/Jordan-Hall/stylelint-use-logical-spec)) which warns whenever you use a physical CSS property that has a logical equivalent:
 
 ```css
 /* ❌ Physical — breaks in RTL languages */
@@ -224,7 +224,7 @@ Use this to layer additional shareable configs without rewriting the whole `defi
 - **Tailwind v4 support** (opt-in / auto-detected) — at-rule whitelist + `stylelint-plugin-tailwindcss` with three policy levels — see [Tailwind CSS v4](#tailwind-css-v4).
 - **Vue / HTML support** (opt-in / auto-detected) — `<style>` and `<style scoped>` block parsing via `postcss-html`.
 - **SCSS support** (opt-in / auto-detected) — `stylelint-config-standard-scss` + native SCSS at-rule whitelist.
-- **Logical properties** — RTL-friendly authoring via `stylelint-use-logical-spec`.
+- **Logical properties** — RTL-friendly authoring via the built-in `liberty/use-logical-spec` rule.
 - **BEM-friendly class patterns** — disables `selector-class-pattern` and `no-descending-specificity` so `m-btn__icon`, `m-btn--ghost` and `:deep(...)` selectors flow naturally.
 - **Layering** — `extends` option to compose additional shareable configs on top of the resolved output.
 
@@ -298,5 +298,14 @@ If you used the historical maz-ui Stylelint setup, the migration boils down to:
 
 | Tool | Required version |
 | --- | --- |
-| Stylelint | `>=16.0.0 <18.0.0` |
-| Node.js | `>=20.19.0` |
+| Stylelint | `^18.0.0` |
+| Node.js | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1` |
+
+## Upgrading to Stylelint 18
+
+This version requires Stylelint 18 (the previous ones supported 16 and 17).
+
+1. Upgrade `stylelint` to `^18.0.0`, on a supported Node.js version.
+2. Fix the new warnings: the preset now extends `stylelint-config-standard` 41 and `stylelint-config-standard-scss` 18, which turn on `value-no-invalid`, `selector-no-deprecated`, `selector-no-invalid`, `selector-no-unmatchable` and `at-charset-rule-no-invalid`. Turn a rule off in `rules` if you need to.
+3. Use `--fix=lax` instead of `--fix lax` in your scripts.
+4. Remove `stylelint-use-logical-spec` from your own dependencies: the rule `liberty/use-logical-spec` is built in, with the same name and options.

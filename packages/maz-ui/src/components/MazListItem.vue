@@ -2,10 +2,13 @@
 import type { HTMLAttributes } from 'vue'
 import type { MazListSize } from './MazList.vue'
 import { MazChevronRight } from '@maz-ui/icons/lazy/MazChevronRight'
-import { computed, defineAsyncComponent, inject, useSlots } from 'vue'
+import { computed, defineAsyncComponent, inject } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazListKey } from './MazList.vue'
 
 export interface MazListItemProps {
@@ -46,7 +49,7 @@ export interface MazListItemProps {
    */
   open?: boolean
   /**
-   * Position of the disclosure chevron of a collapsible row
+   * Position of the disclosure chevron of a collapsible row: before the content, or at the very end of the row, after the actions
    * @values `'start' | 'end'`
    * @default 'start'
    */
@@ -63,11 +66,11 @@ export interface MazListItemProps {
   disabled?: boolean
   /**
    * Density of the row; inherited from the parent `MazList` when omitted
-   * @values `'sm' | 'md' | 'lg'`
+   * @values `'sm' | 'md' | 'lg' | 'xl'`
    */
   size?: MazListSize
   /**
-   * Class of the expanded content of a collapsible row (padding, background...)
+   * Class of the expanded content of a collapsible row, or of the content zone of a non-collapsible row (padding, background...)
    */
   contentClass?: HTMLAttributes['class']
   /**
@@ -108,24 +111,25 @@ const emits = defineEmits<{
 }>()
 
 defineSlots<{
-  /** Leading content: an icon, an avatar, a badge */
-  start: () => unknown
+  /** Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot */
+  'start-actions': () => unknown
+  /** Leading content: an icon, an avatar, a badge. Part of the clickable area, not interactive */
+  'start': () => unknown
   /** Replace the title */
-  title: () => unknown
+  'title': () => unknown
   /** Replace the subtitle */
-  subtitle: () => unknown
+  'subtitle': () => unknown
   /** Trailing content inside the row (counts, badges, a value): part of the clickable area, not interactive */
-  end: () => unknown
+  'end': () => unknown
   /** Interactive trailing content (buttons, switches, menus), outside of the clickable area */
-  actions: () => unknown
-  /** Expanded content of a collapsible row */
-  default: (props: { open: boolean }) => unknown
+  'actions': () => unknown
+  /** Expanded content of a collapsible row; on a non-collapsible row, a content zone always visible under the row, outside of the clickable area (a form, a description, a preview) */
+  'default': (props: { open: boolean }) => unknown
 }>()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const openModel = defineModel<boolean>('open', { default: false })
 
@@ -160,7 +164,12 @@ const linkAttrs = computed(() => {
       }
 })
 
+const { onLinkClick } = useExternalLinks()
+
 function onClick(event: MouseEvent) {
+  if (!disabled && isLink.value && !to)
+    onLinkClick(event, href, target)
+
   if (disabled) {
     event.preventDefault()
     return
@@ -174,7 +183,33 @@ const SIZE_CLASS = {
   sm: 'maz:min-h-9 maz:gap-2.5 maz:px-3 maz:py-1.5',
   md: 'maz:min-h-11 maz:gap-3 maz:px-3 maz:py-2',
   lg: 'maz:min-h-14 maz:gap-3 maz:px-4 maz:py-2.5',
+  xl: 'maz:min-h-16 maz:gap-4 maz:px-5 maz:py-3',
 } as const satisfies Record<MazListSize, string>
+
+/** The space between the edge of the row and the controls outside of its clickable area: the padding of the row */
+const EDGE_MARGIN = {
+  sm: { start: 'maz:ms-3', end: 'maz:me-3' },
+  md: { start: 'maz:ms-3', end: 'maz:me-3' },
+  lg: { start: 'maz:ms-4', end: 'maz:me-4' },
+  xl: { start: 'maz:ms-5', end: 'maz:me-5' },
+} as const satisfies Record<MazListSize, { start: string, end: string }>
+
+/** The classes keep the sizes of the default density, the style scales them with the active density */
+const SIZE_UNITS = {
+  sm: { height: 9, paddingBlock: 1.5 },
+  md: { height: 11, paddingBlock: 2 },
+  lg: { height: 14, paddingBlock: 2.5 },
+  xl: { height: 16, paddingBlock: 3 },
+} as const satisfies Record<MazListSize, { height: number, paddingBlock: number }>
+
+const sizeStyle = computed(() => {
+  const { height, paddingBlock } = SIZE_UNITS[resolvedSize.value]
+
+  return {
+    minHeight: `calc(var(--maz-space, 0.25rem) * ${height} * var(--maz-density-ratio, 1))`,
+    paddingBlock: `calc(var(--maz-space, 0.25rem) * ${paddingBlock} * var(--maz-density-ratio, 1))`,
+  }
+})
 
 const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.title) || hasSlotContent(slots.subtitle))
 </script>
@@ -189,17 +224,28 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
     }"
     role="listitem"
   >
-    <div class="m-list-item__row maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
+    <div class="m-list-item__row maz:group/list-row maz:relative maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
+      <!-- Above the stretched area of the main element, which comes after it -->
+      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="EDGE_MARGIN[resolvedSize].start">
+        <!-- @slot start-actions - Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot -->
+        <slot name="start-actions" />
+      </div>
+
+      <!-- Its `before` stretches the clickable area, the hover and the focus ring over the whole row, actions and chevron included -->
       <component
         :is="tag"
         v-bind="linkAttrs"
         class="m-list-item__main maz:flex maz:min-w-0 maz:flex-1 maz:items-center maz:text-start maz:text-foreground"
         :class="[
           SIZE_CLASS[resolvedSize],
-          isInteractive && 'maz:cursor-interactive maz:border-none maz:bg-transparent maz:no-underline maz:transition-colors maz:duration-150 maz:outline-none maz:hover:bg-foreground/3 maz:focus-visible:bg-foreground/5',
+          isInteractive && 'maz:cursor-interactive maz:border-none maz:bg-transparent maz:no-underline maz:outline-hidden',
+          isInteractive && 'maz:before:absolute maz:before:inset-0 maz:before:transition-colors maz:before:duration-fast',
+          isInteractive && 'maz:focus-visible:before:bg-foreground/5 maz:focus-visible:before:outline-(length:--maz-focus-ring-width,2px) maz:focus-visible:before:-outline-offset-2 maz:focus-visible:before:outline-(--maz-focus-ring-color,var(--maz-primary))',
+          isInteractive && !disabled && 'maz:group-hover/list-row:before:bg-foreground/3',
           disabled && 'maz:disabled-state',
           hasSlotContent($slots.actions) && 'maz:pe-2',
         ]"
+        :style="sizeStyle"
         :type="tag === 'button' ? 'button' : undefined"
         :disabled="tag === 'button' && disabled ? true : undefined"
         :aria-disabled="isLink && disabled ? true : undefined"
@@ -210,17 +256,17 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         <MazIcon
           v-if="collapsible && chevronPosition === 'start'"
           :icon="MazChevronRight"
-          class="m-list-item__chevron maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-200 maz:motion-reduce:transition-none"
+          class="m-list-item__chevron maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-normal maz:ease-spring maz:motion-reduce:transition-none"
           :class="{ 'maz:rotate-90': openModel }"
           aria-hidden="true"
         />
 
-        <span v-if="hasSlotContent($slots.start)" class="m-list-item__start maz:flex maz:flex-none maz:items-center">
-          <!-- @slot start - Leading content: an icon, an avatar, a badge -->
+        <span v-if="hasSlotContent($slots.start)" class="m-list-item__start maz:relative maz:flex maz:flex-none maz:items-center">
+          <!-- @slot start - Leading content: an icon, an avatar, a badge. Part of the clickable area, not interactive -->
           <slot name="start" />
         </span>
 
-        <span v-if="hasText" class="m-list-item__text maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
+        <span v-if="hasText" class="m-list-item__text maz:relative maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
           <span class="m-list-item__title maz:type-label" :class="!wrap && 'maz:truncate'">
             <!-- @slot title - Replace the title -->
             <slot name="title">{{ title }}</slot>
@@ -231,31 +277,39 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
           </span>
         </span>
 
-        <span v-if="hasSlotContent($slots.end)" class="m-list-item__end maz:flex maz:flex-none maz:items-center maz:gap-1.5 maz:text-body-sm maz:text-muted" :class="{ 'maz:ms-auto': !hasText }">
+        <span v-if="hasSlotContent($slots.end)" class="m-list-item__end maz:relative maz:flex maz:flex-none maz:items-center maz:gap-1.5 maz:text-body-sm maz:text-muted" :class="{ 'maz:ms-auto': !hasText }">
           <!-- @slot end - Trailing content inside the row (counts, badges, a value): part of the clickable area, not interactive -->
           <slot name="end" />
         </span>
-
-        <MazIcon
-          v-if="collapsible && chevronPosition === 'end'"
-          :icon="MazChevronRight"
-          class="m-list-item__chevron maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-200 maz:motion-reduce:transition-none"
-          :class="{ 'maz:rotate-90': openModel }"
-          aria-hidden="true"
-        />
       </component>
 
-      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:flex maz:flex-none maz:items-center maz:gap-2 maz:pe-3">
+      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:relative maz:me-3 maz:flex maz:flex-none maz:items-center maz:gap-2">
         <!-- @slot actions - Interactive trailing content (buttons, switches, menus), outside of the clickable area -->
         <slot name="actions" />
       </div>
+
+      <!-- Last in the row, after the actions: a click on it reaches the stretched area of the main element -->
+      <MazIcon
+        v-if="collapsible && chevronPosition === 'end'"
+        :icon="MazChevronRight"
+        class="m-list-item__chevron maz:pointer-events-none maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-normal maz:ease-spring maz:motion-reduce:transition-none"
+        :class="[
+          EDGE_MARGIN[resolvedSize].end,
+          { 'maz:rotate-90': openModel, 'maz:disabled-opacity': disabled },
+        ]"
+        aria-hidden="true"
+      />
     </div>
 
-    <MazExpandAnimation v-if="collapsible" :id="contentId" v-model="openModel" duration="200ms" :lazy>
+    <MazExpandAnimation v-if="collapsible" :id="contentId" v-model="openModel" duration="calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))" :lazy>
       <div class="m-list-item__content maz:bg-foreground/3" :class="contentClass ?? 'maz:px-3 maz:pt-1 maz:pb-3'">
         <!-- @slot default - Expanded content of a collapsible row -->
         <slot :open="openModel" />
       </div>
     </MazExpandAnimation>
+
+    <div v-else-if="hasSlotContent($slots.default)" class="m-list-item__content" :class="contentClass ?? 'maz:px-3 maz:pb-3'">
+      <slot :open="false" />
+    </div>
   </div>
 </template>

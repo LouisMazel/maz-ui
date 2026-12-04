@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { MazBtnProps } from '../MazBtn.vue'
 import type { MazDialogConfirmInternalProps } from '../MazDialogConfirm.vue'
-import { ref } from 'vue'
+import { ref, toRaw } from 'vue'
 
 export interface MazDialogConfirmState {
   id: string
@@ -22,23 +22,28 @@ export interface MazDialogConfirmButtonPromised extends Omit<MazBtnProps, 'type'
   response?: unknown
 }
 
+export interface MazDialogConfirmButtonOptions extends Omit<MazBtnProps, 'type'> {
+  text?: string
+  type?: 'accept' | 'reject'
+  response?: unknown
+  onClick?: () => unknown
+}
+
 export type MazDialogConfirmButton = MazDialogConfirmButtonPromised | MazDialogConfirmButtonAction
 
 export type MazDialogConfirmData = Omit<MazDialogConfirmInternalProps, 'identifier'>
 
 export const defaultData = {
   buttons: undefined,
-  acceptText: 'Confirm',
   hideAcceptButton: false,
   acceptProps: {
     color: 'success',
     type: 'accept',
     response: 'accept',
   } satisfies MazDialogConfirmButtonPromised,
-  rejectText: 'Cancel',
   hideRejectButton: false,
   rejectProps: {
-    color: 'destructive',
+    color: 'neutral',
     type: 'reject',
     response: 'reject',
   } satisfies MazDialogConfirmButtonPromised,
@@ -82,7 +87,7 @@ function responseDialog(type: 'accept' | 'reject', currentDialog: MazDialogConfi
   currentDialog.isActive = false
 
   setTimeout(() => {
-    removeDialogFromState(currentDialog.id)
+    dialogState.value = dialogState.value.filter(dialog => toRaw(dialog) !== toRaw(currentDialog))
   }, 500)
 
   return response

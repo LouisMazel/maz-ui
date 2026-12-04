@@ -14,7 +14,7 @@ describe('given MazAlert component', () => {
 
       expect(wrapper.classes()).toContain('--rounded-md')
       expect(wrapper.classes()).toContain('--bordered')
-      expect(wrapper.attributes('role')).toBe('alert')
+      expect(wrapper.attributes('role')).toBe('status')
     })
 
     it('then it applies color CSS variables for info', () => {
@@ -40,6 +40,38 @@ describe('given MazAlert component', () => {
     })
   })
 
+  describe('when its content is a single long line', () => {
+    it('then the content can shrink below its own width to let a truncated child truncate', () => {
+      const wrapper = mount(MazAlert, {
+        props: { title: 'Alert title' },
+        slots: { default: '<span class="truncate">A very long line</span>' },
+      })
+
+      expect(wrapper.get('.m-alert-body').classes()).toContain('maz:min-w-0')
+      expect(wrapper.get('.m-alert-body').element.parentElement?.classList).toContain('maz:min-w-0')
+    })
+  })
+
+  describe('when rendered with the neutral color', () => {
+    it.each(['soft', 'solid'] as const)('then the %s variant uses the foreground text and the divider border', (variant) => {
+      const wrapper = mount(MazAlert, {
+        props: { color: 'neutral', variant, title: 'Test' },
+      })
+
+      expect(wrapper.classes()).toContain('--neutral')
+      expect(wrapper.attributes('style')).toContain('--m-alert-border: var(--maz-divider)')
+      expect(wrapper.attributes('style')).toContain('--m-alert-color: var(--maz-neutral-foreground)')
+    })
+
+    it('then it has an icon', () => {
+      const wrapper = mount(MazAlert, {
+        props: { color: 'neutral', title: 'Test' },
+      })
+
+      expect(wrapper.find('.m-alert-icon').exists()).toBe(true)
+    })
+  })
+
   describe('when rendered with different colors', () => {
     it.each([
       'primary',
@@ -50,6 +82,7 @@ describe('given MazAlert component', () => {
       'warning',
       'destructive',
       'contrast',
+      'neutral',
     ] as MazAlertColor[])('then it applies the %s color CSS variables', (color) => {
       const wrapper = mount(MazAlert, {
         props: { color, title: 'Test' },

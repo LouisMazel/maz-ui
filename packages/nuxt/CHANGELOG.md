@@ -1,5 +1,104 @@
 # Change Log
 
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🚀 Features
+
+- **nuxt:** Opt-in cascade layer of the components and their styles in Tailwind classes ([#1780](https://github.com/LouisMazel/maz-ui/pull/1780))
+
+  With `css: { componentsLayer: true }`, the styles of the maz-ui components go in the `components` cascade layer: the utility classes of your app override them without `!`. It is off by default: the CSS of your app without layer would override the components too. See [Override the styles of the components](https://maz-ui.com/guide/tailwind#override-the-styles-of-the-components).
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+No relevant changes since last release
+
+## v5.9.0-beta.4 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)
+
+### 🩹 Fixes
+
+- **nuxt:** Inject the CSS of maz-ui before the Tailwind CSS of the app ([ae5c86077](https://github.com/LouisMazel/maz-ui/commit/ae5c86077))
+
+  With `@nuxtjs/tailwindcss`, `maz-ui/style.css`, `maz-ui/utilities.css` and `maz-ui/aos.css` were loaded after the CSS of the app, whatever the order of the modules: the components won over your Tailwind utilities (`<MazBtn class="hidden">` stayed visible).
+
+  They now always come first. A file that you list yourself in the `css` option of Nuxt keeps its place.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.3 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.2...v5.9.0-beta.3)
+
+No relevant changes since last release
+
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+No relevant changes since last release
+
+## v5.9.0-beta.1 (2026-11-28)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)
+
+### 🚀 Features
+
+- **nuxt:** Add the openExternal option ([f57c71bff](https://github.com/LouisMazel/maz-ui/commit/f57c71bff))
+
+  `mazUi: { openExternal: '~/utils/open-external' }` points to a file whose default export opens the external links outside of the WebView (Tauri, Electron), for every maz-ui component with a link.
+
+- **nuxt:** Add the motion option, rendered by the server ([9e4753c8d](https://github.com/LouisMazel/maz-ui/commit/9e4753c8d))
+
+  `mazUi.motion` (`'auto'`, `'reduced'`, `'full'`, or `{ scope: 'page' }`) gives the motion option to maz-ui, and the server renders its classes in `<html>`: no animation plays before the hydration.
+
+- **nuxt:** Add the density option, rendered by the server ([60505d620](https://github.com/LouisMazel/maz-ui/commit/60505d620))
+
+  `mazUi.density: 'compact'` makes the controls denser, the server renders its class in `<html>`.
+
+- **nuxt:** Add the vReveal directive ([cb5d04129](https://github.com/LouisMazel/maz-ui/commit/cb5d04129))
+
+  `mazUi: { directives: { vReveal: true } }` installs the directive. The `aos` option is deprecated.
+
+- **nuxt:** Add the vPress, vRipple, vMagnetic, vTilt and vDraw directives ([bdb929bc6](https://github.com/LouisMazel/maz-ui/commit/bdb929bc6))
+
+### 🩹 Fixes
+
+- **nuxt:** Auto-import only the composables of maz-ui, not the helpers exported next to them ([b011f0030](https://github.com/LouisMazel/maz-ui/commit/b011f0030))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.0 (2026-11-24)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.1...v5.9.0-beta.0)
+
+### 🚀 Features
+
+- **nuxt:** Auto-import useClipboard ([2470b09f8](https://github.com/LouisMazel/maz-ui/commit/2470b09f8))
+- **nuxt:** Add the vIntersect directive and the scroll composables options ([cb450b7d0](https://github.com/LouisMazel/maz-ui/commit/cb450b7d0))
+- **nuxt:** Add the useResizeObserver option ([570176706](https://github.com/LouisMazel/maz-ui/commit/570176706))
+- **nuxt:** Install maz-ui with the MazUi plugin and add the toast, dialog and aos options ([e9967eff8](https://github.com/LouisMazel/maz-ui/commit/e9967eff8))
+
+  `useToast`, `useDialog` and `useWait` are always auto-imported. Their global options go in `mazUi.toast` and `mazUi.dialog`, the animations on scroll in `mazUi.aos`.
+
+  `mazUi.plugins` is deprecated and removed in v6: it still works, with a warning at build time, and its options go to the new ones.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.8.1 (2026-11-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.0...v5.8.1)

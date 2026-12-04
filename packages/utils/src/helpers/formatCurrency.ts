@@ -4,9 +4,10 @@ export interface FilterCurrencyOptions extends Intl.NumberFormatOptions {
 
 const DEFAULT_OPTIONS: FilterCurrencyOptions = {
   style: 'currency',
-  minimumFractionDigits: 2,
   round: false,
 }
+
+const DEFAULT_MINIMUM_FRACTION_DIGITS = 2
 
 function getFormattedCurrency(number: number | string, locale: string, options: FilterCurrencyOptions) {
   let numberToFormat = +number
@@ -34,6 +35,10 @@ export function formatCurrency(number: number | string, locale: string, options:
   const options_: FilterCurrencyOptions = {
     ...DEFAULT_OPTIONS,
     ...options,
+  }
+
+  if (!('minimumFractionDigits' in options)) {
+    options_.minimumFractionDigits = Math.min(DEFAULT_MINIMUM_FRACTION_DIGITS, options.maximumFractionDigits ?? DEFAULT_MINIMUM_FRACTION_DIGITS)
   }
 
   validRequiredAttributes(number, locale, options_)
