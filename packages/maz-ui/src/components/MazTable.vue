@@ -333,6 +333,10 @@ import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazBtn from './MazBtn.vue'
+import MazTableCell from './MazTableCell.vue'
+import MazTableRowComponent from './MazTableRow.vue'
+import MazTableTitle from './MazTableTitle.vue'
 
 const {
   tableClass,
@@ -409,14 +413,10 @@ const expandedModel = defineModel<(string | number)[]>('expanded', { default: ()
 
 const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazRoundedSize }>('MazTable', { size: 'md', roundedSize: 'md' })
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazCheckbox = defineAsyncComponent(() => import('./MazCheckbox.vue'))
 const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 const MazLoadingBar = defineAsyncComponent(() => import('./MazLoadingBar.vue'))
 const MazSelect = defineAsyncComponent(() => import('./MazSelect.vue'))
-const MazTableCell = defineAsyncComponent(() => import('./MazTableCell.vue'))
-const MazTableRowComponent = defineAsyncComponent(() => import('./MazTableRow.vue'))
-const MazTableTitle = defineAsyncComponent(() => import('./MazTableTitle.vue'))
 
 const { t } = useTranslations()
 /* eslint-disable complexity */
@@ -1001,7 +1001,7 @@ onBeforeMount(() => {
                       <div v-if="header.sortable ?? sortable" class="m-table-sort-icon-wrapper maz:size-4">
                         <MazArrowUp
                           aria-hidden="true"
-                          class="m-table-sort-icon maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
+                          class="m-table-sort-icon maz:transition-transform maz:duration-normal maz:ease-out"
                           :class="columnIndex === sortedColumnIndex
                             ? ['--sorted maz:block maz:text-foreground', sortType === 'DESC' ? '--up maz:rotate-0' : '', sortType === 'ASC' ? '--down maz:rotate-180' : '']
                             : 'maz:hidden maz:text-muted maz:group-hover:block'"
@@ -1059,7 +1059,7 @@ onBeforeMount(() => {
                       :aria-label="t('aria.rowDetails')"
                       @click.stop="toggleExpanded(row, rowIndex)"
                     >
-                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon maz:transition-transform maz:duration-(--duration-fast) maz:ease-out maz:motion-reduce:transition-none" :class="{ '--open maz:rotate-90': isExpanded(row, rowIndex) }" aria-hidden="true" />
+                      <MazIcon :icon="MazChevronRight" class="m-table-expand-icon maz:transition-transform maz:duration-fast maz:ease-out maz:motion-reduce:transition-none" :class="{ '--open maz:rotate-90': isExpanded(row, rowIndex) }" aria-hidden="true" />
                     </button>
                   </MazTableCell>
                   <MazTableCell v-if="isSelectable" class="m-table-select-column maz:w-[2.9rem]">

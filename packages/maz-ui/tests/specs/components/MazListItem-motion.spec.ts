@@ -8,7 +8,7 @@ describe('given a clickable list item', () => {
       const classes = wrapper.get('.m-list-item__main').classes()
 
       expect(classes).toContain('maz:focus-visible:before:-outline-offset-2')
-      expect(classes).toContain('maz:before:duration-(--duration-fast)')
+      expect(classes).toContain('maz:before:duration-fast')
       expect(classes).not.toContain('maz:duration-150')
     })
   })
@@ -22,7 +22,7 @@ describe('given a collapsible list item', () => {
       await wrapper.vm.$nextTick()
       const classes = wrapper.get('.m-list-item__chevron').classes()
 
-      expect(classes).toContain('maz:duration-(--duration-normal)')
+      expect(classes).toContain('maz:duration-normal')
       expect(classes).toContain('maz:ease-spring')
       expect(classes).toContain('maz:rotate-90')
     })

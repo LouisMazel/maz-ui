@@ -173,6 +173,13 @@ export async function renderHead(request: Request) {
 - `renderThemeHead(head)` renders these tags as HTML. `getThemeHeadTags(head)` returns them in the format of unhead (`useHead`).
 - `resolveThemeContext(options)` returns the same context without the tags, in the browser or on the server.
 - `options.preset` accepts the name of a built-in preset or a preset object. A name loads the preset on demand: pass the object to the client plugin to avoid a flash before it is loaded.
+- In the browser, the plugin keeps the `<style>` rendered by the server when its CSS is the same: the page is not restyled at startup.
+
+## Strict Content Security Policy
+
+In the browser, the CSS of the theme goes in a stylesheet adopted by the document (`document.adoptedStyleSheets`): a strict CSP allows it, `style-src` needs no `'unsafe-inline'`.
+
+With server rendering, the `<style>` of the theme and the blocking `<script>` of the color mode are inline tags of the `<head>`: give them the nonce of your CSP.
 
 ## Animated theme switch
 

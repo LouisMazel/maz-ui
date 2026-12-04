@@ -8,11 +8,12 @@ import type { MazBackdropProps } from './MazBackdrop.vue'
 
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, nextTick, ref, useAttrs, watch } from 'vue'
+import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazBackdrop from './MazBackdrop.vue'
+import MazBtn from './MazBtn.vue'
 
 defineOptions({
   name: 'MazDialog',
@@ -42,8 +43,6 @@ const emit = defineEmits<{
   /** emitted when modal is open or close */
   'update:model-value': [value: boolean]
 }>()
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 export interface DialogProps {
   /** @model Modal's model value */

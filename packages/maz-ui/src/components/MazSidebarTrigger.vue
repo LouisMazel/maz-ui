@@ -14,7 +14,7 @@ const isFloating = computed(() => sidebar.variant.value === 'floating')
 <template>
   <button
     type="button"
-    class="m-sidebar-trigger m-reset-css maz:cursor-interactive maz:flex-center maz:rounded-md maz:bg-transparent maz:text-foreground maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:ease-in-out maz:hover:bg-foreground/5 maz:motion-reduce:transition-none"
+    class="m-sidebar-trigger m-reset-css maz:cursor-interactive maz:flex-center maz:rounded-md maz:bg-transparent maz:text-foreground maz:focus-ring maz:transition-colors maz:duration-fast maz:ease-in-out maz:hover:bg-foreground/5 maz:motion-reduce:transition-none"
     :class="isRail ? 'maz:mx-auto maz:flex maz:p-0.5' : ['maz:inline-flex', isFloating ? 'maz:p-1' : 'maz:p-2']"
     :aria-expanded="sidebar.open.value"
     :aria-controls="sidebar.id.value"

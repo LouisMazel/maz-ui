@@ -10,6 +10,7 @@ import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazIcon from './MazIcon.vue'
 import { getColor } from './types.ts'
 
 export interface MazBtnProps {
@@ -189,7 +190,6 @@ const isOutlined = computed(() => variant.value ? variant.value === 'outline' : 
 const isPastel = computed(() => variant.value ? variant.value === 'soft' : pastel)
 const isGhost = computed(() => variant.value === 'ghost')
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazSpinner = defineAsyncComponent(() => import('./MazSpinner.vue'))
 const MazDrawnIcon = defineAsyncComponent(() => import('./MazDrawnIcon.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))

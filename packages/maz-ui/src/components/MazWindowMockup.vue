@@ -7,6 +7,7 @@ import { useTranslations } from '@maz-ui/translations/composables/useTranslation
 import { computed, defineAsyncComponent } from 'vue'
 import { useClipboard } from '../composables/useClipboard.ts'
 import { vTooltip } from '../directives/vTooltip.ts'
+import MazBtn from './MazBtn.vue'
 
 export type MazWindowMockupVariant = 'browser' | 'terminal' | 'editor'
 
@@ -93,8 +94,6 @@ const { t } = useTranslations()
 
 const copyUrlLabel = computed(() => translations?.copyUrlToClipboard ?? t('windowMockup.copyUrlToClipboard'))
 const urlCopiedLabel = computed(() => translations?.urlCopiedToClipboard ?? t('windowMockup.urlCopiedToClipboard'))
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const MazCodeHighlight = defineAsyncComponent(() => import('./MazCodeHighlight.vue'))
 

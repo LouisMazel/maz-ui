@@ -3,12 +3,13 @@ import type { CSSProperties, HTMLAttributes } from 'vue'
 
 import type { MazIconLike } from '../composables/index.ts'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { useMazIconProps } from '../composables/index.ts'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { resolveColor, resolveColorForeground, shiftColorLightness } from '../utils/freeColor.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazIcon from './MazIcon.vue'
 
 export type MazTimelineColor = Exclude<MazColor, 'transparent'>
 export type MazTimelineDirection = 'horizontal' | 'vertical' | 'auto'
@@ -152,8 +153,6 @@ const emit = defineEmits<{
 }>()
 
 const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazTimelineRoundedSize }>('MazTimeline', { size: 'md', roundedSize: 'md' })
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const slots = useReactiveSlots()
 const instanceId = useId()

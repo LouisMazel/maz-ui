@@ -195,11 +195,11 @@ const barAttrs = computed(() => ({
       <span
         v-for="(part, index) in parts"
         :key="index"
-        class="m-progress-bar__part maz:duration-slow maz:h-full maz:min-w-0 maz:transition-[flex-grow] maz:ease-out maz:motion-reduce:transition-none"
+        class="m-progress-bar__part maz:h-full maz:min-w-0 maz:transition-[flex-grow] maz:duration-slow maz:ease-out maz:motion-reduce:transition-none"
         :class="gap && ROUNDED_CLASS[roundedSize]"
         :style="{ flex: `${part.width} 1 0%`, backgroundColor: part.color }"
       />
-      <span v-if="empty > 0.01" class="m-progress-bar__rest maz:duration-slow maz:min-w-0 maz:transition-[flex-grow] maz:ease-out maz:motion-reduce:transition-none" :style="{ flex: `${empty} 1 0%` }" />
+      <span v-if="empty > 0.01" class="m-progress-bar__rest maz:min-w-0 maz:transition-[flex-grow] maz:duration-slow maz:ease-out maz:motion-reduce:transition-none" :style="{ flex: `${empty} 1 0%` }" />
     </div>
     <span class="m-progress-bar__aside maz:inline-flex maz:shrink-0 maz:justify-end maz:text-sm maz:text-muted" :class="{ 'maz:min-w-[3ch]': showValue }" aria-hidden="true">
       <MazDrawnIcon v-if="check && isComplete" name="check" :duration="animated ? undefined : '0s'" class="maz:text-success" />
@@ -221,11 +221,11 @@ const barAttrs = computed(() => ({
       <span
         v-for="(part, index) in parts"
         :key="index"
-        class="m-progress-bar__part maz:duration-slow maz:h-full maz:min-w-0 maz:transition-[flex-grow] maz:ease-out maz:motion-reduce:transition-none"
+        class="m-progress-bar__part maz:h-full maz:min-w-0 maz:transition-[flex-grow] maz:duration-slow maz:ease-out maz:motion-reduce:transition-none"
         :class="gap && ROUNDED_CLASS[roundedSize]"
         :style="{ flex: `${part.width} 1 0%`, backgroundColor: part.color }"
       />
-      <span v-if="empty > 0.01" class="m-progress-bar__rest maz:duration-slow maz:min-w-0 maz:transition-[flex-grow] maz:ease-out maz:motion-reduce:transition-none" :style="{ flex: `${empty} 1 0%` }" />
+      <span v-if="empty > 0.01" class="m-progress-bar__rest maz:min-w-0 maz:transition-[flex-grow] maz:duration-slow maz:ease-out maz:motion-reduce:transition-none" :style="{ flex: `${empty} 1 0%` }" />
     </template>
   </div>
 </template>

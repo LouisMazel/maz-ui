@@ -4,10 +4,12 @@ import type { MazDrawnIconName } from './MazDrawnIcon.vue'
 import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazIconString } from './types.ts'
 import { MazExclamationTriangle } from '@maz-ui/icons/lazy/MazExclamationTriangle'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
+import MazExpandAnimation from './MazExpandAnimation.vue'
+import MazIcon from './MazIcon.vue'
 
 const {
   modelValue,
@@ -68,9 +70,6 @@ export interface MazStepperProps {
    */
   animated?: boolean
 }
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
 const roundStepBgColor = computed(() => `var(--maz-${color})`)
 const roundStepBorderColor = computed(() => color === 'neutral' ? 'var(--maz-divider)' : 'transparent')
@@ -239,7 +238,7 @@ function isLastStep(step: number): boolean {
         :aria-expanded="isStepOpen(step) ? 'true' : 'false'"
         :aria-controls="getContentId(step)"
         :disabled="isStepDisabled(step)"
-        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:select-text"
+        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:focus-ring maz:transition-colors maz:duration-fast maz:select-text"
         :class="[
           {
             '--is-current-step maz:cursor-default': step === currentStep || allStepsOpened,

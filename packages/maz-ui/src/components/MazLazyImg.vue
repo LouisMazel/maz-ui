@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from 'vue'
 import type { VLazyImgOptions } from '../directives/vLazyImg.ts'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 
 import { vLazyImg } from '../directives/vLazyImg.ts'
+import MazSpinner from './MazSpinner.vue'
 
 interface Source {
   srcset?: string
@@ -37,8 +38,6 @@ const emits = defineEmits<{
   /** Emitted when the image is in error */
   (name: 'error', el: Element): void
 }>()
-
-const MazSpinner = defineAsyncComponent(() => import('./MazSpinner.vue'))
 
 export interface MazLazyImgProps {
   /** The style of the component */

@@ -11,7 +11,7 @@ import type { MazSizeUnit } from './types.ts'
 
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
@@ -20,6 +20,7 @@ import { useScaleBackground } from '../utils/scaleBackground.ts'
 import { readTranslate, useSheetDrag } from '../utils/sheetDrag.ts'
 import { CLOSE_DISTANCE, resolveSnapPoints, resolveSnapTarget, shouldDismiss } from '../utils/sheetSnap.ts'
 import MazBackdrop from './MazBackdrop.vue'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 
 export interface BottomSheetProps {
@@ -109,8 +110,6 @@ const emits = defineEmits<{
   /** Emitted when the sheet rests at another snap point (`v-model:snap`) */
   'update:snap': [value: SheetSnapPoint]
 }>()
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const attrs = useAttrs()
 const slots = useReactiveSlots()

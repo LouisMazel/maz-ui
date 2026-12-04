@@ -2,10 +2,11 @@
 import type { VNode } from 'vue'
 import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { isFreeColor, resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazIcon from './MazIcon.vue'
 import { getColor } from './types.ts'
 
 export type MazIndicatorPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
@@ -116,8 +117,6 @@ const slots = useReactiveSlots(definedSlots)
 const isWrapper = computed(() => hasSlotContent(slots.default))
 
 const isPlaced = computed(() => isWrapper.value || attached)
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const isDot = computed(() => !icon && (content === undefined || content === null || content === ''))
 

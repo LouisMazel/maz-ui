@@ -16,9 +16,11 @@ import { onAutofillSync, readInitialAutofillValue } from '../utils/autofillSync.
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS, SIZE_TEXT_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
 import MazDrawnIcon from './MazDrawnIcon.vue'
 import MazFieldMessage from './MazField/MazFieldMessage.vue'
 import { getFieldFocusColor, useFieldState } from './MazField/useFieldState.ts'
+import MazIcon from './MazIcon.vue'
 
 export type MazInputValue = string | number | null | undefined | boolean
 
@@ -343,8 +345,6 @@ const attrs = useAttrs()
 const { shouldReduceMotion } = useReducedMotion()
 const { t } = useTranslations()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazSpinner = defineAsyncComponent(() => import('./MazSpinner.vue'))
 
 const { iconProps: startIconProps } = useMazIconProps(() => startIcon)

@@ -57,6 +57,7 @@ import { useInjectStrict } from '../composables/useInjectStrict.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazSidebarKey } from './MazSidebar.vue'
 import { mazSidebarMenuKey } from './MazSidebarMenu.vue'
 
@@ -85,7 +86,6 @@ function onClick(event: MouseEvent) {
   emits('click', event)
 }
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazBadge = defineAsyncComponent(() => import('./MazBadge.vue'))
 const MazIndicator = defineAsyncComponent(() => import('./MazIndicator.vue'))
 
@@ -232,7 +232,7 @@ const stateClass = computed(() => {
     :is="tag"
     ref="button"
     v-tooltip="tooltipBinding"
-    class="m-sidebar-menu-btn m-reset-css maz:relative maz:flex maz:w-full maz:items-center maz:gap-2 maz:rounded-md maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-var(--maz-sidebar-inset,0rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:no-underline maz:focus-ring maz:transition-colors maz:duration-(--duration-fast) maz:ease-in-out maz:disabled:cursor-not-allowed maz:disabled:disabled-opacity maz:motion-reduce:transition-none"
+    class="m-sidebar-menu-btn m-reset-css maz:relative maz:flex maz:w-full maz:items-center maz:gap-2 maz:rounded-md maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-var(--maz-sidebar-inset,0rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:no-underline maz:focus-ring maz:transition-colors maz:duration-fast maz:ease-in-out maz:disabled:cursor-not-allowed maz:disabled:disabled-opacity maz:motion-reduce:transition-none"
     :class="[
       SIZE_CLASS[size],
       stateClass,
@@ -265,7 +265,7 @@ const stateClass = computed(() => {
     </span>
 
     <span
-      class="m-sidebar-menu-btn__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-(--duration-fast) maz:motion-reduce:transition-none"
+      class="m-sidebar-menu-btn__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-fast maz:motion-reduce:transition-none"
       :class="isIconCollapsed ? 'maz:-translate-x-2 maz:opacity-0 maz:rtl:translate-x-2' : 'maz:opacity-100'"
       :aria-hidden="isIconCollapsed || undefined"
     >
