@@ -319,7 +319,7 @@ function toggleCollapse() {
       -->
       <slot name="footer" />
     </div>
-    <div v-if="hasSlotContent(slots.actions) && galleryOptions.images" class="m-card__actions maz:absolute maz:top-0 maz:left-0 maz:z-2 maz:flex maz:p-2">
+    <div v-if="hasSlotContent(slots.actions) && galleryOptions.images" class="m-card__actions maz:absolute maz:top-0 maz:left-0 maz:z-2 maz:flex maz:p-2 maz:*:not-last:me-2">
       <!--
         @slot actions - The actions of the image gallery (only if gallery is displayed)
       -->
