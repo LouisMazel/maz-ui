@@ -48,7 +48,7 @@ provide(mazSidebarMenuKey, {
   hasPill: computed(() => isReady.value && !!activeElement.value),
 })
 
-const PILL_CLASS = 'maz:before:pointer-events-none maz:before:absolute maz:before:start-0 maz:before:top-0 maz:before:h-[var(--m-pill-height,0)] maz:before:w-[var(--m-pill-width,0)] maz:before:rounded-md maz:before:opacity-[var(--m-pill-opacity,0)] maz:before:transition-[transform,block-size,opacity] maz:before:duration-[var(--m-pill-duration,0s)] maz:before:ease-[var(--m-pill-easing,ease-out)] maz:before:transform-[var(--m-pill-transform,none)] maz:before:content-[\'\']'
+const PILL_CLASS = 'maz:before:pointer-events-none maz:before:absolute maz:before:start-0 maz:before:top-0 maz:before:h-[var(--m-pill-height,0)] maz:before:w-[var(--m-pill-width,0)] maz:before:rounded-md maz:before:opacity-[var(--m-pill-opacity,0)] maz:before:transition-[transform,block-size,opacity] maz:before:duration-[var(--m-pill-duration,0s)] maz:before:ease-[var(--m-pill-easing,ease-out)] maz:before:transform-[var(--m-pill-transform,none)]'
 
 /** The pill is a pseudo-element: the list keeps only its items */
 const pillStyle = computed(() => ({
