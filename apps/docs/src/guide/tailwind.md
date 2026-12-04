@@ -89,7 +89,7 @@ CSS without layer wins over every layer. So with `componentsLayer: true`, a glob
 
 The maz-ui library compiles its own utilities with an internal `prefix(maz)`, and its documentation site does the same. That prefix never applies to your project: in your code, write `bg-primary`, `flex`, `tab-m:grid`, without `maz:`.
 
-The utilities used inside the components ship precompiled in `maz-ui/style.css`, prefixed, so they never conflict with yours.
+The utilities used inside the components ship precompiled in `maz-ui/style.css`, prefixed, so they never conflict with yours. The build gives them short names (`maz:flex` becomes `maz:a`), the same from one version to the next. They are internal: never target them in your CSS nor in your tests, use the `m-*` classes of the components.
 
 ### Granular entries
 
