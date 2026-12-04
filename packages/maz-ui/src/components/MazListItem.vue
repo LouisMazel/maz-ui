@@ -8,6 +8,7 @@ import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazListKey } from './MazList.vue'
 
 export interface MazListItemProps {
@@ -126,7 +127,6 @@ defineSlots<{
   'default': (props: { open: boolean }) => unknown
 }>()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
 const slots = useReactiveSlots()

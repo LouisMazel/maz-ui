@@ -11,6 +11,7 @@ import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { createLazyTooltipDirective } from '../utils/lazyTooltip.ts'
 import { resolveMazIconProps } from '../utils/resolveMazIconProps.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazIcon from './MazIcon.vue'
 import { getColor } from './types.ts'
 
 export type MazSegmentedValue = string | number | boolean
@@ -146,7 +147,6 @@ defineSlots<{
   }) => unknown
 }>()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazBadge = defineAsyncComponent(() => import('./MazBadge.vue'))
 
 const vTooltip = createLazyTooltipDirective()

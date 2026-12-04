@@ -8,6 +8,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { useResizeObserver } from '../composables/useResizeObserver.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 
 const {
@@ -20,7 +21,6 @@ const {
   dragScroll = false,
 } = defineProps<MazCarouselProps>()
 
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 
 export interface MazCarouselProps {

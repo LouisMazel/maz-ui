@@ -6,6 +6,7 @@ import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useIntersectionObserver } from '../composables/useIntersectionObserver.ts'
 import { shiftColorLightness } from '../utils/freeColor.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazAnimatedCounter from './MazAnimatedCounter.vue'
 
 export interface MazCircularProgressBarProps {
   /**
@@ -126,7 +127,6 @@ const {
   roll = false,
 } = defineProps<MazCircularProgressBarProps>()
 
-const MazAnimatedCounter = defineAsyncComponent(() => import('./MazAnimatedCounter.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 const MazDrawnIcon = defineAsyncComponent(() => import('./MazDrawnIcon.vue'))
 

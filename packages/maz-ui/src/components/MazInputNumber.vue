@@ -6,12 +6,13 @@ import { MazMinus } from '@maz-ui/icons/raw/MazMinus'
 import { MazPlus } from '@maz-ui/icons/raw/MazPlus'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { throttle } from '@maz-ui/utils/helpers/throttle'
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useInstanceUniqId } from '../composables/index.ts'
 import { provideInnerFieldsWithoutTopLabel, useFieldTopLabel, useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { SIZE_TEXT_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 import MazInput from './MazInput.vue'
 
@@ -200,8 +201,6 @@ export interface MazInputNumberProps {
    */
   animated?: boolean
 }
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const currentValue = computed({
   get: () => modelValue,

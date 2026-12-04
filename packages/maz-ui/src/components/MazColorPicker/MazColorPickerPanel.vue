@@ -2,9 +2,11 @@
 import type { Hsva, Rgba } from './color.ts'
 import { MazCheck } from '@maz-ui/icons/lazy/MazCheck'
 import { MazEyeDropper } from '@maz-ui/icons/lazy/MazEyeDropper'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../../composables/useReducedMotion.ts'
 import { readMotionDuration, readMotionEasing } from '../../utils/motionTokens.ts'
+import MazBtn from '../MazBtn.vue'
+import MazIcon from '../MazIcon.vue'
 import { formatColor, getLuminance, hsvToRgb, resolveCssColor } from './color.ts'
 
 export interface MazColorPickerPanelLabels {
@@ -30,9 +32,6 @@ const emits = defineEmits<{
   /** Emitted when the user picks a color with the screen eye dropper */
   pick: [value: Rgba]
 }>()
-
-const MazBtn = defineAsyncComponent(() => import('../MazBtn.vue'))
-const MazIcon = defineAsyncComponent(() => import('../MazIcon.vue'))
 
 const hsva = defineModel<Hsva>({ required: true })
 

@@ -5,13 +5,14 @@ import type { MazIconProps, MazIconValue } from './MazIcon.vue'
 import type { MazColor } from './types.ts'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useReducedMotion } from '../composables/useReducedMotion.ts'
 import { readMotionDuration, readMotionEasing } from '../utils/motionTokens.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
 import MazDrawnIcon from './MazDrawnIcon.vue'
+import MazIcon from './MazIcon.vue'
 
 export type MazAlertColor = Exclude<MazColor, 'transparent'>
 export type MazAlertRoundedSize = 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
@@ -172,8 +173,6 @@ function dismiss() {
 const computedRole = computed(() => role ?? (color === 'destructive' || color === 'warning' ? 'alert' : 'status'))
 
 const { roundedSize } = useGlobalConfig<{ roundedSize: MazAlertRoundedSize }>('MazAlert', { roundedSize: 'md' })
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const slots = useReactiveSlots()
 const instanceId = useId()
