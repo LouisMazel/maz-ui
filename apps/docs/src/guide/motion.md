@@ -51,7 +51,7 @@ Use them in your CSS and with Tailwind:
 ```
 
 ```html
-<div class="transition-transform duration-(--duration-normal) ease-spring">...</div>
+<div class="transition-transform duration-normal ease-spring">...</div>
 ```
 
 The Tailwind durations already include `--maz-motion-scale`. Change the values in your preset: see [Foundation tokens](./../ecosystem/themes.md#foundation).

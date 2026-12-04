@@ -75,12 +75,12 @@ const spinnerStyle = computed<CSSProperties>(() => {
     :style="spinnerStyle"
   >
     <template v-if="variant === 'dots'">
-      <circle v-for="index in 3" :key="index" class="m-spinner__shape" :style="{ '--m-spinner-index': index - 1 }" :cx="9 + (index - 1) * 16" cy="25" r="5" />
+      <circle v-for="index in 3" :key="index" class="m-spinner__shape maz:origin-center maz:transform-fill" :style="{ '--m-spinner-index': index - 1 }" :cx="9 + (index - 1) * 16" cy="25" r="5" />
     </template>
     <template v-else-if="variant === 'bars'">
-      <rect v-for="index in 4" :key="index" class="m-spinner__shape" :style="{ '--m-spinner-index': index - 1 }" :x="6 + (index - 1) * 10.5" y="9" width="5" height="32" rx="2.5" />
+      <rect v-for="index in 4" :key="index" class="m-spinner__shape maz:origin-center maz:transform-fill" :style="{ '--m-spinner-index': index - 1 }" :x="6 + (index - 1) * 10.5" y="9" width="5" height="32" rx="2.5" />
     </template>
-    <circle v-else-if="variant === 'pulse'" class="m-spinner__shape" cx="25" cy="25" r="20" />
+    <circle v-else-if="variant === 'pulse'" class="m-spinner__shape maz:origin-center maz:transform-fill" cx="25" cy="25" r="20" />
     <path
       v-else
       d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z"
@@ -96,8 +96,6 @@ const spinnerStyle = computed<CSSProperties>(() => {
   animation-timing-function: var(--maz-easing-in-out, ease-in-out);
   animation-iteration-count: infinite;
   animation-delay: calc(var(--m-spinner-index, 0) * var(--m-spinner-loop) * 0.12);
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
 .m-spinner--dots .m-spinner__shape {

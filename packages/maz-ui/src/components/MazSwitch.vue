@@ -122,8 +122,8 @@ function onFocus(event: FocusEvent) {
 <template>
   <label
     :for="instanceId"
-    class="m-switch m-reset-css maz:relative maz:inline-flex maz:cursor-interactive maz:items-center maz:gap-2 maz:align-top"
-    :class="[{ '--is-disabled': disabled, 'maz:disabled-cursor': disabled }, classProp]"
+    class="m-switch m-reset-css maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top"
+    :class="[{ '--is-disabled': disabled, 'maz:disabled-state': disabled, 'maz:cursor-interactive': !disabled }, classProp]"
     :style="[style, { '--switch-color': bgColorClassVar, '--switch-foreground': fgColorClassVar, '--switch-height': SWITCH_HEIGHT[size] }]"
   >
     <input
@@ -135,12 +135,12 @@ function onFocus(event: FocusEvent) {
       :checked="modelValue"
       :aria-label="$attrs['aria-label'] as string ?? label"
       :disabled="disabled"
-      class="m-switch__input maz:absolute maz:outline-hidden"
+      class="m-switch__input maz:peer maz:absolute maz:inset-s-[-624.9375rem] maz:outline-hidden"
       @change="emit"
       @blur="onBlur"
       @focus="onFocus"
     >
-    <span class="m-switch__toggle maz:relative" />
+    <span class="m-switch__toggle maz:relative maz:h-(--switch-height) maz:w-[calc(var(--switch-height)*2)] maz:before:absolute maz:before:inset-0 maz:before:rounded-full maz:before:border maz:before:border-solid maz:before:border-transparent maz:before:bg-(--m-switch-track) maz:before:content-[''] maz:peer-checked:before:border-(--switch-color) maz:peer-checked:before:bg-(--switch-color) maz:after:absolute maz:after:inset-s-0.5 maz:after:top-0.5 maz:after:h-(--m-switch-thumb-block) maz:after:w-(--m-switch-thumb-inline) maz:after:rounded-full maz:after:content-['']" />
 
     <span v-if="hasSlotContent($slots.default) || label || hint" class="m-switch__text maz:flex maz:flex-col maz:gap-0">
       <!--
@@ -170,10 +170,6 @@ function onFocus(event: FocusEvent) {
 <style>
 @reference "../tailwindcss/tailwind.css";
 
-.m-switch.--is-disabled {
-  @apply maz:disabled-opacity;
-}
-
 .m-switch__input:focus-visible + .m-switch__toggle::before {
   outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
   outline-offset: var(--maz-focus-ring-offset, 2px);
@@ -188,11 +184,6 @@ function onFocus(event: FocusEvent) {
     translate: var(--m-switch-travel) 0;
     transform-origin: 100% 50%;
     background-color: var(--switch-foreground);
-  }
-
-  &::before {
-    border-color: var(--switch-color);
-    background-color: var(--switch-color);
   }
 }
 
@@ -212,9 +203,6 @@ function onFocus(event: FocusEvent) {
 }
 
 .m-switch__toggle {
-  inline-size: calc(var(--switch-height) * 2);
-  block-size: var(--switch-height);
-
   /* A pill thumb wider than tall, like the iOS and macOS switches: it travels the width of the track minus its own */
   --m-switch-thumb-block: calc(var(--switch-height) - 0.25rem);
   --m-switch-thumb-inline: calc(var(--m-switch-thumb-block) * 1.4);
@@ -230,29 +218,13 @@ function onFocus(event: FocusEvent) {
   }
 
   &::before {
-    content: '';
     transition:
       background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
       border-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
       box-shadow calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-
-    @apply maz:absolute maz:inset-0 maz:rounded-full;
-    @apply maz:border maz:border-solid;
-
-    /* Translucent foreground so the track stays visible on any background, in both modes */
-    border-color: transparent;
-    background-color: var(--m-switch-track);
   }
 
   &::after {
-    content: '';
-
-    @apply maz:absolute maz:rounded-full;
-
-    inset-block-start: 0.125rem;
-    inset-inline-start: 0.125rem;
-    inline-size: var(--m-switch-thumb-inline);
-    block-size: var(--m-switch-thumb-block);
     background-color: var(--m-switch-thumb);
     box-shadow: 0 1px 3px 0 hsl(0deg 0% 0% / 25%);
     translate: 0 0;
@@ -264,9 +236,5 @@ function onFocus(event: FocusEvent) {
         var(--maz-easing-spring, cubic-bezier(0.22, 1, 0.36, 1)),
       background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
   }
-}
-
-.m-switch__input {
-  inset-inline-start: -9999px;
 }
 </style>

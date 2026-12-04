@@ -155,6 +155,15 @@ watch(wrapperRef, (element) => {
 
 onBeforeUnmount(() => clearTimeout(enterTimer))
 
+function itemStateClass(option: Option, index: number) {
+  const selected = isSelected(option)
+
+  return [
+    selected ? 'maz:font-semibold maz:text-foreground' : isEmptyValue?.(option) && 'maz:text-muted',
+    selected && highlightedId.value !== getOptionId(index) ? 'maz:bg-foreground/6' : 'maz:bg-transparent',
+  ]
+}
+
 function getItemFromEvent(event: Event) {
   return (event.target as HTMLElement | null)?.closest<HTMLElement>(ITEM_SELECTOR) ?? null
 }
@@ -255,7 +264,7 @@ defineExpose({
     @slot No results slot - Displayed when there is no option
   -->
   <slot v-if="options.length <= 0" name="no-results">
-    <span class="m-select-list__no-results" role="status">
+    <span class="m-select-list__no-results maz:flex maz:flex-center maz:items-center maz:gap-2 maz:p-4 maz:text-muted" role="status">
       <MazNoSymbol class="maz:size-5 maz:shrink-0" aria-hidden="true" />
       <span>{{ t('aria.noResults') }}</span>
     </span>
@@ -265,7 +274,7 @@ defineExpose({
     v-else
     :id
     ref="wrapper"
-    class="m-select-list__scroll-wrapper"
+    class="m-select-list__scroll-wrapper maz:relative maz:flex maz:flex-1 maz:scrollbar-themed maz:flex-col maz:gap-(--maz-menu-gap,0.25rem) maz:overflow-auto maz:p-(--maz-menu-padding,0.5rem)"
     :class="{ '--entering': isEntering }"
     tabindex="-1"
     role="listbox"
@@ -276,11 +285,11 @@ defineExpose({
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
-    <span class="m-select-list__highlight" role="presentation" aria-hidden="true" :style="highlightStyle" />
+    <span class="m-select-list__highlight maz:pointer-events-none maz:absolute maz:top-0 maz:left-0 maz:rounded-md maz:bg-surface-600 maz:will-change-transform maz:dark:bg-surface-400" role="presentation" aria-hidden="true" :style="highlightStyle" />
 
     <template v-for="(option, i) in options" :key="i">
       <slot v-if="option.label && option.isOptGroup" name="optgroup" :label="String(option.label)">
-        <span class="m-select-list-optgroup" role="presentation">
+        <span class="m-select-list-optgroup maz:flex-none maz:p-0.5 maz:text-start maz:text-[0.875em] maz:text-muted" role="presentation">
           {{ option.label }}
         </span>
       </slot>
@@ -292,7 +301,7 @@ defineExpose({
         role="option"
         :aria-selected="isSelected(option) ? 'true' : 'false'"
         :tabindex="multiple || virtualFocus ? -1 : 0"
-        class="m-select-list-item maz-custom maz:flex-none"
+        class="m-select-list-item maz-custom maz:relative maz:flex maz:w-full maz:flex-none maz:cursor-interactive maz:items-center maz:gap-3 maz:truncate maz:rounded-md maz:border maz:border-solid maz:border-transparent maz:px-3 maz:py-(--maz-menu-item-padding-y,0.5rem) maz:text-start maz:outline-hidden"
         :class="[
           {
             '--is-selected': isSelected(option),
@@ -300,13 +309,14 @@ defineExpose({
             '--is-highlighted': highlightedId === getOptionId(i),
             '--is-active': virtualFocus && activeIndex === i,
           },
+          itemStateClass(option, i),
         ]"
         :style="itemHeight ? { height: `${itemHeight}px` } : undefined"
         @mousedown="virtualFocus && $event.preventDefault()"
         @click.prevent.stop="emits('select', option, i)"
       >
         <!-- Visual only: the state is aria-selected, a control nested in an option is not allowed -->
-        <span v-if="multiple" class="m-select-list-item__checkbox maz:contents" inert>
+        <span v-if="multiple" class="m-select-list-item__checkbox maz:contents maz:truncate" inert>
           <MazCheckbox
             :model-value="isSelected(option)"
             size="sm"
@@ -320,17 +330,17 @@ defineExpose({
           :is-selected="isSelected(option)"
           :is-active="virtualFocus && activeIndex === i"
         >
-          <span v-if="getSegments?.(option)">
+          <span v-if="getSegments?.(option)" class="maz:truncate">
             <template v-for="(segment, segmentIndex) in getSegments(option)" :key="segmentIndex">
-              <mark v-if="segment.match" class="m-select-list-mark">{{ segment.text }}</mark>
+              <mark v-if="segment.match" class="m-select-list-mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
               <template v-else>{{ segment.text }}</template>
             </template>
           </span>
-          <span v-else>
+          <span v-else class="maz:truncate">
             {{ option[labelKey] }}
           </span>
         </slot>
-        <MazCheck v-if="!multiple && isSelected(option)" class="m-select-list-item__check" aria-hidden="true" />
+        <MazCheck v-if="!multiple && isSelected(option)" class="m-select-list-item__check maz:ms-auto maz:size-4 maz:shrink-0 maz:text-foreground" aria-hidden="true" />
       </button>
     </template>
   </div>
@@ -339,56 +349,9 @@ defineExpose({
 <style scoped>
 @reference "../../tailwindcss/tailwind.css";
 
-.m-select-list-item {
-  position: relative;
-
-  @apply maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:gap-3 maz:truncate maz:rounded-md maz:bg-transparent maz:px-3 maz:py-[var(--maz-menu-item-padding-y,0.5rem)] maz:text-start maz:outline-hidden maz:border maz:border-solid maz:border-transparent;
-
-  span {
-    @apply maz:truncate;
-  }
-
-  &.--is-none-value {
-    @apply maz:text-muted;
-  }
-
-  &.--is-selected {
-    @apply maz:font-semibold maz:text-foreground;
-
-    background-color: color-mix(in srgb, var(--maz-foreground) 6%, transparent);
-
-    &.--is-highlighted {
-      background-color: transparent;
-    }
-  }
-}
-
-.m-select-list-item__check {
-  @apply maz:ms-auto maz:size-4 maz:shrink-0;
-
-  color: var(--maz-foreground);
-}
-
-.m-select-list__no-results {
-  @apply maz:flex maz:items-center maz:gap-2 maz:p-4 maz:text-muted maz:flex-center;
-}
-
 .m-select-list__highlight {
-  @apply maz:pointer-events-none maz:absolute maz:top-0 maz:rounded-md maz:bg-surface-600 maz:dark:bg-surface-400;
-
-  /* stylelint-disable-next-line liberty/use-logical-spec -- the translation is the physical offsetLeft of the option */
-  left: 0;
   transition-duration: calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1));
   transition-timing-function: var(--maz-easing-out, ease-out);
-  will-change: transform;
-}
-
-.m-select-list-mark {
-  @apply maz:bg-transparent maz:font-semibold maz:text-inherit;
-
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 
 @keyframes m-select-item-in {
@@ -429,8 +392,6 @@ defineExpose({
 }
 
 .m-select-list__scroll-wrapper {
-  @apply maz:relative maz:flex maz:flex-1 maz:flex-col maz:gap-[var(--maz-menu-gap,0.25rem)] maz:overflow-auto maz:scrollbar-themed maz:p-[var(--maz-menu-padding,0.5rem)];
-
   /* Browsers without `scrollbar-color` (Safari before 18.2) */
   &::-webkit-scrollbar {
     inline-size: 0.1875rem;
@@ -444,9 +405,5 @@ defineExpose({
     background-color: color-mix(in oklab, currentcolor 28%, transparent);
     border-radius: 1000px;
   }
-}
-
-.m-select-list-optgroup {
-  @apply maz:flex-none maz:p-0.5 maz:text-start maz:text-[0.875em] maz:text-muted;
 }
 </style>

@@ -94,7 +94,7 @@ function getName(avatar: MazAvatarProps) {
     <li
       v-for="(avatar, index) in visible"
       :key="avatar.caption || avatar.src || index"
-      class="m-avatar-group__item maz:shrink-0"
+      class="m-avatar-group__item maz:relative maz:shrink-0 maz:focus-within:z-1 maz:[li+&]:-ms-(--m-avatar-group-step)"
       :class="roundedClass"
       :style="{ '--m-avatar-group-index': index }"
       :title="getName(avatar) || undefined"
@@ -113,7 +113,7 @@ function getName(avatar: MazAvatarProps) {
 
     <li
       v-if="count > 0"
-      class="m-avatar-group__item maz:shrink-0"
+      class="m-avatar-group__item maz:relative maz:shrink-0 maz:focus-within:z-1 maz:[li+&]:-ms-(--m-avatar-group-step)"
       :class="roundedClass"
       :style="{ '--m-avatar-group-index': visible.length }"
     >
@@ -125,7 +125,7 @@ function getName(avatar: MazAvatarProps) {
       <slot name="more" :count :hidden>
         <component
           :is="moreClickable ? 'button' : 'span'"
-          class="m-avatar-group__more maz:flex maz:flex-center maz:font-semibold"
+          class="m-avatar-group__more maz:flex maz:size-(--m-avatar-group-size) maz:flex-center maz:bg-(--maz-neutral,#888) maz:text-[calc(var(--m-avatar-group-size)/2.6)] maz:font-semibold maz:text-(--maz-neutral-foreground,white)"
           :class="[roundedClass, { 'maz:cursor-interactive maz:border-0 maz:focus-ring': moreClickable }]"
           :type="moreClickable ? 'button' : undefined"
           @click="moreClickable ? $emit('more-click', $event) : undefined"
@@ -149,18 +149,9 @@ function getName(avatar: MazAvatarProps) {
 }
 
 .m-avatar-group__item {
-  position: relative;
   box-shadow: 0 0 0 2px var(--maz-surface, white);
   transition: transform calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-spring, ease-out);
-}
-
-.m-avatar-group__item + .m-avatar-group__item {
-  margin-inline-start: calc(var(--m-avatar-group-step) * -1);
-}
-
-.m-avatar-group__item:focus-within {
-  z-index: 1;
 }
 
 .m-avatar-group--spread:hover .m-avatar-group__item,
@@ -168,14 +159,6 @@ function getName(avatar: MazAvatarProps) {
   --m-avatar-group-shift: calc(var(--m-avatar-group-step) * var(--m-avatar-group-direction));
 
   transform: translateX(calc(var(--m-avatar-group-index) * var(--m-avatar-group-shift)));
-}
-
-.m-avatar-group__more {
-  inline-size: var(--m-avatar-group-size);
-  block-size: var(--m-avatar-group-size);
-  background-color: var(--maz-neutral, #888);
-  color: var(--maz-neutral-foreground, white);
-  font-size: calc(var(--m-avatar-group-size) / 2.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

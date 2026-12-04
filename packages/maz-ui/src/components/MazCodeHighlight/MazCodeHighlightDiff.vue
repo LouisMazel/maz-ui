@@ -119,7 +119,7 @@ const MARKS = { add: '+', remove: '-', same: ' ' } as const
     :class="{ '--wrap': wrap }"
     :style="preStyle"
     tabindex="0"
-  ><code class="m-code-highlight-diff__code"><span v-if="identical" class="m-code-highlight-diff__identical">{{ identicalLabel }}</span><template v-else><template v-for="(row, index) in rows" :key="row.type === 'gap' ? `gap-${row.key}` : index"><button v-if="row.type === 'gap'" type="button" class="m-code-highlight-diff__gap" @click="expand(row)">{{ expandLabel(row.lines.length) }}</button><span v-else class="m-code-highlight-diff__line" :class="`--${row.type}`" :style="{ '--m-code-highlight-diff-number': numberWidth }"><span class="m-code-highlight-diff__number" aria-hidden="true">{{ row.oldLine }}</span><span class="m-code-highlight-diff__number" aria-hidden="true">{{ row.newLine }}</span><span class="m-code-highlight-diff__mark">{{ MARKS[row.type] }}</span><span class="m-code-highlight-diff__text" v-html="htmlOf(row)" /></span></template></template></code></pre>
+  ><code class="m-code-highlight-diff__code maz:block maz:w-max maz:min-w-full" :class="{ 'maz:max-w-full': wrap }"><span v-if="identical" class="m-code-highlight-diff__identical maz:block maz:opacity-70">{{ identicalLabel }}</span><template v-else><template v-for="(row, index) in rows" :key="row.type === 'gap' ? `gap-${row.key}` : index"><button v-if="row.type === 'gap'" type="button" class="m-code-highlight-diff__gap maz:-mx-(--m-code-highlight-pad,1rem) maz:block maz:w-[calc(100%+var(--m-code-highlight-pad,1rem)*2)] maz:cursor-pointer maz:bg-foreground/5 maz:py-1 maz:text-center maz:font-[inherit] maz:opacity-70 maz:select-none maz:hover:bg-foreground/10 maz:hover:opacity-100 maz:focus-visible:outline-2 maz:focus-visible:-outline-offset-2 maz:focus-visible:outline-primary" @click="expand(row)">{{ expandLabel(row.lines.length) }}</button><span v-else class="m-code-highlight-diff__line maz:-mx-(--m-code-highlight-pad,1rem) maz:flex maz:items-baseline maz:px-(--m-code-highlight-pad,1rem)" :class="[`--${row.type}`, { 'maz:bg-success/10': row.type === 'add', 'maz:bg-destructive/10': row.type === 'remove' }]" :style="{ '--m-code-highlight-diff-number': numberWidth }"><span class="m-code-highlight-diff__number maz:w-[calc(var(--m-code-highlight-diff-number,2ch)+0.5rem)] maz:shrink-0 maz:pe-2 maz:text-end maz:tabular-nums maz:opacity-50 maz:select-none" aria-hidden="true">{{ row.oldLine }}</span><span class="m-code-highlight-diff__number maz:w-[calc(var(--m-code-highlight-diff-number,2ch)+0.5rem)] maz:shrink-0 maz:pe-2 maz:text-end maz:tabular-nums maz:opacity-50 maz:select-none" aria-hidden="true">{{ row.newLine }}</span><span class="m-code-highlight-diff__mark maz:w-4 maz:shrink-0 maz:text-center maz:select-none">{{ MARKS[row.type] }}</span><span class="m-code-highlight-diff__text maz:min-w-0 maz:flex-1" v-html="htmlOf(row)" /></span></template></template></code></pre>
   <span
     v-if="!hideLanguage || !identical"
     class="maz:absolute maz:top-2 maz:right-2 maz:flex maz:gap-2 maz:rounded-sm maz:px-2 maz:py-1 maz:text-caption"
@@ -136,62 +136,12 @@ const MARKS = { add: '+', remove: '-', same: ' ' } as const
 <style scoped>
 @reference "../../tailwindcss/tailwind.css";
 
-.m-code-highlight-diff__code {
-  @apply maz:block;
-
-  inline-size: max-content;
-  min-inline-size: 100%;
-}
-
-.m-code-highlight-diff.--wrap .m-code-highlight-diff__code {
-  max-inline-size: 100%;
-}
-
-.m-code-highlight-diff__line {
-  @apply maz:flex maz:items-baseline;
-
-  margin-inline: calc(var(--m-code-highlight-pad, 1rem) * -1);
-  padding-inline: var(--m-code-highlight-pad, 1rem);
-
-  &.--add {
-    @apply maz:bg-success/10;
-  }
-
-  &.--remove {
-    @apply maz:bg-destructive/10;
-  }
-}
-
-.m-code-highlight-diff__number {
-  @apply maz:shrink-0 maz:pe-2 maz:text-end maz:opacity-50 maz:tabular-nums maz:select-none;
-
-  inline-size: calc(var(--m-code-highlight-diff-number, 2ch) + 0.5rem);
-}
-
-.m-code-highlight-diff__mark {
-  @apply maz:w-4 maz:shrink-0 maz:text-center maz:select-none;
-}
-
+/* A rule of the host for the tokens of the code (`.shiki span`) would beat a utility on the mark */
 .--add > .m-code-highlight-diff__mark {
   @apply maz:text-success;
 }
 
 .--remove > .m-code-highlight-diff__mark {
   @apply maz:text-destructive;
-}
-
-.m-code-highlight-diff__text {
-  @apply maz:min-w-0 maz:flex-1;
-}
-
-.m-code-highlight-diff__gap {
-  @apply maz:block maz:cursor-pointer maz:bg-foreground/5 maz:py-1 maz:text-center maz:font-[inherit] maz:opacity-70 maz:select-none maz:hover:bg-foreground/10 maz:hover:opacity-100 maz:focus-visible:outline-2 maz:focus-visible:-outline-offset-2 maz:focus-visible:outline-primary;
-
-  margin-inline: calc(var(--m-code-highlight-pad, 1rem) * -1);
-  inline-size: calc(100% + var(--m-code-highlight-pad, 1rem) * 2);
-}
-
-.m-code-highlight-diff__identical {
-  @apply maz:block maz:opacity-70;
 }
 </style>

@@ -218,7 +218,7 @@ function toggleCollapse() {
     <component
       :is="collapsible ? 'button' : 'div'"
       v-if="hasSlotContent(slots.title) || title || collapsible"
-      class="m-card__header maz:flex maz:items-center maz:border-b maz:border-solid maz:px-4 maz:py-3 maz:text-title-3 maz:text-foreground maz:transition-colors maz:duration-(--duration-fast) maz:ease-out"
+      class="m-card__header maz:flex maz:items-center maz:border-b maz:border-solid maz:px-4 maz:py-3 maz:text-title-3 maz:text-foreground maz:transition-colors maz:duration-fast maz:ease-out"
       :class="[
         collapseOpenModel ? 'maz:rounded-t-md maz:border-divider' : 'maz:border-transparent',
         { '--is-collapsible maz:cursor-interactive maz:hover:bg-foreground/5': collapsible },
@@ -241,8 +241,8 @@ function toggleCollapse() {
       >
         <MazIcon
           :icon="MazChevronDown"
-          :class="{ '--is-open': collapseOpenModel }"
-          class="m-card__collapse-icon maz:rotate-0 maz:text-xl maz:transition-transform maz:duration-(--duration-normal) maz:ease-out"
+          :class="collapseOpenModel ? '--is-open maz:rotate-180' : 'maz:rotate-0'"
+          class="m-card__collapse-icon maz:text-xl maz:transition-transform maz:duration-normal maz:ease-out"
         />
       </div>
     </component>
@@ -319,7 +319,7 @@ function toggleCollapse() {
       -->
       <slot name="footer" />
     </div>
-    <div v-if="hasSlotContent(slots.actions) && galleryOptions.images" class="m-card__actions maz:absolute maz:top-0 maz:left-0 maz:z-2 maz:flex maz:p-2">
+    <div v-if="hasSlotContent(slots.actions) && galleryOptions.images" class="m-card__actions maz:absolute maz:top-0 maz:left-0 maz:z-2 maz:flex maz:p-2 maz:*:not-last:me-2">
       <!--
         @slot actions - The actions of the image gallery (only if gallery is displayed)
       -->
@@ -330,10 +330,6 @@ function toggleCollapse() {
 
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
-
-.m-card__actions > *:not(:last-child) {
-  @apply maz:me-2;
-}
 
 .m-card__title > *,
 .m-card__subtitle > * {
@@ -369,9 +365,5 @@ function toggleCollapse() {
   .m-card--linked:dir(rtl):hover :deep(.m-card__arrow) {
     transform: translateX(-0.25rem);
   }
-}
-
-.m-card__collapse-icon.--is-open {
-  transform: rotate(180deg);
 }
 </style>

@@ -142,6 +142,7 @@ interface Slide {
 }
 
 const ZOOM_CLICK = 2.5
+const BTN_CLASS = 'maz:flex maz:size-10 maz:cursor-pointer maz:items-center maz:justify-center maz:rounded-full maz:bg-overlay/40 maz:text-white maz:backdrop-blur-sm maz:not-disabled:hover:bg-overlay/60 maz:focus-visible:outline-2 maz:focus-visible:outline-offset-2 maz:focus-visible:outline-white maz:disabled:cursor-default'
 const SLIDE_DISTANCE = 48
 const SWIPE_RATIO = 0.2
 const SWIPE_VELOCITY = 0.4
@@ -925,8 +926,11 @@ defineExpose({ close, next, previous, goTo })
           >
             <img
               :ref="(element) => setElement(imageElements, slide.key, element)"
-              class="m-lightbox__image maz:max-w-none maz:object-contain maz:outline-hidden"
-              :class="{ '--loaded': loaded.has(slide.key), 'maz:cursor-grab': isZoomed && slide.key === activeKey }"
+              class="m-lightbox__image maz:max-w-none maz:origin-center maz:object-contain maz:outline-hidden"
+              :class="[
+                loaded.has(slide.key) ? '--loaded maz:opacity-100' : 'maz:opacity-0',
+                { 'maz:cursor-grab': isZoomed && slide.key === activeKey },
+              ]"
               :src="getDisplaySrc(slide)"
               :alt="getSlideImage(slide).alt ?? ''"
               :style="getImageStyle(slide)"
@@ -961,6 +965,7 @@ defineExpose({ close, next, previous, goTo })
           <slot name="toolbar" :image="currentImage" :index="currentIndex" :close="close" />
           <button
             type="button"
+            :class="BTN_CLASS"
             class="m-lightbox__btn maz:pointer-events-auto"
             :aria-label="getLightboxLabel('lightbox.close')"
             @click="close"
@@ -974,6 +979,7 @@ defineExpose({ close, next, previous, goTo })
         <button
           type="button"
           class="m-lightbox__btn m-lightbox__nav maz:absolute maz:inset-s-4 maz:top-1/2 maz:-translate-y-1/2"
+          :class="[BTN_CLASS, { 'maz:pointer-events-none': isZoomed }]"
           :disabled="!canPrevious"
           :aria-label="getLightboxLabel('lightbox.previous')"
           @click="previous"
@@ -983,6 +989,7 @@ defineExpose({ close, next, previous, goTo })
         <button
           type="button"
           class="m-lightbox__btn m-lightbox__nav maz:absolute maz:inset-e-4 maz:top-1/2 maz:-translate-y-1/2"
+          :class="[BTN_CLASS, { 'maz:pointer-events-none': isZoomed }]"
           :disabled="!canNext"
           :aria-label="getLightboxLabel('lightbox.next')"
           @click="next"
@@ -1043,7 +1050,6 @@ defineExpose({ close, next, previous, goTo })
 .m-lightbox.--zoomed .m-lightbox__caption,
 .m-lightbox.--zoomed .m-lightbox__nav {
   opacity: 0;
-  pointer-events: none;
 }
 
 .m-lightbox__slides {
@@ -1051,15 +1057,9 @@ defineExpose({ close, next, previous, goTo })
 }
 
 .m-lightbox__image {
-  opacity: 0;
-  transform-origin: center;
   transition:
     transform var(--m-lightbox-duration) var(--m-lightbox-easing),
     opacity var(--m-lightbox-fast) linear;
-}
-
-.m-lightbox__image.--loaded {
-  opacity: 1;
 }
 
 .m-lightbox.--dragging .m-lightbox__slides,
@@ -1080,18 +1080,10 @@ defineExpose({ close, next, previous, goTo })
 }
 
 .m-lightbox__btn {
-  @apply maz:flex maz:size-10 maz:cursor-pointer maz:items-center maz:justify-center maz:rounded-full maz:bg-overlay/40 maz:text-white maz:backdrop-blur-sm maz:transition-colors;
-
-  &:hover:not(:disabled) {
-    @apply maz:bg-overlay/60;
-  }
-
-  &:focus-visible {
-    @apply maz:outline-2 maz:outline-offset-2 maz:outline-white;
-  }
+  @apply maz:transition-colors;
 
   &:disabled {
-    @apply maz:cursor-default maz:opacity-40;
+    @apply maz:opacity-40;
   }
 }
 </style>

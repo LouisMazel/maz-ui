@@ -3,12 +3,13 @@ import type { CSSProperties, HTMLAttributes } from 'vue'
 
 import type { MazIconLike } from '../composables/index.ts'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { useMazIconProps } from '../composables/index.ts'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { resolveColor, resolveColorForeground, shiftColorLightness } from '../utils/freeColor.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazIcon from './MazIcon.vue'
 
 export type MazTimelineColor = Exclude<MazColor, 'transparent'>
 export type MazTimelineDirection = 'horizontal' | 'vertical' | 'auto'
@@ -152,8 +153,6 @@ const emit = defineEmits<{
 }>()
 
 const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazTimelineRoundedSize }>('MazTimeline', { size: 'md', roundedSize: 'md' })
-
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const slots = useReactiveSlots()
 const instanceId = useId()
@@ -434,6 +433,41 @@ const TITLE_SIZE_CLASS: Record<MazSize, string> = {
   xl: 'maz:text-lg',
 }
 
+const INDICATOR_STATE_CLASS: Record<MazTimelineStepState, string> = {
+  pending: 'maz:bg-(--maz-muted)/30 maz:text-muted',
+  active: 'maz:border maz:border-(--m-timeline-border,transparent) maz:bg-(--m-timeline-bg) maz:text-(--m-timeline-fg)',
+  completed: 'maz:border maz:border-(--m-timeline-state-border,transparent) maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg)',
+  error: 'maz:border maz:border-(--m-timeline-state-border,transparent) maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg)',
+  warning: 'maz:border maz:border-(--m-timeline-state-border,transparent) maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg)',
+}
+
+const ITEM_CLASS = computed(() => isVertical.value ? 'maz:flex maz:flex-col' : 'maz:flex maz:items-start')
+const STEP_LAYOUT_CLASS = computed(() => isVertical.value
+  ? 'maz:flex maz:flex-row maz:items-center maz:gap-3'
+  : 'maz:flex maz:min-w-14 maz:flex-col maz:items-center maz:gap-2')
+const CONTENT_LAYOUT_CLASS = computed(() => isVertical.value ? 'maz:text-left' : 'maz:text-center')
+const CONNECTOR_CLASS = computed(() => isVertical.value
+  ? 'maz:flex maz:items-stretch maz:py-1 maz:pl-(--m-timeline-indicator-half)'
+  : 'maz:flex maz:flex-1 maz:items-center maz:pt-(--m-timeline-indicator-half)')
+const TRACK_CLASS = computed(() => isVertical.value
+  ? 'maz:relative maz:min-h-6 maz:w-(--maz-border-width) maz:translate-x-px'
+  : 'maz:h-(--maz-border-width) maz:w-full')
+
+function getFillClass(completed: boolean) {
+  const layout = isVertical.value
+    ? 'maz:absolute maz:inset-0 maz:h-full maz:w-full maz:origin-top'
+    : 'maz:h-full maz:w-full maz:origin-left maz:rtl:origin-right'
+  const scale = isVertical.value
+    ? (completed ? 'maz:scale-y-100' : 'maz:scale-y-0')
+    : (completed ? 'maz:scale-x-100' : 'maz:scale-x-0')
+  const background = completed ? 'maz:bg-success' : 'maz:bg-(--m-timeline-accent,var(--m-timeline-bg))'
+  return [layout, scale, background]
+}
+
+function isStepClickable(step: MazTimelineItem) {
+  return clickable && !step.disabled
+}
+
 const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
   mini: 'maz:text-[0.5rem]',
   xs: 'maz:text-[0.625rem]',
@@ -465,13 +499,17 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
       v-for="(step, index) in steps"
       :key="`${instanceId}-step-${index}`"
       class="m-timeline-item"
-      :class="{
-        '--last': index === steps.length - 1,
-        '--unseen': unseenSteps.has(index),
-      }"
+      :class="[
+        ITEM_CLASS,
+        !isVertical && (index === steps.length - 1 ? 'maz:flex-none' : 'maz:flex-1'),
+        {
+          '--last': index === steps.length - 1,
+          '--unseen': unseenSteps.has(index),
+        },
+      ]"
     >
       <div
-        class="m-timeline-step"
+        class="m-timeline-step maz:group/step"
         :role="getStepRole(step) ?? 'listitem'"
         :aria-label="getStepAriaLabel(step, index)"
         :aria-current="isStepActive(step, index) ? 'step' : undefined"
@@ -479,14 +517,24 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
         :tabindex="getStepTabindex(step)"
         :class="[
           `--${getStepState(step, index)}`,
+          STEP_LAYOUT_CLASS,
           {
-            '--disabled': step.disabled,
+            '--disabled maz:pointer-events-none maz:opacity-40': step.disabled,
+            'maz:cursor-pointer': isStepClickable(step),
           },
         ]"
         :style="getStepStyle(step, getStepState(step, index))"
         v-on="clickable ? { click: () => onStepClick(step, index), keydown: (e: KeyboardEvent) => onStepKeydown(e, step, index) } : {}"
       >
-        <div class="m-timeline-indicator maz:flex maz:shrink-0 maz:flex-center" :class="ROUNDED_CLASS[roundedSize]" aria-hidden="true">
+        <div
+          class="m-timeline-indicator maz:flex maz:size-(--m-timeline-indicator-size) maz:shrink-0 maz:flex-center"
+          :class="[
+            ROUNDED_CLASS[roundedSize],
+            INDICATOR_STATE_CLASS[getStepState(step, index)],
+            isStepClickable(step) && 'maz:group-hover/step:ring-2 maz:group-hover/step:ring-(--m-timeline-color)/30 maz:group-focus-visible/step:ring-2 maz:group-focus-visible/step:ring-(--m-timeline-color) maz:group-focus-visible/step:ring-offset-2 maz:group-focus-visible/step:outline-hidden',
+          ]"
+          aria-hidden="true"
+        >
           <!--
             @slot indicator - Custom content for the step indicator circle
             @binding {MazTimelineItem} step - The step data
@@ -505,7 +553,7 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
           >
             <template v-if="hasCheckIcon && isStepCompleted(step, index)">
               <svg
-                class="m-timeline-check-icon"
+                class="m-timeline-check-icon maz:size-(--m-timeline-icon-size)"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -517,15 +565,15 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
               </svg>
             </template>
             <template v-else-if="step.icon">
-              <MazIcon v-bind="getStepIconProps(step.icon)" class="m-timeline-step-icon" />
+              <MazIcon v-bind="getStepIconProps(step.icon)" class="m-timeline-step-icon maz:text-(length:--m-timeline-icon-size)" />
             </template>
-            <span v-else-if="showStepNumbers" class="m-timeline-step-number">
+            <span v-else-if="showStepNumbers" class="m-timeline-step-number maz:text-(length:--m-timeline-number-size) maz:leading-none maz:font-bold">
               {{ index + 1 }}
             </span>
           </slot>
         </div>
 
-        <div v-if="step.title || step.subtitle || slots.title || slots.subtitle || slots.content" class="m-timeline-content">
+        <div v-if="step.title || step.subtitle || slots.title || slots.subtitle || slots.content" class="m-timeline-content maz:flex maz:flex-col maz:gap-0.5" :class="CONTENT_LAYOUT_CLASS">
           <!--
             @slot content - Full custom content area replacing title and subtitle
             @binding {MazTimelineItem} step - The step data
@@ -542,7 +590,7 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
             :is-active="isStepActive(step, index)"
             :is-completed="isStepCompleted(step, index)"
           >
-            <p v-if="step.title || slots.title" class="m-timeline-title" :class="TITLE_SIZE_CLASS[size]">
+            <p v-if="step.title || slots.title" class="m-timeline-title maz:m-0 maz:type-title-4 maz:text-foreground" :class="TITLE_SIZE_CLASS[size]">
               <!--
                 @slot title - Custom title content
                 @binding {MazTimelineItem} step - The step data
@@ -553,7 +601,7 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
                 {{ step.title }}
               </slot>
             </p>
-            <p v-if="step.subtitle || slots.subtitle" class="m-timeline-subtitle" :class="SUBTITLE_SIZE_CLASS[size]" :style="subtitleStyle">
+            <p v-if="step.subtitle || slots.subtitle" class="m-timeline-subtitle maz:m-0 maz:type-body-sm maz:text-muted" :class="SUBTITLE_SIZE_CLASS[size]" :style="subtitleStyle">
               <!--
                 @slot subtitle - Custom subtitle content
                 @binding {MazTimelineItem} step - The step data
@@ -571,10 +619,13 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
       <div
         v-if="index < steps.length - 1"
         class="m-timeline-connector"
-        :class="{
-          '--completed': isConnectorCompleted(index),
-          '--active': isConnectorActive(index),
-        }"
+        :class="[
+          CONNECTOR_CLASS,
+          {
+            '--completed': isConnectorCompleted(index),
+            '--active': isConnectorActive(index),
+          },
+        ]"
         aria-hidden="true"
       >
         <!--
@@ -589,8 +640,8 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
           :is-completed="isConnectorCompleted(index)"
           :is-active="isConnectorActive(index)"
         >
-          <div class="m-timeline-connector-track">
-            <div class="m-timeline-connector-fill" />
+          <div class="m-timeline-connector-track maz:bg-(--maz-muted)/20" :class="TRACK_CLASS">
+            <div class="m-timeline-connector-fill" :class="getFillClass(isConnectorCompleted(index))" />
           </div>
         </slot>
       </div>
@@ -611,170 +662,8 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
     from var(--m-timeline-state-bg) clamp(0, calc(l + 0.06), 1) c h
   ); /* ↔ scale -400 */
 
-  /* --- Horizontal layout --- */
-  &.--horizontal {
-    .m-timeline-item {
-      @apply maz:flex maz:flex-1 maz:items-start;
-
-      &.--last {
-        @apply maz:flex-none;
-      }
-    }
-
-    .m-timeline-step {
-      @apply maz:flex maz:flex-col maz:items-center maz:gap-2 maz:min-w-14;
-    }
-
-    .m-timeline-content {
-      @apply maz:text-center;
-    }
-
-    .m-timeline-connector {
-      @apply maz:flex maz:flex-1 maz:items-center maz:pt-(--m-timeline-indicator-half);
-    }
-
-    .m-timeline-connector-track {
-      @apply maz:h-(--maz-border-width) maz:w-full;
-    }
-
-    .m-timeline-connector-fill {
-      @apply maz:h-full maz:w-full maz:origin-left maz:scale-x-0;
-    }
-
-    .m-timeline-connector.--completed .m-timeline-connector-fill {
-      @apply maz:scale-x-100;
-    }
-  }
-
-  /* --- Vertical layout --- */
   &.--vertical {
     --m-timeline-rail-from: 1 0;
-
-    .m-timeline-item {
-      @apply maz:flex maz:flex-col;
-    }
-
-    .m-timeline-step {
-      @apply maz:flex maz:flex-row maz:items-center maz:gap-3;
-    }
-
-    .m-timeline-content {
-      @apply maz:text-left;
-    }
-
-    .m-timeline-connector {
-      @apply maz:flex maz:items-stretch maz:py-1 maz:pl-(--m-timeline-indicator-half);
-    }
-
-    .m-timeline-connector-track {
-      @apply maz:relative maz:min-h-6 maz:w-(--maz-border-width) maz:translate-x-px;
-    }
-
-    .m-timeline-connector-fill {
-      @apply maz:absolute maz:inset-0 maz:h-full maz:w-full maz:origin-top maz:scale-y-0;
-    }
-
-    .m-timeline-connector.--completed .m-timeline-connector-fill {
-      @apply maz:scale-y-100;
-    }
-  }
-
-  /* --- Step indicator (base) --- */
-  .m-timeline-indicator {
-    inline-size: var(--m-timeline-indicator-size);
-    block-size: var(--m-timeline-indicator-size);
-
-    @apply maz:bg-(--maz-muted)/30 maz:text-muted;
-  }
-
-  /* --- Step states --- */
-  .m-timeline-step {
-    &.--active .m-timeline-indicator {
-      @apply maz:bg-(--m-timeline-bg) maz:text-(--m-timeline-fg);
-
-      border: 1px solid var(--m-timeline-border, transparent);
-    }
-
-    &.--completed .m-timeline-indicator {
-      @apply maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg);
-
-      border: 1px solid var(--m-timeline-state-border, transparent);
-    }
-
-    &.--error .m-timeline-indicator {
-      @apply maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg);
-
-      border: 1px solid var(--m-timeline-state-border, transparent);
-    }
-
-    &.--warning .m-timeline-indicator {
-      @apply maz:bg-(--m-timeline-state-bg) maz:text-(--m-timeline-state-fg);
-
-      border: 1px solid var(--m-timeline-state-border, transparent);
-    }
-
-    &.--disabled {
-      @apply maz:opacity-40 maz:pointer-events-none;
-    }
-  }
-
-  /* --- Connector --- */
-  .m-timeline-connector-track {
-    @apply maz:bg-(--maz-muted)/20;
-  }
-
-  .m-timeline-connector-fill {
-    background-color: var(--m-timeline-accent, var(--m-timeline-bg));
-  }
-
-  .m-timeline-connector.--completed .m-timeline-connector-fill {
-    @apply maz:bg-success;
-  }
-
-  /* --- Content --- */
-  .m-timeline-content {
-    @apply maz:flex maz:flex-col maz:gap-0.5;
-  }
-
-  .m-timeline-title {
-    @apply maz:m-0 maz:type-title-4 maz:text-foreground;
-  }
-
-  .m-timeline-subtitle {
-    @apply maz:m-0 maz:type-body-sm maz:text-muted;
-  }
-
-  /* --- Step number --- */
-  .m-timeline-step-number {
-    @apply maz:font-bold maz:leading-none;
-
-    font-size: var(--m-timeline-number-size);
-  }
-
-  /* --- Step icon --- */
-  .m-timeline-step-icon {
-    font-size: var(--m-timeline-icon-size);
-    inline-size: 1em;
-    block-size: 1em;
-  }
-
-  /* --- Check icon --- */
-  .m-timeline-check-icon {
-    inline-size: var(--m-timeline-icon-size);
-    block-size: var(--m-timeline-icon-size);
-  }
-
-  /* --- Clickable --- */
-  &.--clickable .m-timeline-step:not(.--disabled) {
-    @apply maz:cursor-pointer;
-
-    &:hover .m-timeline-indicator {
-      @apply maz:ring-2 maz:ring-(--m-timeline-color)/30;
-    }
-
-    &:focus-visible .m-timeline-indicator {
-      @apply maz:outline-hidden maz:ring-2 maz:ring-(--m-timeline-color) maz:ring-offset-2;
-    }
   }
 
   /* --- Animations --- */
@@ -888,10 +777,6 @@ const SUBTITLE_SIZE_CLASS: Record<MazSize, string> = {
   to {
     scale: 1 1;
   }
-}
-
-[dir='rtl'] .m-timeline.--horizontal .m-timeline-connector-fill {
-  transform-origin: right;
 }
 
 /* --- Pulse animation --- */

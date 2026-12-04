@@ -357,6 +357,15 @@ function selectInputByIndex(index: number) {
   input.select()
 }
 
+const wrapperClass = computed(() => {
+  if (disabled)
+    return ['maz:border-divider maz:dark:border-divider-400', 'maz:bg-surface-600 maz:text-muted maz:dark:bg-surface-300']
+  if (isComplete.value)
+    return ['maz:border-(--input-border-color)', 'maz:bg-[color-mix(in_oklab,var(--input-border-color)_10%,transparent)]']
+
+  return ['maz:border-divider maz:dark:border-divider-400', 'maz:dark:bg-input']
+})
+
 const borderColorState = computed(() => {
   if (error)
     return 'maz:border-destructive!'
@@ -372,12 +381,12 @@ const borderColorState = computed(() => {
 <template>
   <fieldset
     class="m-input-code m-reset-css maz:inline-flex maz:flex-col maz:gap-[0.5em] maz:align-top"
-    :class="[size ? `--${size}` : undefined, SIZE_TEXT_CLASS[size], classProp, { '--complete': isComplete, '--static': !animated }]"
+    :class="[size ? `--${size}` : undefined, SIZE_TEXT_CLASS[size], classProp, { '--complete': isComplete, '--static': !animated, 'maz:leading-4': (size as string) === 'mini' }]"
     :disabled
     :style="[style, { '--input-border-color': getFieldFocusColor(color), '--m-field-color': getFieldFocusColor(color) }]"
   >
     <div ref="codeWrapper" class="m-input-code__wrapper maz:inline-flex maz:gap-[1em]">
-      <div v-for="item in codeLength" :key="item" class="input-wrapper maz:relative maz:size-[4em] maz:overflow-hidden maz:rounded-md maz:border maz:border-solid maz:field-focus maz:border-divider maz:dark:border-divider-400 maz:dark:bg-input" :class="borderColorState">
+      <div v-for="item in codeLength" :key="item" class="input-wrapper maz:relative maz:size-[calc(4em*var(--maz-density-ratio,1))] maz:overflow-hidden maz:rounded-md maz:border maz:border-solid maz:field-focus" :class="[borderColorState, ...wrapperClass, { 'maz:transition-none': !animated }]">
         <input
           :id="`${instanceId}-${item}`"
           :ref="
@@ -386,6 +395,8 @@ const borderColorState = computed(() => {
             }
           "
           type="text"
+          class="maz:size-full maz:bg-transparent maz:text-center maz:font-mono maz:text-[1.5em] maz:outline-hidden"
+          :class="{ 'maz:disabled-cursor maz:text-muted': disabled }"
           :name="`m-input-code-${item}`"
           :aria-label="`${t('aria.character')} ${item}`"
           minlength="1"
@@ -421,38 +432,6 @@ const borderColorState = computed(() => {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-input-code {
-  &.--mini {
-    line-height: 1rem;
-  }
-
-  .input-wrapper {
-    inline-size: calc(4em * var(--maz-density-ratio, 1));
-    block-size: calc(4em * var(--maz-density-ratio, 1));
-
-    input {
-      @apply maz:h-full maz:w-full maz:bg-transparent maz:text-center maz:text-[1.5em] maz:outline-hidden maz:font-mono;
-    }
-
-    &:has(input:not(:disabled)) {
-      @at-root .m-input-code.--complete & {
-        border-color: var(--input-border-color);
-        background-color: color-mix(in oklab, var(--input-border-color) 10%, transparent);
-      }
-    }
-
-    &:has(input:disabled) {
-      @apply maz:bg-surface-600 maz:dark:bg-surface-300 maz:text-muted;
-
-      input {
-        @apply maz:disabled-cursor maz:text-muted;
-      }
-    }
-  }
-}
-
 .m-input-code.--complete .input-wrapper:nth-child(2) {
   transition-delay: calc(40ms * var(--maz-motion-scale, 1));
 }
@@ -479,9 +458,5 @@ const borderColorState = computed(() => {
 
 .m-input-code.--complete .input-wrapper:nth-child(8) {
   transition-delay: calc(280ms * var(--maz-motion-scale, 1));
-}
-
-.m-input-code.--static .input-wrapper {
-  transition: none;
 }
 </style>

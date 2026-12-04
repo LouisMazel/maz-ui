@@ -162,10 +162,10 @@ watch(() => [modelValue, items.length], async () => {
 
 <template>
   <!-- eslint-disable vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/click-events-have-key-events -->
-  <div class="m-time-wheel">
+  <div class="m-time-wheel maz:relative maz:rounded-[0.5rem] maz:focus-within-ring maz:[--m-time-wheel-item:calc(2.25rem*var(--maz-density-ratio,1))] maz:[--maz-focus-ring-offset:0]">
     <div
       ref="list"
-      class="m-time-wheel__list"
+      class="m-time-wheel__list maz:box-border maz:h-[calc(var(--m-time-wheel-item)*5)] maz:min-w-14 maz:snap-y maz:snap-mandatory maz:scrollbar-none maz:overflow-y-auto maz:overscroll-contain maz:rounded-[0.5rem] maz:py-[calc(var(--m-time-wheel-item)*2)] maz:outline-none"
       role="listbox"
       :tabindex="disabled ? -1 : 0"
       :aria-label="label"
@@ -180,8 +180,12 @@ watch(() => [modelValue, items.length], async () => {
         :id="optionId(index)"
         :key="item.key"
         role="option"
-        class="m-time-wheel__item"
-        :class="{ '--centered': index === centeredIndex, '--disabled': item.disabled }"
+        class="m-time-wheel__item maz:flex maz:h-(--m-time-wheel-item) maz:snap-center maz:snap-always maz:flex-center maz:tabular-nums maz:select-none"
+        :class="[
+          { '--centered': index === centeredIndex, '--disabled': item.disabled },
+          index === centeredIndex ? 'maz:scale-[1.12] maz:font-semibold maz:text-foreground maz:motion-reduce:scale-100' : 'maz:text-(--maz-muted,color-mix(in_oklab,var(--maz-foreground)_55%,transparent))',
+          item.disabled ? 'maz:cursor-default maz:opacity-35' : 'maz:cursor-pointer',
+        ]"
         :aria-selected="index === selectedIndex"
         :aria-disabled="item.disabled || undefined"
         @click="pick(index)"
@@ -194,29 +198,7 @@ watch(() => [modelValue, items.length], async () => {
 </template>
 
 <style scoped>
-.m-time-wheel {
-  --m-time-wheel-item: calc(2.25rem * var(--maz-density-ratio, 1));
-
-  position: relative;
-  border-radius: 0.5rem;
-  outline: var(--maz-focus-ring-width, 2px) solid transparent;
-}
-
-.m-time-wheel:has(.m-time-wheel__list:focus-visible) {
-  outline-color: var(--maz-focus-ring-color, var(--maz-primary));
-}
-
 .m-time-wheel__list {
-  box-sizing: border-box;
-  overflow-y: auto;
-  block-size: calc(var(--m-time-wheel-item) * 5);
-  min-inline-size: 3.5rem;
-  padding-block: calc(var(--m-time-wheel-item) * 2);
-  border-radius: 0.5rem;
-  outline: none;
-  scrollbar-width: none;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
   mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
 }
 
@@ -225,39 +207,14 @@ watch(() => [modelValue, items.length], async () => {
 }
 
 .m-time-wheel__item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  block-size: var(--m-time-wheel-item);
-  color: var(--maz-muted, color-mix(in oklab, var(--maz-foreground) 55%, transparent));
-  font-variant-numeric: tabular-nums;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-  cursor: pointer;
-  user-select: none;
   transition:
     color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
-    transform calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-time-wheel__item.--centered {
-  color: var(--maz-foreground);
-  font-weight: 600;
-  transform: scale(1.12);
-}
-
-.m-time-wheel__item.--disabled {
-  opacity: 0.35;
-  cursor: default;
+    scale calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .m-time-wheel__item {
     transition: none;
-  }
-
-  .m-time-wheel__item.--centered {
-    transform: none;
   }
 }
 </style>

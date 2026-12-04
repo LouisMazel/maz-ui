@@ -177,7 +177,7 @@ describe('given a sidebar with animated false', () => {
     it('then the width of the sidebar transitions with the slow token', () => {
       const wrapper = mount(MazSidebar, { props: { open: true, persist: false } })
 
-      expect(wrapper.classes()).toContain('maz:duration-(--duration-slow)')
+      expect(wrapper.classes()).toContain('maz:duration-slow')
     })
   })
 })

@@ -897,7 +897,7 @@ describe('given MazTimeline icons in the small size', () => {
       const icon = wrapper.find('.m-timeline-step-icon')
 
       expect(icon.exists()).toBe(true)
-      expect(icon.classes().join(' ')).not.toMatch(/m-icon--|maz:text-/)
+      expect(icon.classes().join(' ')).not.toMatch(/m-icon--|maz:text-[a-z0-9]/)
     })
   })
 })

@@ -422,20 +422,21 @@ const current = ref('Overview')
 
 ## Text color
 
-`text-color` sets the text color from the theme. The text colors are plain utilities, so a class of your own overrides them (`class="text-warning"`), whatever the variant.
+`text-color` sets the text color from the theme, whatever the variant and the state (except disabled).
 
 <ComponentDemo>
   <div class="maz:flex maz:gap-2">
     <MazBtn color="transparent" text-color="success">Success</MazBtn>
     <MazBtn color="transparent" text-color="destructive">Destructive</MazBtn>
-    <MazBtn color="transparent" text-color="success" class="maz:text-warning">Overridden</MazBtn>
+    <MazBtn text-color="warning" outlined>Outlined</MazBtn>
   </div>
 
 <template #code>
 
 ```html
 <MazBtn color="transparent" text-color="success">Success</MazBtn>
-<MazBtn color="transparent" text-color="success" class="text-warning">Overridden</MazBtn>
+<MazBtn color="transparent" text-color="destructive">Destructive</MazBtn>
+<MazBtn text-color="warning" outlined>Outlined</MazBtn>
 ```
 
   </template>

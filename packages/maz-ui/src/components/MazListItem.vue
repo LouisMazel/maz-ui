@@ -8,6 +8,7 @@ import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazListKey } from './MazList.vue'
 
 export interface MazListItemProps {
@@ -126,7 +127,6 @@ defineSlots<{
   'default': (props: { open: boolean }) => unknown
 }>()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
 
 const slots = useReactiveSlots()
@@ -239,7 +239,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         :class="[
           SIZE_CLASS[resolvedSize],
           isInteractive && 'maz:cursor-interactive maz:border-none maz:bg-transparent maz:no-underline maz:outline-hidden',
-          isInteractive && 'maz:before:absolute maz:before:inset-0 maz:before:transition-colors maz:before:duration-(--duration-fast)',
+          isInteractive && 'maz:before:absolute maz:before:inset-0 maz:before:transition-colors maz:before:duration-fast',
           isInteractive && 'maz:focus-visible:before:bg-foreground/5 maz:focus-visible:before:outline-(length:--maz-focus-ring-width,2px) maz:focus-visible:before:-outline-offset-2 maz:focus-visible:before:outline-(--maz-focus-ring-color,var(--maz-primary))',
           isInteractive && !disabled && 'maz:group-hover/list-row:before:bg-foreground/3',
           disabled && 'maz:disabled-state',
@@ -256,7 +256,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         <MazIcon
           v-if="collapsible && chevronPosition === 'start'"
           :icon="MazChevronRight"
-          class="m-list-item__chevron maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
+          class="m-list-item__chevron maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-normal maz:ease-spring maz:motion-reduce:transition-none"
           :class="{ 'maz:rotate-90': openModel }"
           aria-hidden="true"
         />
@@ -292,7 +292,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
       <MazIcon
         v-if="collapsible && chevronPosition === 'end'"
         :icon="MazChevronRight"
-        class="m-list-item__chevron maz:pointer-events-none maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring maz:motion-reduce:transition-none"
+        class="m-list-item__chevron maz:pointer-events-none maz:relative maz:size-3.5 maz:flex-none maz:text-muted maz:transition-transform maz:duration-normal maz:ease-spring maz:motion-reduce:transition-none"
         :class="[
           EDGE_MARGIN[resolvedSize].end,
           { 'maz:rotate-90': openModel, 'maz:disabled-opacity': disabled },

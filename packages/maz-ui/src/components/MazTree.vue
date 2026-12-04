@@ -440,6 +440,15 @@ function statusLabel(status: MazTreeStatus) {
   }[status]
 }
 
+const FONT_SIZE_CLASS: Record<MazSize, string> = {
+  mini: 'maz:text-[length:0.75rem]',
+  xs: 'maz:text-[length:0.75rem]',
+  sm: 'maz:text-[length:0.875rem]',
+  md: 'maz:text-[length:1rem]',
+  lg: 'maz:text-[length:1.125rem]',
+  xl: 'maz:text-[length:1.25rem]',
+}
+
 onBeforeUnmount(() => clearTimeout(bufferTimer))
 
 provide(MAZ_TREE_KEY, {
@@ -465,8 +474,8 @@ provide(MAZ_TREE_KEY, {
   <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the focusable elements are the tree items (roving tabindex) -->
   <ul
     ref="rootRef"
-    class="m-tree m-reset-css maz:text-foreground"
-    :class="`m-tree--${size}`"
+    class="m-tree m-reset-css maz:m-0 maz:p-0 maz:text-foreground"
+    :class="[`m-tree--${size}`, FONT_SIZE_CLASS[size]]"
     role="tree"
     :aria-label="label"
     :aria-multiselectable="multiple ? 'true' : undefined"
@@ -488,28 +497,3 @@ provide(MAZ_TREE_KEY, {
     </MazTreeNode>
   </ul>
 </template>
-
-<style scoped>
-.m-tree {
-  padding: 0;
-  margin: 0;
-  font-size: 1rem;
-}
-
-.m-tree--mini,
-.m-tree--xs {
-  font-size: 0.75rem;
-}
-
-.m-tree--sm {
-  font-size: 0.875rem;
-}
-
-.m-tree--lg {
-  font-size: 1.125rem;
-}
-
-.m-tree--xl {
-  font-size: 1.25rem;
-}
-</style>

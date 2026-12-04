@@ -60,8 +60,32 @@ const ariaChecked = computed<boolean | 'mixed' | undefined>(() => {
     : checkState.value === 'checked'
 })
 
+const ROW_CLASS = 'maz:[--m-tree-row-height:2rem] maz:flex maz:items-center maz:gap-1.5 maz:min-h-(--m-tree-row-height) maz:py-0.5 maz:ps-[calc(var(--m-tree-level,0)*1.25em+0.375rem)] maz:pe-2 maz:select-none maz:rounded-[0.375rem]'
+
+const STATUS_CLASS = {
+  added: 'maz:text-[color-mix(in_srgb,var(--maz-success)_70%,var(--maz-foreground))]',
+  modified: 'maz:text-[color-mix(in_srgb,var(--maz-warning)_60%,var(--maz-foreground))]',
+  deleted: 'maz:text-[color-mix(in_srgb,var(--maz-destructive)_85%,var(--maz-foreground))]',
+} as const
+
 const ariaSelected = computed(() => ctx.multiple.value ? undefined : isSelected.value)
 const isHighlighted = computed(() => ctx.multiple.value ? checkState.value === 'checked' : isSelected.value)
+
+const rowClass = computed(() => {
+  if (item.disabled)
+    return [isHighlighted.value && 'maz:bg-[color-mix(in_srgb,var(--m-tree-accent)_14%,transparent)]', 'maz:cursor-not-allowed maz:opacity-50 maz:hover:bg-transparent']
+
+  return [
+    'maz:cursor-pointer',
+    isHighlighted.value
+      ? 'maz:bg-[color-mix(in_srgb,var(--m-tree-accent)_14%,transparent)] maz:hover:bg-[color-mix(in_srgb,var(--m-tree-accent)_20%,transparent)]'
+      : 'maz:hover:bg-foreground/6',
+  ]
+})
+
+const checkboxClass = computed(() => checkState.value === 'checked' || checkState.value === 'mixed'
+  ? 'maz:border-(--m-tree-accent) maz:bg-(--m-tree-accent)'
+  : 'maz:border-foreground/40 maz:bg-[var(--maz-container-bg,var(--maz-surface))]')
 
 function onRowClick() {
   if (item.disabled)
@@ -90,7 +114,7 @@ function onCheck() {
 
 <template>
   <li
-    class="m-tree__item"
+    class="m-tree__item maz:list-none maz:outline-none"
     role="treeitem"
     :data-id="item.id"
     :tabindex="isTabbable ? 0 : -1"
@@ -107,17 +131,24 @@ function onCheck() {
     <!-- eslint-disable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
     <div
       class="m-tree__row"
-      :class="{
-        'm-tree__row--selected': isHighlighted,
-        'm-tree__row--disabled': item.disabled,
-        'm-tree__row--deleted': item.status === 'deleted',
-      }"
+      :class="[
+        ROW_CLASS,
+        rowClass,
+        {
+          'm-tree__row--selected': isHighlighted,
+          'm-tree__row--disabled': item.disabled,
+          'm-tree__row--deleted': item.status === 'deleted',
+        },
+      ]"
       :style="{ '--m-tree-level': level - 1, '--m-tree-accent': accent, '--m-tree-accent-foreground': accentForeground }"
       @click="onRowClick"
     >
       <span
-        class="m-tree__chevron"
-        :class="{ 'm-tree__chevron--open': isExpanded, 'm-tree__chevron--hidden': !isFolder }"
+        class="m-tree__chevron maz:inline-flex maz:size-[1.25em] maz:flex-none maz:flex-center maz:text-muted"
+        :class="[
+          isExpanded ? 'maz:rotate-90' : 'maz:rtl:rotate-180',
+          { 'm-tree__chevron--open': isExpanded, 'm-tree__chevron--hidden': !isFolder, 'maz:invisible': !isFolder },
+        ]"
         aria-hidden="true"
         @click.stop="onToggle"
       >
@@ -129,21 +160,24 @@ function onCheck() {
 
       <span
         v-if="ctx.multiple.value"
-        class="m-tree__checkbox"
-        :class="`m-tree__checkbox--${checkState}`"
+        class="m-tree__checkbox maz:inline-flex maz:size-[1.125em] maz:flex-none maz:flex-center maz:rounded-[0.25rem] maz:text-(--m-tree-accent-foreground,var(--maz-primary-foreground))"
+        :class="[`m-tree__checkbox--${checkState}`, checkboxClass]"
         aria-hidden="true"
         @click.stop="onCheck"
       >
-        <svg v-if="checkState === 'checked'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10.5 3.5 3.5L15 6.5" /></svg>
-        <svg v-else-if="checkState === 'mixed'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5.5 10h9" /></svg>
+        <svg v-if="checkState === 'checked'" class="maz:size-full" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10.5 3.5 3.5L15 6.5" /></svg>
+        <svg v-else-if="checkState === 'mixed'" class="maz:size-full" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5.5 10h9" /></svg>
       </span>
 
-      <span class="m-tree__icon" aria-hidden="true">
+      <span class="m-tree__icon maz:inline-flex maz:flex-none maz:text-[1.125em] maz:text-muted" aria-hidden="true">
         <MazIcon v-if="item.icon" :icon="item.icon" />
         <MazIcon v-else :icon="isFolder ? (isExpanded ? MazFolderOpen : MazFolder) : MazDocumentText" />
       </span>
 
-      <span class="m-tree__label">
+      <span
+        class="m-tree__label maz:min-w-0 maz:truncate"
+        :class="item.status === 'deleted' && 'maz:text-muted maz:line-through'"
+      >
         <!--
           @slot item - Replaces the label of an item
           @binding {MazTreeItem} item - The item
@@ -156,7 +190,11 @@ function onCheck() {
         </slot>
       </span>
 
-      <span v-if="item.status" class="m-tree__status" :class="`m-tree__status--${item.status}`">
+      <span
+        v-if="item.status"
+        class="m-tree__status maz:ms-auto maz:flex-none maz:text-[0.75em] maz:font-bold"
+        :class="[`m-tree__status--${item.status}`, STATUS_CLASS[item.status]]"
+      >
         <span aria-hidden="true">{{ ctx.statusLabel(item.status).charAt(0).toUpperCase() }}</span>
         <span class="maz:sr-only">{{ ctx.statusLabel(item.status) }}</span>
       </span>
@@ -166,10 +204,10 @@ function onCheck() {
     <div
       v-if="isFolder && isRendered"
       ref="panelRef"
-      class="m-tree__panel"
-      :class="{ 'm-tree__panel--open': isPanelOpen }"
+      class="m-tree__panel maz:grid"
+      :class="isPanelOpen ? 'm-tree__panel--open maz:visible maz:grid-rows-[1fr]' : 'maz:invisible maz:grid-rows-[0fr]'"
     >
-      <ul class="m-tree__group" role="group">
+      <ul class="m-tree__group maz:m-0 maz:min-h-0 maz:overflow-hidden maz:p-0" role="group">
         <MazTreeNode
           v-for="(child, index) in children"
           :key="child.id"
@@ -190,46 +228,9 @@ function onCheck() {
 </template>
 
 <style scoped>
-.m-tree__item {
-  list-style: none;
-  outline: none;
-}
-
 .m-tree__row {
-  --m-tree-row-height: 2rem;
-
-  display: flex;
-  gap: 0.375rem;
-  align-items: center;
-  min-block-size: var(--m-tree-row-height);
-  padding-block: 0.125rem;
-  padding-inline: calc(var(--m-tree-level, 0) * 1.25em + 0.375rem) 0.5rem;
-  cursor: pointer;
-  user-select: none;
-  border-radius: 0.375rem;
   transition: background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
     var(--maz-easing-out, ease-out);
-}
-
-.m-tree__row:hover {
-  background: color-mix(in srgb, var(--maz-foreground) 6%, transparent);
-}
-
-.m-tree__row--selected {
-  background: color-mix(in srgb, var(--m-tree-accent) 14%, transparent);
-}
-
-.m-tree__row--selected:hover {
-  background: color-mix(in srgb, var(--m-tree-accent) 20%, transparent);
-}
-
-.m-tree__row--disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.m-tree__row--disabled:hover {
-  background: transparent;
 }
 
 .m-tree__item:focus-visible > .m-tree__row {
@@ -238,27 +239,7 @@ function onCheck() {
 }
 
 .m-tree__chevron {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.25em;
-  block-size: 1.25em;
-  color: var(--maz-muted);
   transition: rotate calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
-}
-
-.m-tree__chevron:dir(rtl) {
-  rotate: 180deg;
-}
-
-.m-tree__chevron--open,
-.m-tree__chevron--open:dir(rtl) {
-  rotate: 90deg;
-}
-
-.m-tree__chevron--hidden {
-  visibility: hidden;
 }
 
 .m-tree__chevron svg {
@@ -267,74 +248,14 @@ function onCheck() {
 }
 
 .m-tree__checkbox {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.125em;
-  block-size: 1.125em;
-  color: var(--m-tree-accent-foreground, var(--maz-primary-foreground));
-  background: var(--maz-container-bg, var(--maz-surface));
-  border: 1.5px solid color-mix(in srgb, var(--maz-foreground) 40%, transparent);
-  border-radius: 0.25rem;
+  border-width: 1.5px;
+  border-style: solid;
   transition:
     background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
     border-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
 }
 
-.m-tree__checkbox--checked,
-.m-tree__checkbox--mixed {
-  background: var(--m-tree-accent);
-  border-color: var(--m-tree-accent);
-}
-
-.m-tree__checkbox svg {
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.m-tree__icon {
-  display: inline-flex;
-  flex: none;
-  font-size: 1.125em;
-  color: var(--maz-muted);
-}
-
-.m-tree__label {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.m-tree__row--deleted .m-tree__label {
-  color: var(--maz-muted);
-  text-decoration: line-through;
-}
-
-.m-tree__status {
-  flex: none;
-  margin-inline-start: auto;
-  font-size: 0.75em;
-  font-weight: 700;
-}
-
-.m-tree__status--added {
-  color: color-mix(in srgb, var(--maz-success) 70%, var(--maz-foreground));
-}
-
-.m-tree__status--modified {
-  color: color-mix(in srgb, var(--maz-warning) 60%, var(--maz-foreground));
-}
-
-.m-tree__status--deleted {
-  color: color-mix(in srgb, var(--maz-destructive) 85%, var(--maz-foreground));
-}
-
 .m-tree__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
   transition:
     grid-template-rows calc(var(--maz-motion-normal, 250ms) * 0.7 * var(--maz-motion-scale, 1))
       var(--maz-easing-in-out, ease-in-out),
@@ -342,18 +263,9 @@ function onCheck() {
 }
 
 .m-tree__panel--open {
-  grid-template-rows: 1fr;
-  visibility: visible;
   transition:
     grid-template-rows calc(var(--maz-motion-normal, 250ms) * var(--maz-motion-scale, 1))
       var(--maz-easing-in-out, ease-in-out),
     visibility 0s linear 0s;
-}
-
-.m-tree__group {
-  min-block-size: 0;
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
 }
 </style>

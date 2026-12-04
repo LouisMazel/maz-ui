@@ -5,6 +5,8 @@ import type { MazDatePickerShortcut, MazDatePickerValue } from './types.ts'
 import dayjs from 'dayjs/esm/index.js'
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { useReducedMotion } from '../../composables/useReducedMotion.ts'
+import MazPickerCalendarMonth from './MazPickerCalendarMonth/MazPickerCalendarMonth.vue'
+import MazPickerCalendarSwitcher from './MazPickerCalendarSwitcher.vue'
 
 const props = defineProps<{
   modelValue: MazDatePickerValue | undefined
@@ -26,8 +28,7 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits(['update:model-value', 'update:calendar-date'])
-const MazPickerCalendarMonth = defineAsyncComponent(() => import('./MazPickerCalendarMonth/MazPickerCalendarMonth.vue'))
-const MazPickerCalendarSwitcher = defineAsyncComponent(() => import('./MazPickerCalendarSwitcher.vue'))
+
 const MazPickerMonthSwitcher = defineAsyncComponent(() => import('./MazPickerMonthSwitcher.vue'))
 const MazPickerShortcuts = defineAsyncComponent(() => import('./MazPickerShortcuts.vue'))
 const MazPickerYearSwitcher = defineAsyncComponent(() => import('./MazPickerYearSwitcher.vue'))
@@ -112,7 +113,7 @@ watch(() => props.calendarDate, async () => {
       :disabled="disabled"
     />
 
-    <div class="maz-picker-calendar__main maz:flex maz:flex-1 maz:flex-col" :class="{ '--has-double': double }">
+    <div class="maz-picker-calendar__main maz:flex maz:flex-1 maz:flex-col" :class="double ? '--has-double maz:w-136' : 'maz:w-64'">
       <MazPickerCalendarSwitcher
         v-model:calendar-date="calendarDate"
         :locale="locale"
@@ -139,7 +140,7 @@ watch(() => props.calendarDate, async () => {
           @close="yearSwitcherOpen = false"
         />
       </Transition>
-      <div ref="monthsRef" class="maz-picker-calendar__months maz:flex maz:w-full maz:flex-1" :class="{ '--is-range maz:px-2': range }">
+      <div ref="monthsRef" class="maz-picker-calendar__months maz:flex maz:w-full maz:flex-1" :class="{ '--is-range maz:px-2': range, 'maz:*:first:border-e maz:*:first:border-divider': double }">
         <MazPickerCalendarMonth
           v-for="month in months"
           :key="month"
@@ -166,20 +167,6 @@ watch(() => props.calendarDate, async () => {
 </template>
 
 <style scoped>
-@reference "../../tailwindcss/tailwind.css";
-
-.maz-picker-calendar__main {
-  inline-size: 16rem;
-
-  &.--has-double {
-    inline-size: 34rem;
-
-    & .maz-picker-calendar__months > :first-child {
-      @apply maz:border-e maz:border-divider;
-    }
-  }
-}
-
 .maz-picker-slide-enter-active,
 .maz-picker-slide-leave-active {
   transition:

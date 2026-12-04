@@ -247,7 +247,7 @@ const cssVars = computed<CSSProperties>(() => ({
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <div v-if="hasSlotContent($slots['overlay-start'])" class="m-ticker-overlay --start maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:left-0' : 'maz:inset-x-0 maz:top-0'">
+      <div v-if="hasSlotContent($slots['overlay-start'])" class="m-ticker-overlay --start maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:left-0 maz:w-(--m-ticker-overlay-size)' : 'maz:inset-x-0 maz:top-0 maz:h-(--m-ticker-overlay-size)'">
         <!-- @slot Custom overlay for the start edge (left in horizontal, top in vertical). Replaces the fade of this edge. -->
         <slot name="overlay-start" />
       </div>
@@ -256,15 +256,15 @@ const cssVars = computed<CSSProperties>(() => ({
         v-for="i in copies"
         :key="i"
         ref="contentElements"
-        class="m-ticker-content maz:flex maz:shrink-0"
-        :class="orientation === 'horizontal' ? 'maz:items-center' : 'maz:flex-col'"
+        class="m-ticker-content maz:flex maz:shrink-0 maz:gap-(--m-ticker-gap)"
+        :class="orientation === 'horizontal' ? 'maz:items-center maz:pe-(--m-ticker-gap)' : 'maz:flex-col maz:pbe-(--m-ticker-gap)'"
         :aria-hidden="i > 1 ? 'true' : undefined"
       >
         <!-- @slot Content to scroll (repeated for seamless animation) -->
         <slot />
       </div>
 
-      <div v-if="hasSlotContent($slots['overlay-end'])" class="m-ticker-overlay --end maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:right-0' : 'maz:inset-x-0 maz:bottom-0'">
+      <div v-if="hasSlotContent($slots['overlay-end'])" class="m-ticker-overlay --end maz:pointer-events-none maz:absolute maz:z-10" :class="orientation === 'horizontal' ? 'maz:inset-y-0 maz:right-0 maz:w-(--m-ticker-overlay-size)' : 'maz:inset-x-0 maz:bottom-0 maz:h-(--m-ticker-overlay-size)'">
         <!-- @slot Custom overlay for the end edge (right in horizontal, bottom in vertical). Replaces the fade of this edge. -->
         <slot name="overlay-end" />
       </div>
@@ -280,8 +280,6 @@ const cssVars = computed<CSSProperties>(() => ({
   &.--horizontal {
     & .m-ticker-content {
       animation: m-ticker-scroll-x var(--m-ticker-duration) var(--m-ticker-timing) infinite;
-      padding-inline-end: var(--m-ticker-gap);
-      gap: var(--m-ticker-gap);
     }
 
     & .m-ticker-wrapper.--fade-start,
@@ -291,17 +289,11 @@ const cssVars = computed<CSSProperties>(() => ({
         linear-gradient(to left, transparent, #000 var(--m-ticker-fade-end, 0%));
       mask-composite: intersect;
     }
-
-    & .m-ticker-overlay {
-      inline-size: var(--m-ticker-overlay-size);
-    }
   }
 
   &.--vertical {
     & .m-ticker-content {
       animation: m-ticker-scroll-y var(--m-ticker-duration) var(--m-ticker-timing) infinite;
-      padding-block-end: var(--m-ticker-gap);
-      gap: var(--m-ticker-gap);
     }
 
     & .m-ticker-wrapper.--fade-start,
@@ -310,10 +302,6 @@ const cssVars = computed<CSSProperties>(() => ({
         linear-gradient(to bottom, transparent, #000 var(--m-ticker-fade-start, 0%)),
         linear-gradient(to top, transparent, #000 var(--m-ticker-fade-end, 0%));
       mask-composite: intersect;
-    }
-
-    & .m-ticker-overlay {
-      block-size: var(--m-ticker-overlay-size);
     }
   }
 

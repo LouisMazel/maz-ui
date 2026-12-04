@@ -105,9 +105,9 @@ app.use(MazUi, {
 - **`messages`** -- By default, Maz-UI does not bundle any translations. If you don't provide messages for the current locale, components will briefly show raw translation keys instead of actual text until the async loading completes.
 :::
 
-### Add the Vite plugin
+### Add the Vite plugin (recommended)
 
-[`MazUi()`](../ecosystem/vite-plugin.md) of `@maz-ui/vite-plugin` gives the icons by name (`<MazIcon icon="x-mark" />`, only the icons of each page are bundled) and removes the unused CSS of maz-ui at build time:
+[`MazUi()`](../ecosystem/vite-plugin.md) of `@maz-ui/vite-plugin` gives the icons by name (`<MazIcon icon="x-mark" />`, only the icons of each page are bundled) and removes the unused CSS of maz-ui at build time: an app with a few components ships about 3 times less CSS (7 kB gzip instead of 23 kB with only MazBtn, see [the gains](../ecosystem/vite-plugin.md#gains)).
 
 ::: code-group
 

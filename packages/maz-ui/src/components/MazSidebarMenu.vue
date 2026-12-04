@@ -48,6 +48,8 @@ provide(mazSidebarMenuKey, {
   hasPill: computed(() => isReady.value && !!activeElement.value),
 })
 
+const PILL_CLASS = 'maz:before:pointer-events-none maz:before:absolute maz:before:start-0 maz:before:top-0 maz:before:h-[var(--m-pill-height,0)] maz:before:w-[var(--m-pill-width,0)] maz:before:rounded-md maz:before:opacity-[var(--m-pill-opacity,0)] maz:before:transition-[transform,block-size,opacity] maz:before:duration-[var(--m-pill-duration,0s)] maz:before:ease-[var(--m-pill-easing,ease-out)] maz:before:transform-[var(--m-pill-transform,none)]'
+
 /** The pill is a pseudo-element: the list keeps only its items */
 const pillStyle = computed(() => ({
   '--m-pill-opacity': style.value.opacity ?? 1,
@@ -63,32 +65,9 @@ const pillStyle = computed(() => ({
   <ul
     ref="menuRef"
     class="m-sidebar-menu m-reset-css maz:relative maz:m-0 maz:flex maz:list-none maz:flex-col maz:p-0"
-    :class="[sidebar.variant.value === 'floating' ? '--floating maz:gap-px' : 'maz:gap-1']"
+    :class="[sidebar.variant.value === 'floating' ? '--floating maz:gap-px maz:before:bg-foreground/9' : 'maz:gap-1 maz:before:bg-primary/10', PILL_CLASS]"
     :style="pillStyle"
   >
     <slot />
   </ul>
 </template>
-
-<style scoped>
-.m-sidebar-menu::before {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: var(--m-pill-width, 0);
-  block-size: var(--m-pill-height, 0);
-  border-radius: var(--maz-rounded-md, 0.375rem);
-  background-color: color-mix(in oklab, var(--maz-primary) 10%, transparent);
-  content: '';
-  opacity: var(--m-pill-opacity, 0);
-  pointer-events: none;
-  transform: var(--m-pill-transform, none);
-  transition-duration: var(--m-pill-duration, 0s);
-  transition-property: transform, block-size, opacity;
-  transition-timing-function: var(--m-pill-easing, ease-out);
-}
-
-.m-sidebar-menu.--floating::before {
-  background-color: color-mix(in oklab, var(--maz-foreground) 9%, transparent);
-}
-</style>

@@ -3,6 +3,7 @@ import { MazCheck } from '@maz-ui/icons/lazy/MazCheck'
 import { MazClipboard } from '@maz-ui/icons/lazy/MazClipboard'
 import { defineAsyncComponent } from 'vue'
 import { vTooltip } from '../../directives/vTooltip.ts'
+import MazBtn from '../MazBtn.vue'
 
 export interface MazCodeFrameButtonsProps {
   /** Shows the copy button */
@@ -26,7 +27,6 @@ const emit = defineEmits<{
   'scroll-to-bottom': []
 }>()
 
-const MazBtn = defineAsyncComponent(() => import('../MazBtn.vue'))
 const MazBtnScroll = defineAsyncComponent(() => import('../MazBtnScroll.vue'))
 
 function onScrollToBottomClick(event: MouseEvent) {

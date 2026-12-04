@@ -7,7 +7,7 @@ import type { MazPopoverProps } from './MazPopover.vue'
 import type { MazColor, MazNeutralColor, MazSize } from './types.ts'
 import { MazChevronDown } from '@maz-ui/icons/raw/MazChevronDown'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, defineAsyncComponent, shallowRef, useTemplateRef } from 'vue'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
@@ -15,6 +15,8 @@ import { useRovingFocus } from '../composables/useRovingFocus.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { createLazyTooltipDirective } from '../utils/lazyTooltip.ts'
+import MazBtn from './MazBtn.vue'
+import MazIcon from './MazIcon.vue'
 import MazPopover from './MazPopover.vue'
 
 export type MazDropdownMenuItem = Record<string, unknown> & {
@@ -214,9 +216,6 @@ const emits = defineEmits<{
 const vTooltip = createLazyTooltipDirective()
 
 const { size } = useGlobalConfig<{ size: MazSize }>('MazDropdown', { size: 'md' })
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
 
 const { iconProps: dropdownIconProps } = useMazIconProps(() => dropdownIcon ?? MazChevronDown)
 
@@ -453,8 +452,8 @@ function onBlurTrigger(event: FocusEvent) {
                 <MazIcon
                   v-if="dropdownIconProps"
                   v-bind="dropdownIconProps"
-                  :class="[{ '--open': isOpen && dropdownIconAnimation }, iconClassSize]"
-                  class="m-dropdown__icon"
+                  :class="[{ '--open maz:rotate-180': isOpen && dropdownIconAnimation }, iconClassSize]"
+                  class="m-dropdown__icon maz:transition-transform maz:duration-normal maz:ease-spring"
                 />
               </slot>
             </template>
@@ -518,7 +517,7 @@ function onBlurTrigger(event: FocusEvent) {
                 :target="isLinkItem(item) ? item.target ?? '_self' : undefined"
                 :to="isLinkItem(item) ? item.to : undefined"
                 :href="isLinkItem(item) ? item.href : undefined"
-                class="menuitem maz:relative"
+                class="menuitem maz:relative maz:text-start maz:whitespace-nowrap"
                 :class="[{ 'menuitem--hoverable': hasLinkOrAction(item) }, item.class, isLinkItem(item) ? 'menuitem__link' : 'menuitem__button', `menuitem--${item.color}`]"
                 :justify="item.justify ?? 'start'"
                 :color="item.color ?? 'transparent'"
@@ -560,20 +559,10 @@ function onBlurTrigger(event: FocusEvent) {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-dropdown__icon {
-  @apply maz:transition-transform maz:duration-(--duration-normal) maz:ease-spring;
-
-  &.--open {
-    @apply maz:rotate-180;
-  }
-}
-
 .m-dropdown__menu {
   --maz-focus-ring-offset: -2px;
 
   .menuitem {
-    @apply maz:text-start maz:whitespace-nowrap;
-
     /* The highlight that slides under the pointer replaces the hover background of the rows */
     &.menuitem--hoverable.--transparent:not(:disabled):hover {
       background-color: transparent;

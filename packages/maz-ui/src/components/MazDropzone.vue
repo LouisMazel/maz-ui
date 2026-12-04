@@ -988,11 +988,12 @@ defineExpose({
     ref="dropZoneRef"
     :for="`input-file-uploader-${instanceId}`"
     :tabindex="disabled ? -1 : 0"
-    class="m-dropzone m-reset-css maz:relative maz:flex maz:w-full maz:cursor-pointer maz:flex-col maz:flex-center maz:gap-2 maz:overflow-hidden maz:rounded-md maz:border maz:border-dashed maz:field-focus maz:border-divider maz:bg-input maz:p-6 maz:outline-hidden maz:hover:bg-foreground/5"
+    class="m-dropzone m-reset-css maz:relative maz:flex maz:w-full maz:cursor-pointer maz:flex-col maz:flex-center maz:gap-2 maz:overflow-hidden maz:rounded-md maz:border maz:border-dashed maz:field-focus maz:p-6 maz:outline-hidden"
     :class="{
       'm-dropzone--disabled maz:disabled-state': disabled,
-      'm-dropzone--is-over-drop-zone': isOverDropZone && !isOverError,
-      'm-dropzone--is-over-error': isOverError,
+      'm-dropzone--is-over-drop-zone maz:border-transparent maz:bg-primary-400/20 maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400': isOverDropZone && !isOverError,
+      'm-dropzone--is-over-error maz:border-destructive maz:bg-destructive-50 maz:hover:bg-destructive-50': isOverError,
+      'maz:border-divider maz:bg-input maz:hover:bg-foreground/5': !isOverDropZone && !isOverError,
     }"
     :style="{
       '--active-color': getFieldFocusColor(color),
@@ -1003,13 +1004,13 @@ defineExpose({
   >
     <svg
       v-if="isOverDropZone && !isOverError"
-      class="m-dropzone__march"
+      class="m-dropzone__march maz:pointer-events-none maz:absolute maz:inset-0 maz:z-0 maz:size-full maz:overflow-visible"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="0" y="0" width="100" height="100" />
+      <rect x="0" y="0" width="100" height="100" class="maz:fill-none maz:stroke-(--active-color) maz:stroke-4 maz:[stroke-dasharray:8_6] maz:[vector-effect:non-scaling-stroke]" />
     </svg>
 
     <!--
@@ -1017,38 +1018,38 @@ defineExpose({
       @binding {MazDropzoneFileData[]} files-data - The files data
     -->
     <slot name="files-area" :files-data="filesData">
-      <TransitionGroup name="file-scale" tag="div" class="m-dropzone__files-container" @before-enter="selectAreaCanBeDisplayed = false" @after-leave="selectAreaCanBeDisplayed = filesData.length === 0">
+      <TransitionGroup name="file-scale" tag="div" class="m-dropzone__files-container maz:relative maz:flex maz:flex-wrap maz:flex-center maz:gap-4" @before-enter="selectAreaCanBeDisplayed = false" @after-leave="selectAreaCanBeDisplayed = filesData.length === 0">
 
-        <div v-for="(file) in filesData" :key="`${file.name}-${file.size}-${file}`" class="m-dropzone__file-item group" @click.prevent="">
+        <div v-for="(file) in filesData" :key="`${file.name}-${file.size}-${file}`" class="m-dropzone__file-item group maz:relative maz:flex maz:size-40 maz:cursor-auto maz:flex-col maz:items-center maz:overflow-hidden maz:rounded-md maz:bg-surface-600 maz:dark:bg-surface-400" @click.prevent="">
           <!--
             @slot file-item - Slot to customize the file item
             @binding {MazDropzoneFileData} file - The drop file data
           -->
           <slot name="file-item" :file="file">
             <template v-if="file.thumbnail && preview">
-              <div :style="{ backgroundImage: `url(${file.thumbnail})`, backgroundSize: 'cover', backgroundPosition: 'center' }" class="m-dropzone__thumbnail" />
-              <div class="m-dropzone__overlay" />
+              <div :style="{ backgroundImage: `url(${file.thumbnail})`, backgroundSize: 'cover', backgroundPosition: 'center' }" class="m-dropzone__thumbnail maz:absolute maz:inset-0" />
+              <div class="m-dropzone__overlay maz:absolute maz:inset-0 maz:rounded-md maz:bg-surface/40 maz:backdrop-blur-[0.125rem]" />
             </template>
 
-            <div class="m-dropzone__icon-container">
+            <div class="m-dropzone__icon-container maz:z-2 maz:flex maz:flex-1 maz:flex-center maz:p-2">
               <Transition name="icon-scale">
-                <MazSpinner v-if="file.uploading" :color class="m-dropzone__spinner" v-bind="spinnerProps" />
-                <MazCheckCircle v-else-if="file.success" class="m-dropzone__success-icon" />
-                <MazXCircle v-else-if="file.error" class="m-dropzone__error-icon" />
-                <div v-else class="m-dropzone__file-icon-wrapper">
+                <MazSpinner v-if="file.uploading" :color class="m-dropzone__spinner maz:text-lg" v-bind="spinnerProps" />
+                <MazCheckCircle v-else-if="file.success" class="m-dropzone__success-icon maz:text-4xl maz:text-success" />
+                <MazXCircle v-else-if="file.error" class="m-dropzone__error-icon maz:text-4xl maz:text-destructive" />
+                <div v-else class="m-dropzone__file-icon-wrapper maz:rounded-md maz:bg-surface maz:p-1 maz:text-foreground">
                   <MazIcon :icon="getIconComponent(file)" size="lg" class="m-dropzone__file-icon" />
                 </div>
               </Transition>
             </div>
 
-            <div class="m-dropzone__description">
-              <div class="m-dropzone__file-info">
-                <span class="m-dropzone__file-name">{{ file.name }}</span>
-                <span class="m-dropzone__file-size">{{ file.sizeInMb }} MB</span>
+            <div class="m-dropzone__description maz:z-2 maz:flex maz:w-full maz:flex-col maz:gap-1 maz:truncate maz:p-2">
+              <div class="m-dropzone__file-info maz:flex maz:flex-col maz:gap-0.5 maz:text-center maz:text-label">
+                <span class="m-dropzone__file-name maz:truncate">{{ file.name }}</span>
+                <span class="m-dropzone__file-size maz:truncate">{{ file.sizeInMb }} MB</span>
               </div>
               <div
                 v-if="file.uploading && file.progress !== undefined"
-                class="m-dropzone__progress"
+                class="m-dropzone__progress maz:flex maz:w-full maz:flex-col maz:items-center maz:gap-1 maz:text-xs maz:text-muted maz:tabular-nums"
                 role="progressbar"
                 aria-valuemin="0"
                 aria-valuemax="100"
@@ -1061,8 +1062,8 @@ defineExpose({
                   :value="Math.min(100, Math.max(0, file.progress)) / 100"
                   :format="{ style: 'percent', maximumFractionDigits: 0 }"
                 />
-                <div class="m-dropzone__progress-track" aria-hidden="true">
-                  <div class="m-dropzone__progress-bar" :style="{ transform: `scaleX(${Math.min(100, Math.max(0, file.progress)) / 100})` }" />
+                <div class="m-dropzone__progress-track maz:h-1 maz:w-full maz:overflow-hidden maz:rounded-full maz:bg-foreground/10" aria-hidden="true">
+                  <div class="m-dropzone__progress-bar maz:size-full maz:origin-left maz:rounded-full maz:bg-(--active-color) maz:rtl:origin-right" :style="{ transform: `scaleX(${Math.min(100, Math.max(0, file.progress)) / 100})` }" />
                 </div>
               </div>
               <MazBtn
@@ -1088,22 +1089,22 @@ defineExpose({
         @binding {Function} select-file - The function to select the file
       -->
       <slot name="no-files-area" :select-file="handleFileInputClick">
-        <div class="m-dropzone__content">
+        <div class="m-dropzone__content maz:flex maz:flex-col maz:flex-center maz:gap-1">
           <!--
             @slot upload-icon - Slot to customize the upload icon
           -->
           <slot name="upload-icon">
-            <MazArrowUpOnSquare class="m-dropzone__upload-icon" aria-hidden="true" />
+            <MazArrowUpOnSquare class="m-dropzone__upload-icon maz:text-3xl" aria-hidden="true" />
           </slot>
 
-          <span class="m-dropzone__upload-text">
+          <span class="m-dropzone__upload-text maz:text-center">
             {{ messages.dragAndDrop }} {{ messages.divider }} <MazLink color="inherit" underline @click.prevent="!disabled && handleFileInputClick()">
               {{ messages.selectFile }}
             </MazLink>
           </span>
         </div>
 
-        <p v-if="!allFileIsAccepted && (messages.fileMaxCount || messages.fileMaxSize || messages.fileTypes)" class="m-dropzone__info-text">
+        <p v-if="!allFileIsAccepted && (messages.fileMaxCount || messages.fileMaxSize || messages.fileTypes)" class="m-dropzone__info-text maz:mt-4 maz:flex maz:max-w-full maz:flex-col maz:text-center maz:text-body-sm maz:text-muted">
           <span v-if="messages.fileMaxCount">
             {{ messages.fileMaxCount }}
           </span>
@@ -1125,15 +1126,13 @@ defineExpose({
       :accept="dataTypes?.join(',')"
       tabindex="-1"
       :disabled
-      class="m-dropzone__file-input"
+      class="m-dropzone__file-input maz:hidden"
       @change="handleFileUpload"
     >
   </label>
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-dropzone {
   .icon-scale-enter-active,
   .icon-scale-leave-active {
@@ -1179,23 +1178,8 @@ defineExpose({
   }
 }
 
-.m-dropzone__march {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-  pointer-events: none;
-
-  & rect {
-    fill: none;
-    stroke: var(--active-color);
-    stroke-width: 4;
-    stroke-dasharray: 8 6;
-    vector-effect: non-scaling-stroke;
-    animation: m-dropzone-march calc(var(--maz-motion-slower) * var(--maz-motion-scale) * 1.5) linear infinite;
-  }
+.m-dropzone__march rect {
+  animation: m-dropzone-march calc(var(--maz-motion-slower) * var(--maz-motion-scale) * 1.5) linear infinite;
 }
 
 @keyframes m-dropzone-march {
@@ -1204,119 +1188,7 @@ defineExpose({
   }
 }
 
-.m-dropzone__progress {
-  @apply maz:flex maz:w-full maz:flex-col maz:items-center maz:gap-1 maz:text-xs maz:tabular-nums maz:text-muted;
-}
-
-.m-dropzone__progress-track {
-  @apply maz:h-1 maz:w-full maz:overflow-hidden maz:rounded-full maz:bg-foreground/10;
-}
-
 .m-dropzone__progress-bar {
-  @apply maz:size-full maz:rounded-full;
-
-  background-color: var(--active-color);
-  transform-origin: left;
   transition: transform calc(var(--maz-motion-normal) * var(--maz-motion-scale)) var(--maz-easing-out);
-}
-
-[dir='rtl'] .m-dropzone__progress-bar {
-  transform-origin: right;
-}
-
-.m-dropzone__file-input {
-  @apply maz:hidden;
-}
-
-.m-dropzone__info-text {
-  @apply maz:mt-4 maz:text-center maz:text-body-sm maz:text-muted maz:max-w-full maz:flex maz:flex-col;
-}
-
-.m-dropzone__upload-text {
-  @apply maz:text-center;
-}
-
-.m-dropzone__upload-icon {
-  @apply maz:text-3xl;
-}
-
-.m-dropzone__file-size {
-  @apply maz:truncate;
-}
-
-.m-dropzone__file-name {
-  @apply maz:truncate;
-}
-
-.m-dropzone__file-info {
-  @apply maz:flex maz:flex-col maz:gap-0.5 maz:text-center maz:text-label;
-}
-
-.m-dropzone__description {
-  @apply maz:z-2 maz:flex maz:w-full maz:flex-col maz:gap-1 maz:truncate maz:p-2;
-}
-
-.m-dropzone__file-icon-wrapper {
-  @apply maz:p-1 maz:rounded-md maz:bg-surface maz:text-foreground;
-}
-
-.m-dropzone__error-icon {
-  @apply maz:text-4xl maz:text-destructive;
-}
-
-.m-dropzone__success-icon {
-  @apply maz:text-4xl maz:text-success;
-}
-
-.m-dropzone__spinner {
-  @apply maz:text-lg;
-}
-
-.m-dropzone__icon-container {
-  @apply maz:z-2 maz:flex maz:flex-1 maz:p-2 maz:flex-center;
-}
-
-.m-dropzone__overlay {
-  @apply maz:absolute maz:inset-0 maz:backdrop-blur-[0.125rem] maz:bg-surface/40 maz:rounded-md;
-}
-
-.m-dropzone__thumbnail {
-  @apply maz:absolute maz:inset-0;
-}
-
-.m-dropzone__file-item {
-  @apply maz:relative maz:flex maz:size-40 maz:cursor-auto maz:flex-col maz:items-center maz:overflow-hidden maz:rounded-md maz:bg-surface-600 maz:dark:bg-surface-400;
-}
-
-.m-dropzone__files-container {
-  @apply maz:flex maz:flex-wrap maz:items-center maz:justify-center maz:gap-4;
-
-  position: relative;
-}
-
-.m-dropzone__content {
-  @apply maz:flex maz:flex-col maz:gap-1 maz:flex-center;
-}
-
-.m-dropzone__divider {
-  @apply maz:text-body-sm maz:text-muted;
-}
-
-.m-dropzone--is-over-error {
-  @apply maz:border-destructive maz:bg-destructive-50 maz:hover:bg-destructive-50;
-
-  .maz-dropzone__upload-icon {
-    @apply maz:text-destructive;
-  }
-}
-
-.m-dropzone--is-over-drop-zone {
-  @apply maz:bg-primary-400/20 maz:hover:bg-surface-600 maz:dark:hover:bg-surface-400;
-
-  border-color: transparent;
-
-  .maz-dropzone__upload-icon {
-    color: var(--active-color);
-  }
 }
 </style>

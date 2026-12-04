@@ -30,6 +30,7 @@ const {
   fallbackSrc = undefined,
   loading,
   square,
+  clickable,
   indicator,
 } = defineProps<MazAvatarProps>()
 
@@ -273,7 +274,7 @@ const fontSize = computed(() => {
   >
     <span class="m-avatar__frame maz:relative maz:inline-flex maz:flex-none">
       <div
-        class="m-avatar__wrapper maz:relative maz:flex maz:size-[3em] maz:flex-none maz:justify-center maz:overflow-hidden"
+        class="m-avatar__wrapper maz:group/avatar maz:relative maz:flex maz:size-[3em] maz:flex-none maz:justify-center maz:overflow-hidden"
         :tabindex="clickable ? 0 : -1"
         :class="[
           ROUNDED_CLASS[square ? 'none' : roundedSize],
@@ -329,7 +330,7 @@ const fontSize = computed(() => {
           v-if="clickable"
           type="button"
           tabindex="-1"
-          class="m-avatar__button maz:absolute maz:inset-0 maz:flex maz:w-full maz:cursor-interactive maz:flex-center maz:border-none maz:bg-transparent maz:opacity-0 maz:transition-all maz:duration-200"
+          class="m-avatar__button maz:absolute maz:inset-0 maz:flex maz:w-full maz:scale-0 maz:cursor-interactive maz:flex-center maz:border-none maz:bg-transparent maz:opacity-0 maz:transition-all maz:duration-200 maz:group-hover/avatar:scale-105 maz:group-hover/avatar:opacity-100 maz:group-focus/avatar:scale-105 maz:group-focus/avatar:opacity-100"
           :class="ROUNDED_CLASS[square ? 'none' : roundedSize]"
           :style="{
             backgroundColor: src
@@ -368,26 +369,8 @@ const fontSize = computed(() => {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-avatar__wrapper {
-  &.--clickable {
-    & .m-avatar__button {
-      transform: scale(0);
-    }
-
-    &:hover,
-    &:focus {
-      & .m-avatar__picture {
-        filter: blur(1.5px);
-      }
-
-      & .m-avatar__button {
-        @apply maz:opacity-100;
-
-        transform: scale(1.05);
-      }
-    }
-  }
+/* Blur in px: the same whatever the root font size */
+.m-avatar__wrapper.--clickable:is(:hover, :focus) .m-avatar__picture {
+  filter: blur(1.5px);
 }
 </style>

@@ -5,12 +5,13 @@ import type { MazSizeUnit } from './types.ts'
 import { MazXMark } from '@maz-ui/icons/raw/MazXMark'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 
-import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { readTranslate, useSheetDrag } from '../utils/sheetDrag.ts'
 import { shouldDismiss } from '../utils/sheetSnap.ts'
 import MazBackdrop from './MazBackdrop.vue'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 
 const {
@@ -76,8 +77,6 @@ export interface MazDrawerProps {
 
 // Removed in v6 (plans/ROADMAP.md): `variant` is an alias of `side`
 const drawerSide = computed(() => side ?? variant ?? 'end')
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const justify = computed(() => {
   if (drawerSide.value === 'start') {
@@ -195,7 +194,7 @@ const titleId = computed(() => `${instanceId.value}-title`)
           `--${drawerSide}`,
           (drawerSide === 'start' || drawerSide === 'end') ? 'maz:size-full maz:tab-s:w-(--maz-drawer-size)' : 'maz:h-auto maz:w-full',
           {
-            '--dragging': isDragging,
+            '--dragging maz:will-change-[translate] maz:select-none': isDragging,
             'maz:border-r maz:border-divider': drawerSide === 'start',
             'maz:border-l maz:border-divider': drawerSide === 'end',
             'maz:border-b maz:border-divider': drawerSide === 'top',
@@ -238,7 +237,5 @@ const titleId = computed(() => `${instanceId.value}-title`)
 
 .m-drawer-content-wrap.--dragging {
   transition: none;
-  user-select: none;
-  will-change: translate;
 }
 </style>

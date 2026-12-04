@@ -419,7 +419,7 @@ defineExpose({
               tabindex="-1"
               justify="start"
               color="transparent"
-              class="m-context-menu__item maz:relative"
+              class="m-context-menu__item maz:relative maz:text-start! maz:whitespace-nowrap"
               :class="[item.class, item.color && `--text-${item.color}`]"
               :size="itemsSize"
               :disabled="item.disabled"
@@ -431,7 +431,7 @@ defineExpose({
             >
               <span class="maz:flex maz:w-full maz:items-center maz:gap-6">
                 <span>{{ item.label }}</span>
-                <kbd v-if="item.shortcut" dir="ltr" class="m-context-menu__kbd">{{ item.shortcut }}</kbd>
+                <kbd v-if="item.shortcut" dir="ltr" class="m-context-menu__kbd maz:ms-auto maz:font-[inherit] maz:text-[0.85em] maz:whitespace-nowrap maz:opacity-60">{{ item.shortcut }}</kbd>
               </span>
             </MazBtn>
           </slot>
@@ -444,17 +444,15 @@ defineExpose({
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-context-menu.--long-press :deep(*) {
-  -webkit-touch-callout: none;
-}
-
 .m-context-menu__menu {
   --maz-focus-ring-offset: -2px;
 }
 
-.m-context-menu__item {
-  @apply maz:text-start maz:whitespace-nowrap;
+.m-context-menu.--long-press :deep(*) {
+  -webkit-touch-callout: none;
+}
 
+.m-context-menu__item {
   &.--transparent:disabled:not(.--loading) {
     background-color: transparent;
     border-color: transparent;
@@ -472,13 +470,5 @@ defineExpose({
   &.--text-destructive {
     @apply maz:text-destructive-600 maz:dark:text-destructive-400;
   }
-}
-
-.m-context-menu__kbd {
-  margin-inline-start: auto;
-  font-family: inherit;
-  font-size: 0.85em;
-  opacity: 0.6;
-  white-space: nowrap;
 }
 </style>

@@ -299,13 +299,13 @@ function getPanelStyle(index: number) {
   <div
     ref="root"
     class="m-splitter m-reset-css maz:flex maz:size-full maz:min-h-0 maz:min-w-0"
-    :class="[isVertical ? 'm-splitter--vertical maz:flex-col' : 'm-splitter--horizontal maz:flex-row', { 'm-splitter--dragging': draggingIndex !== undefined }]"
+    :class="[isVertical ? 'm-splitter--vertical maz:flex-col' : 'm-splitter--horizontal maz:flex-row', { 'm-splitter--dragging maz:select-none': draggingIndex !== undefined }]"
   >
     <template v-for="(panel, index) in panels" :key="panel.id">
       <div
         :id="panelId(panel)"
         class="m-splitter__panel maz:min-h-0 maz:min-w-0 maz:overflow-auto"
-        :class="{ 'm-splitter__panel--collapsed': sizes[index] === 0 }"
+        :class="{ 'm-splitter__panel--collapsed': sizes[index] === 0, 'maz:pointer-events-none': draggingIndex !== undefined }"
         :style="getPanelStyle(index)"
         :inert="sizes[index] === 0 ? true : undefined"
       >
@@ -318,8 +318,12 @@ function getPanelStyle(index: number) {
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div
         v-if="index < panels.length - 1"
-        class="m-splitter__handle"
-        :class="{ 'm-splitter__handle--active': draggingIndex === index }"
+        class="m-splitter__handle maz:relative maz:z-1 maz:flex maz:flex-none maz:touch-none maz:flex-center maz:before:absolute maz:before:inset-0 maz:before:content-[''] maz:after:absolute maz:after:content-[''] maz:hover:before:bg-primary maz:focus-visible:outline-(length:--maz-focus-ring-width,0.125rem) maz:focus-visible:-outline-offset-2 maz:focus-visible:outline-(--maz-focus-ring-color,var(--maz-primary)) maz:focus-visible:outline-solid"
+        :class="[
+          { 'm-splitter__handle--active': draggingIndex === index },
+          draggingIndex === index ? 'maz:before:bg-primary' : 'maz:before:bg-(--maz-divider,currentcolor)',
+          isVertical ? 'maz:h-px maz:cursor-row-resize' : 'maz:w-px maz:cursor-col-resize',
+        ]"
         role="separator"
         tabindex="0"
         :aria-label="label ?? t('aria.resize')"
@@ -332,72 +336,21 @@ function getPanelStyle(index: number) {
         @keydown="onKeydown($event, index)"
         @dblclick="reset"
       >
-        <span class="m-splitter__grip" aria-hidden="true" />
+        <span class="m-splitter__grip maz:relative maz:rounded-full maz:bg-(--maz-foreground,currentcolor) maz:opacity-60" aria-hidden="true" />
       </div>
     </template>
   </div>
 </template>
 
 <style scoped>
-.m-splitter__handle {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  touch-action: none;
-}
-
-.m-splitter__handle::before {
-  position: absolute;
-  inset: 0;
-  background-color: var(--maz-divider, currentcolor);
-  content: '';
-  transition: background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
-    var(--maz-easing-out, ease-out);
-}
-
-.m-splitter__handle::after {
-  position: absolute;
-  content: '';
-}
-
-.m-splitter--horizontal > .m-splitter__handle {
-  inline-size: 1px;
-  cursor: col-resize;
-}
-
 .m-splitter--horizontal > .m-splitter__handle::after {
   inset-block: 0;
   inset-inline: -4px;
 }
 
-.m-splitter--vertical > .m-splitter__handle {
-  block-size: 1px;
-  cursor: row-resize;
-}
-
 .m-splitter--vertical > .m-splitter__handle::after {
   inset-block: -4px;
   inset-inline: 0;
-}
-
-.m-splitter__handle:focus-visible {
-  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
-  outline-offset: -2px;
-}
-
-.m-splitter__handle:hover::before,
-.m-splitter__handle--active::before {
-  background-color: var(--maz-primary);
-}
-
-.m-splitter__grip {
-  position: relative;
-  border-radius: 9999px;
-  background-color: var(--maz-foreground, currentcolor);
-  opacity: 0.6;
 }
 
 .m-splitter--horizontal .m-splitter__grip {
@@ -410,12 +363,9 @@ function getPanelStyle(index: number) {
   block-size: 3px;
 }
 
-.m-splitter--dragging {
-  user-select: none;
-}
-
-.m-splitter--dragging .m-splitter__panel {
-  pointer-events: none;
+.m-splitter__handle::before {
+  transition: background-color calc(var(--maz-motion-fast, 150ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-out, ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

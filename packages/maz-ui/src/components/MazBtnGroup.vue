@@ -3,11 +3,51 @@ import type { ButtonHTMLAttributes } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { MazBtnProps } from './MazBtn.vue'
 import type { MazColor, MazFillVariant, MazNeutralColor, MazSize } from './types.ts'
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useRovingFocus } from '../composables/useRovingFocus.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
 import { ROUNDED_SIZE_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
+
+const {
+  items,
+  orientation = 'row',
+  color = 'primary',
+  variant,
+  modelValue,
+  indicator = false,
+  toolbar = false,
+} = defineProps<MazButtonGroupProps>()
+
+const emits = defineEmits<{
+  /**
+   * Emitted when a button is clicked and the group has a `v-model`
+   * @property {string | number} value The `value` of the item, or its index
+   */
+  'update:model-value': [value: string | number]
+}>()
+
+const ORIENTATION_CLASS = {
+  row: [
+    'maz:flex-row',
+    'maz:[&_.m-btn:has(~_.m-btn)]:border-e-0',
+    'maz:[&_.m-btn:has(~_.m-btn)]:rounded-e-none',
+    'maz:[&_.m-btn:not(:first-child)]:-ms-px',
+    'maz:[&_.m-btn:not(:first-child)]:rounded-s-none',
+    'maz:[&_.m-btn:is(:focus-visible,:active,.--active)]:z-1',
+  ],
+  col: [
+    'maz:flex-col',
+    'maz:[&_.m-btn:has(~_.m-btn)]:border-be-0',
+    'maz:[&_.m-btn:has(~_.m-btn)]:rounded-es-none',
+    'maz:[&_.m-btn:has(~_.m-btn)]:rounded-ee-none',
+    'maz:[&_.m-btn:not(:first-child)]:-mbs-px',
+    'maz:[&_.m-btn:not(:first-child)]:rounded-ss-none',
+    'maz:[&_.m-btn:not(:first-child)]:rounded-se-none',
+    'maz:[&_.m-btn:is(:focus-visible,:active,.--active)]:z-1',
+  ],
+} as const
 
 type MazButtonGroupOptionBase = Omit<MazBtnProps, 'block' | 'fab'> & ButtonHTMLAttributes
 
@@ -93,24 +133,6 @@ export interface MazButtonGroupProps {
   toolbar?: boolean
 }
 
-const {
-  items,
-  orientation = 'row',
-  color = 'primary',
-  variant,
-  modelValue,
-  indicator = false,
-  toolbar = false,
-} = defineProps<MazButtonGroupProps>()
-
-const emits = defineEmits<{
-  /**
-   * Emitted when a button is clicked and the group has a `v-model`
-   * @property {string | number} value The `value` of the item, or its index
-   */
-  'update:model-value': [value: string | number]
-}>()
-
 function getItemValue(item: MazButtonGroupOption, index: number) {
   return (item.value as string | number | undefined) ?? index
 }
@@ -139,8 +161,6 @@ const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazB
   size: 'md',
   roundedSize: 'md',
 })
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const rootRef = ref<HTMLElement>()
 const buttons = shallowRef<HTMLElement[]>([])
@@ -227,7 +247,7 @@ watch([() => modelValue, () => toolbar, focusedIndex], async () => {
   <div
     ref="rootRef"
     class="m-button-group maz:relative maz:isolate maz:inline-flex"
-    :class="[`--${orientation}`, orientation === 'row' ? 'maz:flex-row' : 'maz:flex-col']"
+    :class="[`--${orientation}`, ORIENTATION_CLASS[orientation]]"
     :role="toolbar ? 'toolbar' : 'group'"
     :aria-orientation="toolbar ? (orientation === 'col' ? 'vertical' : 'horizontal') : undefined"
     @keydown="onGroupKeydown"
@@ -270,62 +290,13 @@ watch([() => modelValue, () => toolbar, focusedIndex], async () => {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-/* Attached look: the inner corners are square, the borders are shared and a thin line divides the buttons */
 .m-button-group {
-  &.--row {
-    .m-button-group__button,
-    :deep(.m-btn) {
-      &:has(~ .m-btn) {
-        border-inline-end-width: 0;
-        border-start-end-radius: 0;
-        border-end-end-radius: 0;
-      }
-
-      &:not(:first-child) {
-        margin-inline-start: -1px;
-        border-start-start-radius: 0;
-        border-end-start-radius: 0;
-      }
-
-      &:not(:first-child, .--outlined) {
-        border-inline-start-color: color-mix(in srgb, currentcolor 22%, transparent);
-      }
-
-      &:focus-visible,
-      &:active,
-      &.--active {
-        @apply maz:z-1;
-      }
-    }
+  &.--row :deep(.m-btn):not(:first-child, .--outlined) {
+    border-inline-start-color: color-mix(in srgb, currentcolor 22%, transparent);
   }
 
-  &.--col {
-    .m-button-group__button,
-    :deep(.m-btn) {
-      &:has(~ .m-btn) {
-        border-block-end-width: 0;
-        border-end-start-radius: 0;
-        border-end-end-radius: 0;
-      }
-
-      &:not(:first-child) {
-        margin-block-start: -1px;
-        border-start-start-radius: 0;
-        border-start-end-radius: 0;
-      }
-
-      &:not(:first-child, .--outlined) {
-        border-block-start-color: color-mix(in srgb, currentcolor 22%, transparent);
-      }
-
-      &:focus-visible,
-      &:active,
-      &.--active {
-        @apply maz:z-1;
-      }
-    }
+  &.--col :deep(.m-btn):not(:first-child, .--outlined) {
+    border-block-start-color: color-mix(in srgb, currentcolor 22%, transparent);
   }
 }
 

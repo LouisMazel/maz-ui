@@ -103,7 +103,8 @@ const style = computed<CSSProperties>(() => ({
     <path
       v-for="(d, index) in paths"
       :key="`${name}-${index}`"
-      class="m-drawn-icon__path"
+      class="m-drawn-icon__path maz:[stroke-dasharray:1]"
+      :class="drawn && shouldReduceMotion ? 'maz:[stroke-dashoffset:0]' : 'maz:[stroke-dashoffset:1]'"
       :style="{ '--m-drawn-index': index }"
       :d="d"
       pathLength="1"
@@ -112,11 +113,6 @@ const style = computed<CSSProperties>(() => ({
 </template>
 
 <style scoped>
-.m-drawn-icon__path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
 .m-drawn-icon--drawn .m-drawn-icon__path {
   animation: m-drawn-icon-draw var(--m-drawn-duration) var(--maz-easing-out) both;
   animation-delay: calc(var(--m-drawn-delay) + var(--m-drawn-index) * var(--m-drawn-duration) * 0.75);
@@ -125,10 +121,6 @@ const style = computed<CSSProperties>(() => ({
 .m-drawn-icon--reduced .m-drawn-icon__path,
 .m-drawn-icon--reduced.m-drawn-icon--drawn .m-drawn-icon__path {
   animation: none;
-}
-
-.m-drawn-icon--reduced.m-drawn-icon--drawn .m-drawn-icon__path {
-  stroke-dashoffset: 0;
 }
 
 @keyframes m-drawn-icon-draw {

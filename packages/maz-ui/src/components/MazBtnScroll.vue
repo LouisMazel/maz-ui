@@ -222,7 +222,7 @@ function onClick(event: MouseEvent) {
     >
       <span
         class="m-btn-scroll__ring maz:inline-flex"
-        :class="roundedSize === 'full' ? 'maz:rounded-full' : 'maz:rounded-lg'"
+        :class="[roundedSize === 'full' ? 'maz:rounded-full' : 'maz:rounded-lg', progress && 'maz:bg-[conic-gradient(var(--m-btn-scroll-progress-color)_var(--m-btn-scroll-progress),var(--maz-divider)_0)] maz:p-[3px]']"
       >
         <MazBtn
           fab
@@ -241,11 +241,7 @@ function onClick(event: MouseEvent) {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
 .m-btn-scroll.--progress .m-btn-scroll__ring {
-  padding: 3px;
-  background: conic-gradient(var(--m-btn-scroll-progress-color) var(--m-btn-scroll-progress), var(--maz-divider) 0);
   transition: background calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1)) linear;
 }
 

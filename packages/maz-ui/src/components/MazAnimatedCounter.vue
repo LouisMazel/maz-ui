@@ -139,13 +139,7 @@ watch(
     </span>
 
     <!-- Keep these on one line to avoid spacing issues (space between elements) -->
-    <span class="m-animated-counter__value" aria-hidden="true"><slot name="prefix">{{ prefix }}</slot><MazRollingText v-if="roll" :value="currentCount" /><template v-else>{{ currentCount }}</template><slot name="suffix">{{ suffix }}</slot></span>
-    <span class="m-animated-counter__value maz:invisible" aria-hidden="true"><slot name="prefix">{{ prefix }}</slot>{{ count }}<slot name="suffix">{{ suffix }}</slot></span>
+    <span class="m-animated-counter__value maz:col-start-1 maz:row-start-1" aria-hidden="true"><slot name="prefix">{{ prefix }}</slot><MazRollingText v-if="roll" :value="currentCount" /><template v-else>{{ currentCount }}</template><slot name="suffix">{{ suffix }}</slot></span>
+    <span class="m-animated-counter__value maz:invisible maz:col-start-1 maz:row-start-1" aria-hidden="true"><slot name="prefix">{{ prefix }}</slot>{{ count }}<slot name="suffix">{{ suffix }}</slot></span>
   </span>
 </template>
-
-<style scoped>
-.m-animated-counter__value {
-  grid-area: 1 / 1;
-}
-</style>

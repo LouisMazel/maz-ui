@@ -859,25 +859,6 @@ function checkIconButtonLabel(element: ElementNode, context: ReviewContext): voi
   }, element.loc.start.offset)
 }
 
-/** A text utility with the important flag (`!text-red-500`, `text-red-500!`) */
-const NOT_A_TEXT_COLOR = String.raw`(?!(?:xs|sm|base|lg|[2-9]?xl|left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)(?:[\s!/]|$)|\[\d)`
-const IMPORTANT_TEXT_CLASS = new RegExp(String.raw`(?:^|\s)(?:[\w-]+:)*(?:!text-${NOT_A_TEXT_COLOR}[\w/[\]-]+|text-${NOT_A_TEXT_COLOR}[\w/[\]-]+!)(?=\s|$)`)
-
-/** The text colors of MazBtn are plain utilities: the important flag used to override them is not needed */
-function checkBtnImportantText(element: ElementNode, context: ReviewContext): void {
-  const attribute = staticAttribute(element, 'class')
-
-  if (!attribute?.value || !IMPORTANT_TEXT_CLASS.test(attribute.value.content))
-    return
-
-  context.report({
-    rule: 'btn-important-text',
-    severity: 'warning',
-    message: 'Important text color class on `MazBtn`.',
-    suggestion: 'The text colors of `MazBtn` can be overridden by a plain utility class (`class="text-warning"`), drop the `!`. Use the `text-color` prop for a theme color.',
-  }, attribute.loc.start.offset)
-}
-
 /** Rows, cells and titles of MazTable */
 const TABLE_PARTS = new Set(['MazTableRow', 'MazTableCell', 'MazTableTitle'])
 
@@ -891,7 +872,6 @@ function checkMazTag(element: ElementNode, mazName: string, source: string, cont
     if (mazName === 'MazBtn') {
       checkIconButtonLabel(element, context)
       checkButtonNavigation(element, ancestry.link, context)
-      checkBtnImportantText(element, context)
     }
 
     if (mazName === 'MazLink')

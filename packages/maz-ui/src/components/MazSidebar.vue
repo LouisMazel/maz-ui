@@ -280,7 +280,7 @@ defineExpose({ toggle, setOpen })
     :id="uniqueId"
     class="m-sidebar --push m-reset-css maz:relative maz:flex maz:h-full maz:shrink-0 maz:flex-col maz:overflow-hidden maz:motion-reduce:transition-none"
     :class="[
-      animated && 'maz:transition-[width,padding,border-width] maz:duration-(--duration-slow) maz:ease-in-out',
+      animated && 'maz:transition-[width,padding,border-width] maz:duration-slow maz:ease-in-out',
       `--${variant}`,
       variant === 'floating' ? ['maz:[--maz-sidebar-inset:1.5rem]', !isOffcanvasCollapsed && 'maz:p-2'] : 'maz:bg-container',
       `--side-${side}`,

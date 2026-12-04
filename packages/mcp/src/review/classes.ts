@@ -216,7 +216,7 @@ function checkMotionClass(token: string, position: number, context: ReviewContex
       rule: 'hardcoded-motion',
       severity: 'info',
       message: `\`${token}\` hard-codes a duration: it ignores the rhythm of the preset and the reduced motion of the user.`,
-      suggestion: 'Use a duration of the theme: `duration-(--duration-fast)`, `duration-(--duration-normal)`, `duration-(--duration-slow)`.',
+      suggestion: 'Use a duration of the theme: `duration-fast`, `duration-normal`, `duration-slow`.',
     }, position)
     return true
   }

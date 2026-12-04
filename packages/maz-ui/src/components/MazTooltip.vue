@@ -280,7 +280,7 @@ defineExpose({
     <template #trigger>
       <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
       <span
-        class="m-tooltip__trigger"
+        class="m-tooltip__trigger maz:contents"
         @mouseenter="show"
         @mouseleave="hide"
         @focusin="show"
@@ -299,23 +299,7 @@ defineExpose({
       <slot name="content">
         <span>{{ text }}</span>
       </slot>
-      <kbd v-if="shortcut" dir="ltr" class="m-tooltip__kbd">{{ shortcut }}</kbd>
+      <kbd v-if="shortcut" dir="ltr" class="m-tooltip__kbd maz:rounded-[0.25rem] maz:bg-[color-mix(in_oklab,currentcolor_18%,transparent)] maz:px-1.5 maz:font-[inherit] maz:text-[0.75em] maz:leading-normal maz:whitespace-nowrap">{{ shortcut }}</kbd>
     </span>
   </MazPopover>
 </template>
-
-<style scoped>
-.m-tooltip__trigger {
-  display: contents;
-}
-
-.m-tooltip__kbd {
-  padding-inline: 0.375rem;
-  border-radius: 0.25rem;
-  background-color: color-mix(in oklab, currentcolor 18%, transparent);
-  font-family: inherit;
-  font-size: 0.75em;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-</style>
