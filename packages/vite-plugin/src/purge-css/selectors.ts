@@ -166,3 +166,58 @@ export function getRequiredClasses(selector: string): string[] {
 
   return classes
 }
+
+/** Index of the bracket that closes the attribute selector opened at `start` */
+function closingBracket(selector: string, start: number): number {
+  let index = start + 1
+
+  while (index < selector.length && selector[index] !== ']') {
+    if (selector[index] === '"' || selector[index] === '\'')
+      index = skipString(selector, index)
+    index += selector[index] === '\\'
+      ? 2
+      : 1
+  }
+
+  return index
+}
+
+function escapeClassName(className: string): string {
+  return className.replaceAll(/[^\w-]/g, char => `\\${char}`)
+}
+
+/** Rename the classes of a selector, at any depth (`:is()`, `:not()`, `:has()`...): `rename` returns the new name */
+export function renameClasses(selector: string, rename: (className: string) => string | undefined): string {
+  let result = ''
+  let copied = 0
+  let index = 0
+
+  while (index < selector.length) {
+    const char = selector[index]
+
+    if (char === '\\') {
+      index += 2
+    }
+    else if (char === '"' || char === '\'') {
+      index = skipString(selector, index) + 1
+    }
+    else if (char === '[') {
+      index = closingBracket(selector, index) + 1
+    }
+    else if (char === '.') {
+      const { value, end } = readIdentifier(selector, index + 1)
+      const renamed = rename(value)
+
+      if (renamed !== undefined) {
+        result += `${selector.slice(copied, index + 1)}${escapeClassName(renamed)}`
+        copied = end
+      }
+      index = Math.max(end, index + 1)
+    }
+    else {
+      index++
+    }
+  }
+
+  return result + selector.slice(copied)
+}

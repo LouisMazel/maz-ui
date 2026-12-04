@@ -17,6 +17,8 @@ export interface PurgeManifest {
   version: string
   /** Every `maz:` class of `maz-ui/style.css` */
   classes: string[]
+  /** The names of `classes` in the sources of maz-ui, when the build gives them short names (`maz:flex` for `maz:a`) */
+  sources?: string[]
   /** The public utilities of `maz-ui/utilities.css` (`text-title-1`, `padded-container`...) */
   utilities: string[]
   /** Keyed by the path of the entry in `maz-ui` (`components/MazBtn`, `plugins/toast`) */
@@ -125,9 +127,10 @@ function getAliases(directory: string, name: string, code: string): string[] {
 
 /**
  * Write `dist/css/purge-manifest.json` in the build of `maz-ui`: the `maz:` classes of `style.css`, the public
- * utilities of `utilities.css`, and for every entry the classes it renders with the modules it imports.
+ * utilities of `utilities.css`, and for every entry the classes it renders with the modules it imports. `names` are
+ * the short names given by `mangleClasses`, keyed by the classes of the sources.
  */
-export function generatePurgeManifest(distDir: string, version: string): PurgeManifest {
+export function generatePurgeManifest(distDir: string, version: string, names?: Map<string, string>): PurgeManifest {
   const classes = collectClasses(readFileSync(join(distDir, 'css/main.css'), 'utf8'), className => className.startsWith('maz:'))
   const utilitiesFile = join(distDir, 'css/utilities.css')
   const utilities = existsSync(utilitiesFile)
@@ -159,6 +162,11 @@ export function generatePurgeManifest(distDir: string, version: string): PurgeMa
   }
 
   const manifest: PurgeManifest = { version, classes, utilities, entries }
+
+  if (names) {
+    const sources = new Map([...names].map(([source, name]) => [name, source]))
+    manifest.sources = classes.map(className => sources.get(className) ?? className)
+  }
 
   writeFileSync(join(distDir, 'css', PURGE_MANIFEST_FILE), JSON.stringify(manifest))
 
