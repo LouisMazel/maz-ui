@@ -7,6 +7,7 @@
 @source "./../../src/**/*.{md,vue,ts,js,css,scss}";
 @source "./../../components/**/*.vue";
 @source "./../components/**/*.vue";
+@source "./**/*.{vue,ts}";
 @source "../../../../packages/maz-ui/src/**/*.{vue,ts,css,scss}";
 
 @layer base {
