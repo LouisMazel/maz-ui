@@ -492,11 +492,19 @@ function checkComponentImport(entry: ParsedImport, offset: number, context: Revi
   }, offset)
 }
 
+/**
+ * The entries of @maz-ui/icons that export icons, with the icon of a path (`@maz-ui/icons/static/MazTrash`): the others
+ * export tools named `Maz*` too (`MazIconsResolver`, `MazUiIcons`, `MazIconPrimitive`)
+ */
+const ICON_ENTRY = /^@maz-ui\/icons(?:\/(?:static|lazy|raw))?(?:\/(Maz\w+))?$/
+
 function checkIconImport(entry: ParsedImport, offset: number, context: ReviewContext): void {
-  if (entry.specifier !== '@maz-ui/icons' && !entry.specifier.startsWith('@maz-ui/icons/'))
+  const iconEntry = ICON_ENTRY.exec(entry.specifier)
+
+  if (!iconEntry)
     return
 
-  const fromPath = /^@maz-ui\/icons\/(?:static|lazy|raw)\/(\w+)$/.exec(entry.specifier)?.[1]
+  const fromPath = iconEntry[1]
   const icons = [
     ...entry.names,
     ...(fromPath
@@ -1142,7 +1150,7 @@ export function reviewScript(code: string, offset: number, context: ReviewContex
 
 /** Real name of an imported binding when it comes from maz-ui (`maz-ui/components/MazBtn`, `@maz-ui/icons/static/MazTrash`) */
 function mazUiName(imported: string | undefined, source: string): string | undefined {
-  if (!/^(?:maz-ui|@maz-ui\/icons)(?:\/|$)/.test(source))
+  if (!/^maz-ui(?:\/|$)/.test(source) && !ICON_ENTRY.test(source))
     return undefined
 
   return imported ?? source.split('/').at(-1)
