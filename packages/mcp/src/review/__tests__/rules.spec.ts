@@ -410,9 +410,34 @@ describe('given the unknown-icon rule', () => {
     })
   })
 
+  describe('when the icon is imported from the path of the package root', () => {
+    it('then the path name is checked', () => {
+      expect(rulesOf('import { MazQwxzvQwxzvQwxzv } from \'@maz-ui/icons/MazQwxzvQwxzvQwxzv\'', 'a.ts')).toEqual(['unknown-icon'])
+    })
+  })
+
   describe('when the icons exist', () => {
     it('then nothing is reported', () => {
       expect(rulesOf('import { MazTrash } from \'@maz-ui/icons/lazy/MazTrash\'\nimport { iconList } from \'@maz-ui/icons/icon-list\'', 'a.ts')).toEqual([])
+    })
+  })
+
+  describe('when the imports are not icons', () => {
+    it('then nothing is reported', () => {
+      const code = [
+        'import { MazIconsResolver } from \'@maz-ui/icons/resolvers\'',
+        'import { MazUiIcons } from \'@maz-ui/icons/vite\'',
+        'import { MazIconLoading, MazIconPrimitive } from \'@maz-ui/icons/vue\'',
+        'import type { MazIconPrimitiveProps } from \'@maz-ui/icons/vue\'',
+      ].join('\n')
+
+      expect(rulesOf(code, 'a.ts')).toEqual([])
+    })
+
+    it('then their tags are not reported', () => {
+      const code = `<script setup lang="ts">\nimport { MazIconPrimitive } from '@maz-ui/icons/vue'\n</script>\n${template('<MazIconPrimitive name="trash" />')}`
+
+      expect(rulesOf(code)).toEqual([])
     })
   })
 })

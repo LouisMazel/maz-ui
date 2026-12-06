@@ -697,7 +697,7 @@ When the sidebar is hidden, keep a control to bring it back somewhere else (a bu
         <div class="maz:flex maz:items-center maz:gap-3 maz:p-3">
           <MazAvatar src="https://placedog.net/100/100" size="0.8rem" />
           <div class="maz:flex-1 maz:min-w-0">
-            <p class="maz:m-0 maz:text-md maz:font-semibold">Jane Doe</p>
+            <p class="maz:m-0 maz:font-semibold">Jane Doe</p>
             <p class="maz:m-0 maz:text-xs maz:text-muted">jane@example.com</p>
           </div>
         </div>
