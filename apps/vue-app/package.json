@@ -32,7 +32,7 @@
     "eslint": "catalog:",
     "maz-ui": "workspace:^",
     "postcss-nested": "catalog:",
-    "rollup-plugin-visualizer": "^7.1.3",
+    "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

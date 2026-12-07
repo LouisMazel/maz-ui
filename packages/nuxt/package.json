@@ -90,7 +90,7 @@
     "@maz-ui/eslint-config": "workspace:^",
     "@nuxt/devtools": "catalog:",
     "@nuxt/module-builder": "^1.0.4",
-    "@nuxt/schema": "^4.6.4",
+    "@nuxt/schema": "^4.7.1",
     "@nuxt/test-utils": "^4.4.0",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
