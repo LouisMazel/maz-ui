@@ -237,12 +237,12 @@
     "@maz-ui/themes": "workspace:^",
     "@maz-ui/translations": "workspace:^",
     "@maz-ui/utils": "workspace:^",
-    "@tanstack/vue-virtual": "^3.13.52",
+    "@tanstack/vue-virtual": "^3.13.58",
     "chart.js": "catalog:",
     "dayjs": "catalog:",
     "dompurify": "^3.5.0",
     "libphonenumber-js": "catalog:",
-    "marked": "^18.2.1"
+    "marked": "^18.4.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
