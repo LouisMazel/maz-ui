@@ -29,7 +29,7 @@
     "@maz-ui/vite-config": "workspace:^",
     "@maz-ui/vite-svg-loader": "workspace:^",
     "@nuxt/devtools": "catalog:",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",

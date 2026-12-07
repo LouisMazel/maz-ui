@@ -66,20 +66,20 @@
     "consola": "catalog:",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
     "eslint-plugin-format": "^2.0.1",
-    "eslint-plugin-sonarjs": "^4.2.2",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "eslint-plugin-vuejs-accessibility": "^2.6.3"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
-    "@typescript-eslint/rule-tester": "^8.73.0",
+    "@typescript-eslint/rule-tester": "^8.74.0",
     "@vitest/coverage-v8": "catalog:",
     "cross-env": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "unbuild": "catalog:",
     "vitest": "catalog:",
-    "vue-eslint-parser": "^10.4.2"
+    "vue-eslint-parser": "^10.5.1"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,mts,cjs,md,yml,json}": [
