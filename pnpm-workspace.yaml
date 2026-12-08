@@ -14,12 +14,7 @@ minimumReleaseAgeExclude:
   - '@vue/compiler-dom@3.5.46'
   - '@vue/compiler-sfc@3.5.46'
   - '@vue/compiler-ssr@3.5.46'
-  - '@vue/reactivity@3.5.46'
-  - '@vue/runtime-core@3.5.46'
-  - '@vue/runtime-dom@3.5.46'
-  - '@vue/server-renderer@3.5.46'
   - '@vue/shared@3.5.46'
-  - vue@3.5.46
 
 # eslint-disable-next-line pnpm/yaml-enforce-settings
 trustPolicy: off
@@ -87,6 +82,6 @@ catalog:
   vitest: 5.1.2
   vue: ^3.5.47
   vue-router: ^5.6.1
-  vue-tsc: 3.3.14
+  vue-tsc: 3.4.0
   yaml: ^2.9.1
   zod: ^4.6.7
