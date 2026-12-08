@@ -1,5 +1,30 @@
 # Change Log
 
+## v5.9.0-beta.7 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
+
+### 📦 Build
+
+- **deps:** Update 26 dependencies ([#1787](https://github.com/LouisMazel/maz-ui/pull/1787))
+
+  - @nuxt/devtools-kit ^4.2.0 -> ^4.3.0
+  - @nuxt/kit ^4.6.4 -> ^4.7.1
+  - @tanstack/vue-virtual ^3.13.52 -> ^3.13.58
+  - chart.js ^4.6.1 -> ^4.6.2
+  - eslint-plugin-sonarjs ^4.2.2 -> ^4.2.3
+  - figlet ^1.12.0 -> ^1.13.0
+  - libphonenumber-js ^1.13.17 -> ^1.13.18
+  - marked ^18.2.1 -> ^18.4.0
+  - postcss ^8.5.33 -> ^8.5.34
+  - stylelint-plugin-tailwindcss ^3.2.4 -> ^3.2.7
+  - valibot ^1.5.0 -> ^1.6.0
+  - vue-router ^5.5.1 -> ^5.6.1
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.6 (2026-12-04)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)

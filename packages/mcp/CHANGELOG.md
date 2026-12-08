@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.9.0-beta.7 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
+
+### 🩹 Fixes
+
+- **mcp:** Style the components of the docs and vue-app builds again ([#1784](https://github.com/LouisMazel/maz-ui/pull/1784))
+
+  `MazIconsResolver`, `MazUiIcons`, `MazIconPrimitive` and `MazIconLoading` were reported as unknown icons when imported, and `<MazIconPrimitive>` as an unknown component. The review now only checks the imports of the entries that export icons.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.6 (2026-12-04)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
