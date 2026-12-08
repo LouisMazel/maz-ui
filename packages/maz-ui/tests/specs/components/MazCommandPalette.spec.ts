@@ -151,6 +151,27 @@ describe('given a MazCommandPalette', () => {
     })
   })
 
+  describe('when a command has an icon color', () => {
+    it('then its icon takes the color instead of the muted one', async () => {
+      const wrapper = mountPalette({
+        groups: [{ items: [
+          { id: 'muted', label: 'Muted icon', icon: MazMagnifyingGlass },
+          { id: 'theme', label: 'Theme color', icon: MazMagnifyingGlass, iconColor: 'warning' },
+          { id: 'free', label: 'Free color', icon: MazMagnifyingGlass, iconColor: '#ff0000' },
+        ] }],
+      })
+
+      await flushPromises()
+
+      const [muted, theme, free] = options(wrapper).map(option => option.find('.m-icon'))
+
+      expect(muted!.classes()).toContain('maz:text-muted')
+      expect(theme!.classes()).not.toContain('maz:text-muted')
+      expect(theme!.attributes('style')).toContain('color: var(--maz-warning)')
+      expect(free!.attributes('style')).toContain('color: rgb(255, 0, 0)')
+    })
+  })
+
   describe('when the user types', () => {
     it('then the options are filtered and ranked', async () => {
       const wrapper = mountPalette()
