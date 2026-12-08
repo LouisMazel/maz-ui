@@ -9,17 +9,12 @@ minimumReleaseAgeExclude:
   - '@tsconfig/node22@22.0.7'
   - '@vitejs/plugin-vue@6.0.11'
   - glob@14.0.6
-  - '@relizy/core@2.5.0'
+  - '@relizy/core@2.6.0-beta.11'
   - '@vue/compiler-core@3.5.46'
   - '@vue/compiler-dom@3.5.46'
   - '@vue/compiler-sfc@3.5.46'
   - '@vue/compiler-ssr@3.5.46'
-  - '@vue/reactivity@3.5.46'
-  - '@vue/runtime-core@3.5.46'
-  - '@vue/runtime-dom@3.5.46'
-  - '@vue/server-renderer@3.5.46'
   - '@vue/shared@3.5.46'
-  - vue@3.5.46
 
 # eslint-disable-next-line pnpm/yaml-enforce-settings
 trustPolicy: off
@@ -33,6 +28,14 @@ packages:
   - tools/*
   - .
 
+permissions:
+  '@modelcontextprotocol/inspector':
+    skills: false
+
+overrides:
+  tinypool@>=2.0.0 <2.1.1: ^2.1.1
+  tinypool@>=2.0.0 <2.1.2: ^2.1.2
+
 allowBuilds:
   '@modelcontextprotocol/inspector': false
   '@parcel/watcher': true
@@ -42,34 +45,30 @@ allowBuilds:
   sharp: false
   vue-demi: true
 
-permissions:
-  '@modelcontextprotocol/inspector':
-    skills: false
-
 # Versions of the dependencies shared by several projects of the workspace, referenced with `catalog:`
 catalog:
   '@arethetypeswrong/cli': ^0.18.5
   '@codecov/vite-plugin': ^2.0.1
-  '@nuxt/devtools': ^4.2.0
+  '@nuxt/devtools': ^4.3.0
   '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
-  '@types/node': ^26.6.6
-  '@vitejs/plugin-vue': ^6.0.11
-  '@vitest/coverage-v8': ^5.1.1
-  chart.js: ^4.6.1
+  '@types/node': ^26.6.11
+  '@vitejs/plugin-vue': ^6.1.1
+  '@vitest/coverage-v8': ^5.1.2
+  chart.js: ^4.6.2
   colorette: ^2.0.20
   consola: ^3.4.2
   cross-env: ^10.1.0
   dayjs: ^1.11.23
-  eslint: ^10.15.0
-  figlet: ^1.12.0
+  eslint: ^10.16.0
+  figlet: ^1.13.0
   glob: ^14.0.6
-  libphonenumber-js: ^1.13.17
-  nuxt: ^4.6.4
-  postcss: ^8.5.33
+  libphonenumber-js: ^1.13.18
+  nuxt: ^4.7.1
+  postcss: ^8.5.34
   postcss-nested: ^9.0.1
   shiki: ^4.6.0
-  stylelint: ^17.16.0
+  stylelint: ^18.2.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
   tsx: ^4.23.15
@@ -77,12 +76,12 @@ catalog:
   unbuild: ^3.6.1
   unplugin-auto-import: ^21.1.0
   unplugin-vue-components: ^32.1.0
-  valibot: ^1.5.0
-  vite: ^8.3.8
+  valibot: ^1.6.0
+  vite: ^8.4.1
   vite-plugin-dts: ^5.1.2
-  vitest: 5.1.1
-  vue: ^3.5.46
-  vue-router: ^5.5.1
-  vue-tsc: 3.3.14
+  vitest: 5.1.2
+  vue: ^3.5.47
+  vue-router: ^5.6.1
+  vue-tsc: 3.4.0
   yaml: ^2.9.1
   zod: ^4.6.7

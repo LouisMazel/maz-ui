@@ -1,4 +1,5 @@
 import { isServer } from '@maz-ui/utils/helpers/isServer'
+import { DEFAULT_LIGHT_SHADOW } from '../../presets/_defaults.ts'
 import { mazUi } from '../../presets/mazUi.ts'
 import { CSS_ID, generateCSS, injectCSS, removeCSS } from '../css-generator.ts'
 
@@ -65,7 +66,7 @@ describe('given generateCSS function', () => {
   })
 
   describe('when generating with mode=both and darkSelectorStrategy=media', () => {
-    const css = generateCSS(mazUi, {
+    const css = generateCSS({ ...mazUi, scales: { ...mazUi.scales, shadow: DEFAULT_LIGHT_SHADOW } }, {
       prefix: 'maz',
       mode: 'both',
       darkSelectorStrategy: 'media',
@@ -187,6 +188,25 @@ describe('given generateCSS function', () => {
 
       it('then emits the font-family token', () => {
         expect(css).toContain('--maz-font-family:')
+      })
+
+      it('then the focus border width is 2px by default', () => {
+        expect(css).toContain('--maz-focus-border-width: 2px;')
+      })
+    })
+
+    describe('when the preset sets the focus border width', () => {
+      const css = generateCSS(
+        { ...mazUi, foundation: { ...mazUi.foundation, 'focus-border-width': '3px' } },
+        { prefix: 'maz', mode: 'light', darkSelectorStrategy: 'class', darkClass: 'dark' },
+      )
+
+      it('then emits the given width', () => {
+        expect(css).toContain('--maz-focus-border-width: 3px;')
+      })
+
+      it('then the default is not emitted', () => {
+        expect(css).not.toContain('--maz-focus-border-width: 2px;')
       })
     })
 
@@ -1027,8 +1047,25 @@ describe('given generateCSS function', () => {
   })
 })
 
+function withoutAdoptedSheets(run: () => void) {
+  const descriptor = Object.getOwnPropertyDescriptor(Document.prototype, 'adoptedStyleSheets')!
+  // @ts-expect-error - removed to emulate a browser without adopted sheets
+  delete Document.prototype.adoptedStyleSheets
+  try {
+    run()
+  }
+  finally {
+    Object.defineProperty(Document.prototype, 'adoptedStyleSheets', descriptor)
+  }
+}
+
+function adoptedCss(): string[] {
+  return document.adoptedStyleSheets.map(sheet => [...sheet.cssRules].map(rule => rule.cssText).join(''))
+}
+
 describe('given injectCSS function', () => {
   afterEach(() => {
+    removeCSS(CSS_ID)
     document.querySelectorAll('style').forEach(el => el.remove())
     vi.mocked(isServer).mockReturnValue(false)
   })
@@ -1041,51 +1078,93 @@ describe('given injectCSS function', () => {
       injectCSS(CSS_ID, ':root { --test: 1; }')
 
       expect(document.head.children).toHaveLength(initialChildren)
+      expect(document.adoptedStyleSheets).toHaveLength(0)
     })
   })
 
   describe('when no style element exists', () => {
-    it('then it creates a new style element and injects CSS', () => {
+    it('then the CSS goes in a sheet adopted by the document, without a style element', () => {
       injectCSS(CSS_ID, ':root { --test: 1; }')
 
-      const el = document.querySelector(`#${CSS_ID}`)
-      expect(el).not.toBeNull()
-      expect(el?.textContent).toBe(':root { --test: 1; }')
+      expect(document.querySelector(`#${CSS_ID}`)).toBeNull()
+      expect(adoptedCss()).toEqual([':root { --test: 1; }'])
     })
   })
 
-  describe('when a single style element already exists', () => {
-    it('then it updates the existing element content', () => {
+  describe('when the server rendered a style element with the same CSS', () => {
+    it('then it keeps the element untouched and adopts no sheet', () => {
       const style = document.createElement('style')
       style.id = CSS_ID
-      style.textContent = 'old-css'
+      style.textContent = ':root { --test: 1; }'
+      document.head.appendChild(style)
+      const observer = new MutationObserver(() => {})
+      observer.observe(style, { childList: true, characterData: true, subtree: true })
+
+      injectCSS(CSS_ID, ':root { --test: 1; }')
+
+      expect(observer.takeRecords()).toHaveLength(0)
+      expect(style.isConnected).toBe(true)
+      expect(document.adoptedStyleSheets).toHaveLength(0)
+      observer.disconnect()
+    })
+  })
+
+  describe('when the server rendered a style element with another CSS', () => {
+    it('then the adopted sheet replaces the element', () => {
+      const style = document.createElement('style')
+      style.id = CSS_ID
+      style.textContent = ':root { --old: 1; }'
       document.head.appendChild(style)
 
-      injectCSS(CSS_ID, 'new-css')
+      injectCSS(CSS_ID, ':root { --new: 1; }')
 
-      expect(style.textContent).toBe('new-css')
+      expect(document.querySelector(`#${CSS_ID}`)).toBeNull()
+      expect(adoptedCss()).toEqual([':root { --new: 1; }'])
+    })
+  })
+
+  describe('when the CSS is injected again', () => {
+    it('then it updates the same adopted sheet', () => {
+      injectCSS(CSS_ID, ':root { --a: 1; }')
+      injectCSS(CSS_ID, ':root { --b: 1; }')
+      injectCSS(CSS_ID, ':root { --b: 1; }')
+
+      expect(adoptedCss()).toEqual([':root { --b: 1; }'])
     })
   })
 
   describe('when multiple style elements with the same id exist', () => {
-    it('then it removes duplicates and keeps the last one', () => {
+    it('then it removes the duplicates', () => {
       for (let i = 0; i < 3; i++) {
         const style = document.createElement('style')
         style.id = CSS_ID
+        style.textContent = 'a { color: red; }'
         document.head.appendChild(style)
       }
 
-      injectCSS(CSS_ID, 'final-css')
+      injectCSS(CSS_ID, 'a { color: red; }')
+
+      expect(document.querySelectorAll(`#${CSS_ID}`)).toHaveLength(1)
+    })
+  })
+
+  describe('when the browser has no adopted sheets', () => {
+    it('then it creates a style element, then updates it', () => {
+      withoutAdoptedSheets(() => {
+        injectCSS(CSS_ID, ':root { --test: 1; }')
+        injectCSS(CSS_ID, ':root { --test: 2; }')
+      })
 
       const elements = document.querySelectorAll(`#${CSS_ID}`)
       expect(elements).toHaveLength(1)
-      expect(elements[0].textContent).toBe('final-css')
+      expect(elements[0]!.textContent).toBe(':root { --test: 2; }')
     })
   })
 })
 
 describe('given removeCSS function', () => {
   afterEach(() => {
+    removeCSS(CSS_ID)
     document.querySelectorAll('style').forEach(el => el.remove())
     vi.mocked(isServer).mockReturnValue(false)
   })
@@ -1101,6 +1180,16 @@ describe('given removeCSS function', () => {
       removeCSS(CSS_ID)
 
       expect(document.querySelector(`#${CSS_ID}`)).not.toBeNull()
+    })
+  })
+
+  describe('when the CSS is in an adopted sheet', () => {
+    it('then it removes the sheet from the document', () => {
+      injectCSS(CSS_ID, ':root { --test: 1; }')
+
+      removeCSS(CSS_ID)
+
+      expect(document.adoptedStyleSheets).toHaveLength(0)
     })
   })
 

@@ -15,12 +15,12 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest watch",
     "test:unit:coverage": "vitest run --coverage",
-    "generate:plugin": "tsx src/cli.ts --skill ../../plugins/claude-code",
-    "check:plugin": "tsx src/cli.ts --skill ../../plugins/claude-code --check"
+    "generate:plugin": "tsx src/cli.ts --skill ../../plugins/maz-ui",
+    "check:plugin": "tsx src/cli.ts --skill ../../plugins/maz-ui --check"
   },
   "dependencies": {
     "typescript": "catalog:",
-    "vue-component-meta": "3.3.14",
+    "vue-component-meta": "3.4.0",
     "vue-docgen-api": "^4.79.2",
     "yaml": "catalog:"
   },

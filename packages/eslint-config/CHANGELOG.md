@@ -1,5 +1,44 @@
 # Change Log
 
+## @maz-ui/eslint-config@5.6.1-beta.1 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/eslint-config@5.6.1-beta.0...@maz-ui/eslint-config@5.6.1-beta.1)
+
+### 📦 Build
+
+- **deps:** Update 26 dependencies ([#1787](https://github.com/LouisMazel/maz-ui/pull/1787))
+
+  - @nuxt/devtools-kit ^4.2.0 -> ^4.3.0
+  - @nuxt/kit ^4.6.4 -> ^4.7.1
+  - @tanstack/vue-virtual ^3.13.52 -> ^3.13.58
+  - chart.js ^4.6.1 -> ^4.6.2
+  - eslint-plugin-sonarjs ^4.2.2 -> ^4.2.3
+  - figlet ^1.12.0 -> ^1.13.0
+  - libphonenumber-js ^1.13.17 -> ^1.13.18
+  - marked ^18.2.1 -> ^18.4.0
+  - postcss ^8.5.33 -> ^8.5.34
+  - stylelint-plugin-tailwindcss ^3.2.4 -> ^3.2.7
+  - valibot ^1.5.0 -> ^1.6.0
+  - vue-router ^5.5.1 -> ^5.6.1
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## @maz-ui/eslint-config@5.6.1-beta.0 (2026-11-28)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/eslint-config@5.6.0...@maz-ui/eslint-config@5.6.1-beta.0)
+
+### 🩹 Fixes
+
+- **eslint-config:** Declare TypeScript 5 and 6 as an optional peer dependency ([19433a530](https://github.com/LouisMazel/maz-ui/commit/19433a530))
+
+  TypeScript 7 is not supported yet by `typescript-eslint`: the docs explain how to keep TypeScript 6 for ESLint next to TypeScript 7 for `tsc`.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/eslint-config@5.6.0 (2026-11-18)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/eslint-config@5.5.0...@maz-ui/eslint-config@5.6.0)

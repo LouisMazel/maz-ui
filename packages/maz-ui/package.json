@@ -1,7 +1,7 @@
 {
   "name": "maz-ui",
   "type": "module",
-  "version": "5.8.1",
+  "version": "5.9.0-beta.7",
   "description": "A standalone components library for Vue.Js 3 & Nuxt.Js 3",
   "author": "Louis Mazel <me@loicmazuel.com>",
   "license": "MIT",
@@ -47,7 +47,10 @@
     },
     "./components/types": {
       "monorepo:dev": "./src/components/types.ts",
-      "types": "./dist/components/types.d.mts"
+      "types": "./dist/components/types.d.mts",
+      "import": "./dist/components/types.js",
+      "module": "./dist/components/types.js",
+      "default": "./dist/components/types.js"
     },
     "./components/*": {
       "monorepo:dev": "./src/components/*.vue",
@@ -234,12 +237,12 @@
     "@maz-ui/themes": "workspace:^",
     "@maz-ui/translations": "workspace:^",
     "@maz-ui/utils": "workspace:^",
-    "@tanstack/vue-virtual": "^3.13.52",
+    "@tanstack/vue-virtual": "^3.13.58",
     "chart.js": "catalog:",
     "dayjs": "catalog:",
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.0",
     "libphonenumber-js": "catalog:",
-    "marked": "^18.2.1"
+    "marked": "^18.4.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -258,7 +261,7 @@
     "@vitest/coverage-v8": "catalog:",
     "@vue/test-utils": "^2.6.0",
     "arktype": "^2.2.10",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "cross-env": "catalog:",
     "eslint": "catalog:",
     "glob": "catalog:",
@@ -328,7 +331,10 @@
         "default": "./dist/components/index.js"
       },
       "./components/types": {
-        "types": "./dist/components/types.d.mts"
+        "types": "./dist/components/types.d.mts",
+        "import": "./dist/components/types.js",
+        "module": "./dist/components/types.js",
+        "default": "./dist/components/types.js"
       },
       "./components/*": {
         "types": "./dist/components/*.vue.d.mts",

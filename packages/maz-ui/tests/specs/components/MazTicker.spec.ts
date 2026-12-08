@@ -43,14 +43,13 @@ describe('given MazTicker component', () => {
       expect(blocks[3].attributes('aria-hidden')).toBe('true')
     })
 
-    it('then it shows overlay by default', () => {
+    it('then it fades both edges by default', () => {
       const wrapper = mount(MazTicker, {
         slots: { default: '<span>Item</span>' },
       })
 
-      expect(wrapper.findAll('.m-ticker-overlay')).toHaveLength(2)
-      expect(wrapper.find('.m-ticker-overlay.--start').exists()).toBe(true)
-      expect(wrapper.find('.m-ticker-overlay.--end').exists()).toBe(true)
+      expect(wrapper.find('.m-ticker-wrapper').classes()).toEqual(expect.arrayContaining(['--fade-start', '--fade-end']))
+      expect(wrapper.find('.m-ticker-overlay').exists()).toBe(false)
     })
 
     it('then it applies default CSS variables', () => {
@@ -121,13 +120,14 @@ describe('given MazTicker component', () => {
   })
 
   describe('when rendered with overlay set to false', () => {
-    it('then it does not render overlay elements', () => {
+    it('then it does not fade the edges', () => {
       const wrapper = mount(MazTicker, {
         props: { overlay: false },
         slots: { default: '<span>Item</span>' },
       })
 
-      expect(wrapper.find('.m-ticker-overlay').exists()).toBe(false)
+      expect(wrapper.find('.m-ticker-wrapper').classes()).not.toContain('--fade-start')
+      expect(wrapper.find('.m-ticker-wrapper').classes()).not.toContain('--fade-end')
     })
   })
 
@@ -204,6 +204,18 @@ describe('given MazTicker component', () => {
 
       expect(wrapper.find('.m-ticker-overlay.--start').exists()).toBe(true)
       expect(wrapper.find('.custom-overlay').exists()).toBe(true)
+    })
+
+    it('then the custom overlay replaces the fade of its edge only', () => {
+      const wrapper = mount(MazTicker, {
+        slots: {
+          'default': '<span>Item</span>',
+          'overlay-start': '<div>Custom</div>',
+        },
+      })
+
+      expect(wrapper.find('.m-ticker-wrapper').classes()).not.toContain('--fade-start')
+      expect(wrapper.find('.m-ticker-wrapper').classes()).toContain('--fade-end')
     })
 
     it('then it renders custom overlay-end content', () => {

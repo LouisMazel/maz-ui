@@ -111,6 +111,16 @@ describe('given generatePurgeManifest', () => {
       expect(manifest.utilities).toEqual(['padded-container', 'text-title-1'])
     })
 
+    it('then it has no source names without short names', () => {
+      expect(generatePurgeManifest(dist, '5.7.0').sources).toBeUndefined()
+    })
+
+    it('then it gives the source name of every class with the short names of the build', () => {
+      const manifest = generatePurgeManifest(dist, '5.7.0', new Map([['maz:display-flex', 'maz:flex'], ['maz:padding-2', 'maz:p-2']]))
+
+      expect(manifest.sources).toEqual(['maz:display-flex', 'maz:mt-2', 'maz:padding-2'])
+    })
+
     it('then it follows the relative imports to find the classes of an entry', () => {
       const { entries, classes } = generatePurgeManifest(dist, '5.7.0')
       const names = (key: string) => entries[key]!.classes.map(index => classes[index])

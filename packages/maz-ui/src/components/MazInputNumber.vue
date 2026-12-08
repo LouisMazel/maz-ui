@@ -6,10 +6,13 @@ import { MazMinus } from '@maz-ui/icons/raw/MazMinus'
 import { MazPlus } from '@maz-ui/icons/raw/MazPlus'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { throttle } from '@maz-ui/utils/helpers/throttle'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useInstanceUniqId } from '../composables/index.ts'
-import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
+import { provideInnerFieldsWithoutTopLabel, useFieldTopLabel, useGlobalConfig } from '../composables/useGlobalConfig.ts'
+import { useReducedMotion } from '../composables/useReducedMotion.ts'
+import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { SIZE_TEXT_CLASS } from './constants.ts'
+import MazBtn from './MazBtn.vue'
 import MazIcon from './MazIcon.vue'
 import MazInput from './MazInput.vue'
 
@@ -28,10 +31,15 @@ const {
   step = 1,
   textCenter = true,
   inputmode = 'numeric',
+  label = undefined,
   topLabel = undefined,
+  inputProps = undefined,
+  prefix = undefined,
+  suffix = undefined,
   error = false,
   success = false,
   warning = false,
+  animated = true,
 } = defineProps<MazInputNumberProps>()
 
 const emits = defineEmits<{
@@ -62,7 +70,18 @@ const emits = defineEmits<{
   'change': [value: Event]
 }>()
 
+defineSlots<{
+  /** Content before the number, inside the field (a unit, an icon) */
+  prefix?: () => unknown
+  /** Content after the number, inside the field (a unit, an icon) */
+  suffix?: () => unknown
+}>()
+
 const { size } = useGlobalConfig<{ size: MazSize }>('MazInputNumber', { size: 'md' })
+
+const fieldLabel = computed(() => label ?? inputProps?.label)
+const { labelOnTop, topLabelText } = useFieldTopLabel(() => ({ label: fieldLabel.value, topLabel }))
+provideInnerFieldsWithoutTopLabel()
 const { t } = useTranslations()
 
 const instanceId = useInstanceUniqId({
@@ -159,13 +178,29 @@ export interface MazInputNumberProps {
    */
   inputProps?: MazInputProps
   /**
+   * Text displayed before the number, inside the field (a unit like `$`). Use the `prefix` slot for rich content
+   */
+  prefix?: string
+  /**
+   * Text displayed after the number, inside the field (a unit like `min` or `kg`). Use the `suffix` slot for rich content
+   */
+  suffix?: string
+  /**
+   * The label of the field: floating inside it, or above it with `defaults.global.topLabel`
+   */
+  label?: string
+  /**
    * Static label displayed above the input field. Unlike the floating label, this remains fixed
    * @example "User Information"
    */
   topLabel?: string
+  /**
+   * Slide the value a little when the + and - buttons change it, and speed up while a button is held.
+   * Typing and the arrow keys never animate
+   * @default true
+   */
+  animated?: boolean
 }
-
-const MazBtn = defineAsyncComponent(() => import('./MazBtn.vue'))
 
 const currentValue = computed({
   get: () => modelValue,
@@ -200,6 +235,104 @@ emitValue(currentValue.value)
 const incrementDisabled = computed(() => modelValue && modelValue >= max)
 const decrementDisabled = computed(() => modelValue && modelValue <= min)
 
+const root = ref<HTMLElement>()
+const { shouldReduceMotion } = useReducedMotion()
+
+const HOLD_DELAY = 400
+const HOLD_START_INTERVAL = 160
+const HOLD_MIN_INTERVAL = 40
+const HOLD_ACCELERATION = 12
+const SLIDE_DISTANCE = '30%'
+const SLIDE_DURATION = 300
+
+let holdTimer: ReturnType<typeof setTimeout> | undefined
+let holdCount = 0
+let handledByHold = false
+let slide: Animation | undefined
+
+function slideValue(direction: 1 | -1) {
+  if (!animated || shouldReduceMotion.value)
+    return
+
+  const input = root.value?.querySelector('input')
+
+  if (!input || typeof input.animate !== 'function')
+    return
+
+  const offset = direction === 1 ? SLIDE_DISTANCE : `-${SLIDE_DISTANCE}`
+
+  slide?.cancel()
+  slide = input.animate(
+    [
+      { transform: `translateY(${offset})`, opacity: 0 },
+      { transform: 'translateY(0)', opacity: 1, offset: 0.7 },
+      { transform: 'translateY(0)', opacity: 1 },
+    ],
+    { duration: SLIDE_DURATION, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+  )
+}
+
+function stepValue(direction: 1 | -1, withSlide: boolean) {
+  if (direction === 1)
+    increment()
+  else
+    decrement()
+
+  if (withSlide)
+    nextTick(() => slideValue(direction))
+}
+
+function stopHold() {
+  clearTimeout(holdTimer)
+  holdTimer = undefined
+  holdCount = 0
+  globalThis.removeEventListener('pointerup', stopHold)
+  globalThis.removeEventListener('pointercancel', stopHold)
+}
+
+function repeatHold(direction: 1 | -1) {
+  const edgeReached = direction === 1 ? incrementDisabled.value : decrementDisabled.value
+
+  if (disabled || edgeReached) {
+    stopHold()
+    return
+  }
+
+  handledByHold = true
+  stepValue(direction, false)
+  holdCount++
+  holdTimer = setTimeout(
+    repeatHold,
+    Math.max(HOLD_MIN_INTERVAL, HOLD_START_INTERVAL - holdCount * HOLD_ACCELERATION),
+    direction,
+  )
+}
+
+function startHold(event: PointerEvent, direction: 1 | -1) {
+  if (!animated || event.button !== 0)
+    return
+
+  stopHold()
+  handledByHold = false
+  globalThis.addEventListener('pointerup', stopHold)
+  globalThis.addEventListener('pointercancel', stopHold)
+  holdTimer = setTimeout(repeatHold, HOLD_DELAY, direction)
+}
+
+function onButtonClick(direction: 1 | -1) {
+  if (handledByHold) {
+    handledByHold = false
+    return
+  }
+
+  stepValue(direction, true)
+}
+
+onBeforeUnmount(() => {
+  stopHold()
+  slide?.cancel()
+})
+
 function increment() {
   if (disabled || incrementDisabled.value)
     return
@@ -229,6 +362,12 @@ function decrement() {
   currentValue.value = (currentValue.value ?? 0) - 1 * step
 }
 
+const TEXT_CENTER_CLASS = [
+  'maz:[&_input]:p-0 maz:[&_input]:text-center',
+  'maz:[&_.m-input-label]:inset-s-0! maz:[&_.m-input-label]:w-full! maz:[&_.m-input-label]:p-0! maz:[&_.m-input-label]:text-center!',
+  'maz:[&.--should-up_.m-input-label]:w-[calc(125%)]!',
+]
+
 const stateColor = computed(() => {
   if (error)
     return 'maz:text-destructive-600!'
@@ -242,19 +381,20 @@ const stateColor = computed(() => {
 
 <template>
   <div
+    ref="root"
     class="m-input-number m-reset-css maz:inline-flex maz:flex-col maz:gap-2"
     :class="[`m-input-number--${size}`, SIZE_TEXT_CLASS[size], className, { '--block': block, 'maz:w-full': block }]"
     :style="style"
   >
     <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
     <label
-      v-if="topLabel"
+      v-if="topLabelText"
       :for="instanceId"
       class="m-input-number__top-label"
       :style="{ fontWeight: 'var(--maz-input-top-label-font-weight, 600)' }"
       :class="stateColor"
     >
-      {{ topLabel }}
+      {{ topLabelText }}
     </label>
 
     <div class="m-input-number__wrapper maz:flex maz:items-center maz:align-top">
@@ -263,19 +403,25 @@ const stateColor = computed(() => {
         color="transparent"
         :size
         :aria-label="t('aria.decrement')"
-        class="m-input-number__button m-input-number__decrement-button"
+        class="m-input-number__button m-input-number__decrement-button maz:rounded-e-none! maz:border-divider! maz:px-3! maz:py-0!"
         :disabled="decrementDisabled || disabled"
-        @click="decrement"
+        @pointerdown="startHold($event, -1)"
+        @click="onButtonClick(-1)"
       >
         <MazIcon :icon="MazMinus" class="m-input-number__button__icon maz:text-base" />
       </MazBtn>
       <MazInput
         v-bind="{ ...$attrs, ...inputProps }"
         :id="instanceId"
+        :label="labelOnTop ? undefined : fieldLabel"
         :model-value="currentValue"
         type="number"
         class="m-input-number__input"
-        :class="{ '--no-buttons': hideButtons, '--text-center': textCenter }"
+        :class="[
+          { '--no-buttons': hideButtons, '--text-center': textCenter },
+          !hideButtons && 'maz:[&_.m-input-wrapper]:rounded-none!',
+          textCenter && TEXT_CENTER_CLASS,
+        ]"
         :disabled
         :min
         :max
@@ -294,15 +440,29 @@ const stateColor = computed(() => {
         @blur="$emit('blur', $event)"
         @click="$emit('click', $event)"
         @update:model-value="emitThrottled($event as number | undefined)"
-      />
+      >
+        <template v-if="prefix || hasSlotContent($slots.prefix)" #start-icon>
+          <!-- @slot prefix - Content before the number, inside the field (a unit, an icon) -->
+          <slot name="prefix">
+            <span class="m-input-number__affix maz:whitespace-nowrap maz:text-muted">{{ prefix }}</span>
+          </slot>
+        </template>
+        <template v-if="suffix || hasSlotContent($slots.suffix)" #end-icon>
+          <!-- @slot suffix - Content after the number, inside the field (a unit, an icon) -->
+          <slot name="suffix">
+            <span class="m-input-number__affix maz:whitespace-nowrap maz:text-muted">{{ suffix }}</span>
+          </slot>
+        </template>
+      </MazInput>
       <MazBtn
         v-if="!hideButtons"
         color="transparent"
         :size
         :aria-label="t('aria.increment')"
-        class="m-input-number__button m-input-number__increment-button"
+        class="m-input-number__button m-input-number__increment-button maz:rounded-s-none! maz:border-divider! maz:px-3! maz:py-0!"
         :disabled="incrementDisabled || disabled"
-        @click="increment"
+        @pointerdown="startHold($event, 1)"
+        @click="onButtonClick(1)"
       >
         <MazIcon :icon="MazPlus" class="m-input-number__button__icon maz:text-base" />
       </MazBtn>
@@ -314,60 +474,32 @@ const stateColor = computed(() => {
 @reference "../tailwindcss/tailwind.css";
 
 .m-input-number__input {
-  &:not(.--no-buttons) :deep(.m-input-wrapper) {
-    @apply maz:z-1 maz:rounded-none!;
-  }
-
-  &.--text-center {
-    &:deep(input) {
-      @apply maz:p-0 maz:text-center;
-    }
-
-    &:deep(.m-input-label) {
-      @apply maz:text-center! maz:w-full! maz:p-0! maz:inset-s-0!;
-    }
-
-    &.--should-up:deep(.m-input-label) {
-      @apply maz:w-[calc(125%)]!;
-    }
-  }
-
-  /* Chrome, Safari, Edge, Opera */
-  &:deep(input::-webkit-outer-spin-button),
-  &:deep(input::-webkit-inner-spin-button) {
+  /* Chrome, Safari, Edge, Opera: a pseudo-element inside a list of `:deep()` is built as an empty `:is()` */
+  &:deep(input)::-webkit-outer-spin-button,
+  &:deep(input)::-webkit-inner-spin-button {
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -webkit-appearance: none;
     appearance: none;
     margin: 0;
   }
 
-  /* Firefox */
+  /* Firefox and Safari */
   &:deep(input[type='number']) {
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -webkit-appearance: textfield;
     appearance: textfield;
   }
 }
 
-.m-input-number__button {
-  &.m-btn {
-    &::before {
-      content: none !important;
-    }
+.m-input-number__decrement-button {
+  margin-inline-end: -2px;
+}
 
-    &:first-child,
-    &:last-child {
-      @apply maz:border maz:border-divider;
-      @apply maz:px-3 maz:py-0;
-    }
+.m-input-number__increment-button {
+  margin-inline-start: -2px;
+}
 
-    &:first-child {
-      @apply maz:rounded-r-none!;
-
-      margin-inline-end: calc(-1 * 2px);
-    }
-
-    &:last-child {
-      @apply maz:rounded-l-none!;
-
-      margin-inline-start: calc(-1 * 2px);
-    }
-  }
+.m-input-number__button.m-btn::before {
+  content: none !important;
 }
 </style>

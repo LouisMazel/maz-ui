@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from 'vue'
-import type { MazColor } from './types.ts'
+import type { MazColor, MazSize } from './types.ts'
 import { computed } from 'vue'
+import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
@@ -65,6 +66,12 @@ export interface MazSwitchProps {
   label?: string
   /** The color of the switch */
   color?: MazColor
+  /**
+   * The size of the switch, same scale as MazCheckbox
+   * @values `'xl' | 'lg' | 'md' | 'sm' | 'xs' | 'mini'`
+   * @default 'md'
+   */
+  size?: MazSize
   /** Whether there is an error with the input. */
   error?: boolean
   /** Whether the input is successful. */
@@ -80,12 +87,23 @@ const instanceId = useInstanceUniqId({
   providedId: id,
 })
 
+const { size } = useGlobalConfig<{ size: MazSize }>('MazSwitch', { size: 'md' })
+
+const SWITCH_HEIGHT: Record<MazSize, string> = {
+  xl: '2rem',
+  lg: '1.75rem',
+  md: '1.5rem',
+  sm: '1.25rem',
+  xs: '1rem',
+  mini: '0.75rem',
+}
+
 const bgColorClassVar = computed(() => {
-  return `var(--maz-${color})`
+  return color === 'neutral' ? 'var(--maz-neutral-foreground)' : `var(--maz-${color})`
 })
 
 const fgColorClassVar = computed(() => {
-  return `var(--maz-${color}-foreground, var(--maz-foreground))`
+  return color === 'neutral' ? 'var(--maz-neutral)' : `var(--maz-${color}-foreground, var(--maz-foreground))`
 })
 
 function emit() {
@@ -104,9 +122,9 @@ function onFocus(event: FocusEvent) {
 <template>
   <label
     :for="instanceId"
-    class="m-switch m-reset-css maz:relative maz:inline-flex maz:cursor-interactive maz:items-center maz:gap-2 maz:align-top"
-    :class="[{ '--is-disabled': disabled, 'maz:disabled-cursor': disabled }, classProp]"
-    :style="[style, { '--switch-color': bgColorClassVar, '--switch-foreground': fgColorClassVar }]"
+    class="m-switch m-reset-css maz:relative maz:inline-flex maz:items-center maz:gap-2 maz:align-top"
+    :class="[{ '--is-disabled': disabled, 'maz:disabled-state': disabled, 'maz:cursor-interactive': !disabled }, classProp]"
+    :style="[style, { '--switch-color': bgColorClassVar, '--switch-foreground': fgColorClassVar, '--switch-height': SWITCH_HEIGHT[size] }]"
   >
     <input
       :id="instanceId"
@@ -117,12 +135,12 @@ function onFocus(event: FocusEvent) {
       :checked="modelValue"
       :aria-label="$attrs['aria-label'] as string ?? label"
       :disabled="disabled"
-      class="m-switch__input maz:absolute"
+      class="m-switch__input maz:peer maz:absolute maz:inset-s-[-624.9375rem] maz:outline-hidden"
       @change="emit"
       @blur="onBlur"
       @focus="onFocus"
     >
-    <span class="m-switch__toggle maz:relative maz:h-6 maz:w-12" />
+    <span class="m-switch__toggle maz:relative maz:h-(--switch-height) maz:w-[calc(var(--switch-height)*2)] maz:before:absolute maz:before:inset-0 maz:before:rounded-full maz:before:border maz:before:border-solid maz:before:border-transparent maz:before:bg-(--m-switch-track) maz:before:content-[''] maz:peer-checked:before:border-(--switch-color) maz:peer-checked:before:bg-(--switch-color) maz:after:absolute maz:after:inset-s-0.5 maz:after:top-0.5 maz:after:h-(--m-switch-thumb-block) maz:after:w-(--m-switch-thumb-inline) maz:after:rounded-full maz:after:content-['']" />
 
     <span v-if="hasSlotContent($slots.default) || label || hint" class="m-switch__text maz:flex maz:flex-col maz:gap-0">
       <!--
@@ -152,13 +170,9 @@ function onFocus(event: FocusEvent) {
 <style>
 @reference "../tailwindcss/tailwind.css";
 
-.m-switch.--is-disabled {
-  @apply maz:disabled-opacity;
-}
-
 .m-switch__input:focus-visible + .m-switch__toggle::before {
-  outline: var(--maz-border-width) solid var(--switch-color);
-  outline-offset: 2px;
+  outline: var(--maz-focus-ring-width, 2px) solid var(--maz-focus-ring-color, var(--maz-primary));
+  outline-offset: var(--maz-focus-ring-offset, 2px);
 }
 
 .m-switch:not(.--is-disabled):hover .m-switch__input:not(:checked) + .m-switch__toggle::before {
@@ -167,18 +181,33 @@ function onFocus(event: FocusEvent) {
 
 .m-switch__input:checked + .m-switch__toggle {
   &::after {
-    @apply maz:translate-x-6;
-
+    translate: var(--m-switch-travel) 0;
+    transform-origin: 100% 50%;
     background-color: var(--switch-foreground);
-  }
-
-  &::before {
-    border-color: var(--switch-color);
-    background-color: var(--switch-color);
   }
 }
 
+:where([dir='rtl']) .m-switch__input:checked + .m-switch__toggle::after {
+  translate: calc(var(--m-switch-travel) * -1) 0;
+  transform-origin: 0% 50%;
+}
+
+:where([dir='rtl']) .m-switch__input:not(:checked) + .m-switch__toggle::after {
+  transform-origin: 100% 50%;
+}
+
+/* The capsule thumb stretches a little toward the other side while pressed, then settles into place */
+.m-switch:not(.--is-disabled):active .m-switch__toggle::after,
+.m-switch__input:not(:disabled):active + .m-switch__toggle::after {
+  scale: 1.12 1;
+}
+
 .m-switch__toggle {
+  /* A pill thumb wider than tall, like the iOS and macOS switches: it travels the width of the track minus its own */
+  --m-switch-thumb-block: calc(var(--switch-height) - 0.25rem);
+  --m-switch-thumb-inline: calc(var(--m-switch-thumb-block) * 1.4);
+  --m-switch-travel: calc(var(--switch-height) * 2 - 0.25rem - var(--m-switch-thumb-inline));
+
   /* No light-dark() here: the build rewrites it into variables that only exist with a color-scheme rule */
   --m-switch-track: color-mix(in srgb, var(--maz-foreground) 16%, transparent);
   --m-switch-thumb: oklch(100% 0 0deg);
@@ -189,29 +218,23 @@ function onFocus(event: FocusEvent) {
   }
 
   &::before {
-    content: '';
-    transition: all 200ms ease-in-out;
-
-    @apply maz:relative maz:left-0 maz:top-0.5 maz:block maz:h-6 maz:w-12 maz:rounded-full;
-    @apply maz:border maz:border-solid;
-
-    /* Translucent foreground so the track stays visible on any background, in both modes */
-    border-color: transparent;
-    background-color: var(--m-switch-track);
+    transition:
+      background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+      border-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+      box-shadow calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
   }
 
   &::after {
-    content: '';
-
-    @apply maz:absolute maz:left-0.5 maz:top-1 maz:block maz:h-5 maz:w-5 maz:rounded-full;
-
     background-color: var(--m-switch-thumb);
     box-shadow: 0 1px 3px 0 hsl(0deg 0% 0% / 25%);
-    transition: all 200ms ease-in-out;
+    translate: 0 0;
+    transform-origin: 0% 50%;
+    transition:
+      translate calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1))
+        var(--maz-easing-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+      scale calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
+        var(--maz-easing-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
   }
-}
-
-.m-switch__input {
-  inset-inline-start: -9999px;
 }
 </style>

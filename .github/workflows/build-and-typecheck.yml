@@ -9,6 +9,7 @@ on:
       - .github/workflows/build-and-typecheck.yml
       - .github/scripts/check-dist-imports.mts
       - .github/scripts/check-package-scripts.mts
+      - .github/scripts/check-maz-classes.mts
       - nx.json
 
 concurrency:
@@ -47,6 +48,15 @@ jobs:
 
       - name: Check the packages imported by the published files
         run: node .github/scripts/check-dist-imports.mts
+
+      # Every maz: class of the JS has its rule in the CSS shipped with it (maz-ui/style.css), when the build ran in the scope
+      - name: Check the classes of maz-ui
+        if: hashFiles('packages/maz-ui/dist/css/main.css') != ''
+        run: node .github/scripts/check-maz-classes.mts packages/maz-ui/dist css/main.css
+
+      - name: Check the classes of the docs
+        if: hashFiles('apps/docs/.vitepress/dist/index.html') != ''
+        run: node .github/scripts/check-maz-classes.mts apps/docs/.vitepress/dist
 
       # arethetypeswrong on the tarballs: the published declarations as a consumer in node16 / nodenext reads them
       - name: Check the published types
