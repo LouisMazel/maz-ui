@@ -1,8 +1,11 @@
-<script lang="ts" setup>
+<script lang="ts" setup generic="_T">
+import type { FuzzySearchSegment } from '@maz-ui/utils/helpers/fuzzySearch'
+import type { MazIconValue } from './MazIcon.vue'
 import type { MazTreeItem, MazTreeStatus } from './MazTree/types.ts'
 import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, nextTick, onBeforeUnmount, provide, ref, useTemplateRef } from 'vue'
+import { highlightMatches } from '@maz-ui/utils/helpers/fuzzySearch'
+import { computed, nextTick, onBeforeUnmount, provide, ref, useTemplateRef, watch } from 'vue'
 import MazTreeNode from './MazTree/MazTreeNode.vue'
 import { MAZ_TREE_KEY } from './MazTree/types.ts'
 
@@ -40,6 +43,29 @@ export interface MazTreeProps {
    * @default 'primary'
    */
   color?: MazColorOrFree<Exclude<MazColor, 'transparent'>>
+  /**
+   * With `multiple`, `v-model` only holds the checked leaves (the items without children), never the folders.
+   * It also accepts a list of leaves: the folders are checked from them
+   * @default false
+   */
+  leavesOnly?: boolean
+  /**
+   * Shows only the items that match, with their folders, opened during the search. A text matches the labels
+   * (case and accents ignored, the matched letters are underlined); a function receives each item. Clear it to get back
+   * the folders opened before the search. The checked items hidden by the filter stay checked
+   * @type {string | ((item: MazTreeItem) => boolean)}
+   */
+  filter?: string | ((item: MazTreeItem) => boolean)
+  /**
+   * Icon of the items without children (a document by default), `false` for none. The `icon` of an item wins
+   * @type {MazIconValue | false}
+   */
+  leafIcon?: MazIconValue | false
+  /**
+   * Icon of the folders (an open or closed folder by default), `false` for none. The `icon` of an item wins
+   * @type {MazIconValue | false}
+   */
+  folderIcon?: MazIconValue | false
 }
 
 const {
@@ -49,6 +75,10 @@ const {
   label = undefined,
   size = 'md',
   color = 'primary',
+  leavesOnly = false,
+  filter = undefined,
+  leafIcon = undefined,
+  folderIcon = undefined,
 } = defineProps<MazTreeProps>()
 
 const emit = defineEmits<{
@@ -65,6 +95,12 @@ defineSlots<{
    * Replaces the label of an item
    */
   item?: (props: { item: MazTreeItem, expanded: boolean, selected: boolean, level: number }) => unknown
+  /**
+   * Buttons or marks at the end of a row (rename, delete, a badge). A click on them does not select nor open the row.
+   * Only the buttons of the active row are in the tab order: Tab goes from the row to its actions, the arrows and Escape go
+   * back to the tree
+   */
+  actions?: (props: { item: MazTreeItem, active: boolean, level: number }) => unknown
 }>()
 
 const { t } = useTranslations()
@@ -98,6 +134,100 @@ function isFolder(item: MazTreeItem) {
   return !!item.children || !!item.lazy || item.id in loaded.value
 }
 
+function fold(text: string) {
+  let folded = ''
+  const positions: number[] = []
+
+  for (let position = 0; position < text.length; position++) {
+    for (const char of text[position]!.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase()) {
+      folded += char
+      positions.push(position)
+    }
+  }
+
+  return { folded, positions }
+}
+
+const query = computed(() => typeof filter === 'string' ? fold(filter.trim()).folded : '')
+
+function getMatchIndexes(text: string): number[] | undefined {
+  if (!query.value)
+    return undefined
+
+  const { folded, positions } = fold(text)
+  const start = folded.indexOf(query.value)
+
+  if (start === -1)
+    return undefined
+
+  const first = positions[start]!
+  const last = positions[start + query.value.length - 1]!
+
+  return Array.from({ length: last - first + 1 }, (_, offset) => first + offset)
+}
+
+function matches(item: MazTreeItem) {
+  return typeof filter === 'function'
+    ? filter(item)
+    : !!getMatchIndexes(item.label)
+}
+
+/** The items kept by the filter, and the folders opened because they hold a match */
+const filtered = computed(() => {
+  if (typeof filter !== 'function' && !query.value)
+    return undefined
+
+  const kept = new Set<string>()
+  const opened = new Set<string>()
+
+  function walk(list: MazTreeItem[], ancestorMatches: boolean): boolean {
+    let found = false
+
+    for (const item of list) {
+      const self = matches(item)
+      const below = walk(getChildren(item), ancestorMatches || self)
+
+      if (self || below || ancestorMatches)
+        kept.add(item.id)
+
+      if (below)
+        opened.add(item.id)
+
+      found ||= self || below
+    }
+
+    return found
+  }
+
+  walk(items, false)
+
+  return { kept, opened }
+})
+
+function isKept(item: MazTreeItem) {
+  return !filtered.value || filtered.value.kept.has(item.id)
+}
+
+function getVisibleChildren(item: MazTreeItem) {
+  return getChildren(item).filter(isKept)
+}
+
+const rootItems = computed(() => items.filter(isKept))
+
+function getSegments(item: MazTreeItem): FuzzySearchSegment[] | undefined {
+  const indexes = getMatchIndexes(item.label)
+
+  return indexes ? highlightMatches(item.label, indexes) : undefined
+}
+
+/** Folders opened or closed by the user during a search: they are not written to `v-model:expanded` */
+const searchExpanded = ref(new Map<string, boolean>())
+
+/** A new search opens its own folders. A function filter is not compared: an inline one changes at each render */
+watch(() => typeof filter === 'function' || query.value, () => {
+  searchExpanded.value = new Map()
+})
+
 interface IndexEntry {
   item: MazTreeItem
   parentId?: string
@@ -118,7 +248,24 @@ const index = computed(() => {
   return map
 })
 
-const expandedSet = computed(() => new Set(expandedModel.value))
+const expandedSet = computed(() => {
+  const set = new Set(expandedModel.value)
+
+  if (!filtered.value)
+    return set
+
+  for (const id of filtered.value.opened)
+    set.add(id)
+
+  for (const [id, open] of searchExpanded.value) {
+    if (open)
+      set.add(id)
+    else
+      set.delete(id)
+  }
+
+  return set
+})
 
 const visible = computed(() => {
   const result: MazTreeItem[] = []
@@ -128,11 +275,11 @@ const visible = computed(() => {
       result.push(item)
 
       if (isFolder(item) && expandedSet.value.has(item.id))
-        walk(getChildren(item))
+        walk(getVisibleChildren(item))
     }
   }
 
-  walk(items)
+  walk(rootItems.value)
 
   return result
 })
@@ -182,8 +329,15 @@ function getCheckState(item: MazTreeItem) {
     : 'mixed'
 }
 
-function setExpanded(ids: string[]) {
-  expandedModel.value = ids
+function setExpanded(item: MazTreeItem, open: boolean) {
+  if (filtered.value) {
+    searchExpanded.value = new Map(searchExpanded.value).set(item.id, open)
+    return
+  }
+
+  expandedModel.value = open
+    ? [...expandedModel.value, item.id]
+    : expandedModel.value.filter(id => id !== item.id)
 }
 
 async function expand(item: MazTreeItem) {
@@ -210,11 +364,11 @@ async function expand(item: MazTreeItem) {
     }
   }
 
-  setExpanded([...expandedModel.value, item.id])
+  setExpanded(item, true)
 }
 
 function collapse(item: MazTreeItem) {
-  setExpanded(expandedModel.value.filter(id => id !== item.id))
+  setExpanded(item, false)
 }
 
 function toggleExpanded(item: MazTreeItem) {
@@ -229,14 +383,24 @@ function toggleExpanded(item: MazTreeItem) {
 
 function toggleChecked(item: MazTreeItem) {
   const next = new Set(selectedSet.value)
-  const checked = getCheckState(item) !== 'checked'
-  const affected = [item, ...getAllDescendants(item)].filter(entry => !entry.disabled)
+  const affected = [item, ...getAllDescendants(item)].filter(entry => !entry.disabled && isKept(entry))
+  const affectedLeaves = getLeaves(item).filter(isKept)
+  const checked = affectedLeaves.length === 0 || !affectedLeaves.every(leaf => next.has(leaf.id))
 
   for (const entry of affected) {
     if (checked)
       next.add(entry.id)
     else
       next.delete(entry.id)
+  }
+
+  for (const folder of affected.filter(entry => isBranch(entry.id)).toReversed()) {
+    const children = getChildren(folder).filter(child => !child.disabled)
+
+    if (children.length > 0 && children.every(child => next.has(child.id)))
+      next.add(folder.id)
+    else
+      next.delete(folder.id)
   }
 
   let parentId = index.value.get(item.id)?.parentId
@@ -254,7 +418,16 @@ function toggleChecked(item: MazTreeItem) {
     parentId = index.value.get(parentId)!.parentId
   }
 
-  model.value = [...next]
+  model.value = leavesOnly
+    ? [...next].filter(id => !isBranch(id))
+    : [...next]
+}
+
+/** A folder with children: an empty folder counts as a leaf, as in the check state */
+function isBranch(id: string) {
+  const entry = index.value.get(id)
+
+  return !!entry && isFolder(entry.item) && getChildren(entry.item).length > 0
 }
 
 function getAllDescendants(item: MazTreeItem): MazTreeItem[] {
@@ -292,6 +465,10 @@ async function focusItem(id: string | undefined) {
   findElement(id)?.focus()
 }
 
+function markActive(item: MazTreeItem) {
+  activeId.value = item.id
+}
+
 function setActive(item: MazTreeItem) {
   activeId.value = item.id
 
@@ -314,7 +491,7 @@ function moveBy(current: MazTreeItem, step: 1 | -1) {
 
 function expandSiblings(item: MazTreeItem) {
   const parentId = index.value.get(item.id)?.parentId
-  const siblings = parentId ? getChildren(index.value.get(parentId)!.item) : items
+  const siblings = parentId ? getVisibleChildren(index.value.get(parentId)!.item) : rootItems.value
 
   for (const sibling of siblings) {
     if (isFolder(sibling) && !sibling.disabled)
@@ -359,7 +536,7 @@ function moveInside(current: MazTreeItem, opening: boolean) {
       return undefined
     }
 
-    return getChildren(current).find(child => !child.disabled)
+    return getVisibleChildren(current).find(child => !child.disabled)
   }
 
   if (isFolder(current) && expandedSet.value.has(current.id)) {
@@ -414,14 +591,43 @@ function resolveKey(event: KeyboardEvent, current: MazTreeItem): { handled: bool
   }
 }
 
+const ACTION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'])
+
+function isEditable(element: HTMLElement) {
+  return element.isContentEditable
+    || element instanceof HTMLTextAreaElement
+    || element instanceof HTMLSelectElement
+    || (element instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'reset', 'submit'].includes(element.type))
+}
+
+/** From an action of a row, only the moves go to the tree: Enter, Space and the letters stay with the action */
+const WIDGET_SELECTOR = '[aria-expanded="true"], [aria-haspopup]:not([aria-haspopup="false"]), [role="menu"], [role="listbox"], [role="combobox"], [role="slider"], [role="spinbutton"], [role="tablist"]'
+
+function resolveActionKey(event: KeyboardEvent, current: MazTreeItem): { handled: boolean, target?: MazTreeItem } {
+  const source = event.target as HTMLElement
+
+  const inWidget = !!source.closest(WIDGET_SELECTOR)?.closest('.m-tree__actions')
+
+  if (!ACTION_KEYS.has(event.key) || event.defaultPrevented || isEditable(source) || inWidget)
+    return { handled: false }
+
+  if (event.key === 'Escape')
+    return { handled: true, target: current }
+
+  return resolveKey(event, current)
+}
+
 function onKeydown(event: KeyboardEvent) {
-  const element = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')
+  const source = event.target as HTMLElement
+  const element = source.closest<HTMLElement>('[role="treeitem"]')
   const current = element?.dataset.id ? index.value.get(element.dataset.id)?.item : undefined
 
   if (!current || event.ctrlKey || event.metaKey || event.altKey)
     return
 
-  const { handled, target } = resolveKey(event, current)
+  const { handled, target } = source.closest('.m-tree__actions')
+    ? resolveActionKey(event, current)
+    : resolveKey(event, current)
 
   if (!handled)
     return
@@ -459,13 +665,18 @@ provide(MAZ_TREE_KEY, {
   multiple: computed(() => multiple),
   size: computed(() => size),
   color: computed(() => color),
+  leafIcon: computed(() => leafIcon),
+  folderIcon: computed(() => folderIcon),
   getChildren,
+  getVisibleChildren,
+  getSegments,
   isFolder,
   getCheckState,
   toggleExpanded,
   toggleChecked,
   activate,
   setActive,
+  markActive,
   statusLabel,
 })
 </script>
@@ -482,17 +693,18 @@ provide(MAZ_TREE_KEY, {
     @keydown="onKeydown"
   >
     <MazTreeNode
-      v-for="(item, position) in items"
+      v-for="(item, position) in rootItems"
       :key="item.id"
       :item="item"
       :level="1"
-      :set-size="items.length"
+      :set-size="rootItems.length"
       :position="position + 1"
     >
-      <template #item="slotProps">
-        <slot name="item" v-bind="slotProps">
-          {{ slotProps.item.label }}
-        </slot>
+      <template v-if="$slots.item" #item="slotProps">
+        <slot name="item" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.actions" #actions="slotProps">
+        <slot name="actions" v-bind="slotProps" />
       </template>
     </MazTreeNode>
   </ul>

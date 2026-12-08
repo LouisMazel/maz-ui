@@ -3,6 +3,7 @@ import type { FuzzySearchResult, FuzzySearchSegment } from '@maz-ui/utils/helper
 import type { CSSProperties } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { MazIconLike } from '../composables/useMazIconProps.ts'
+import type { MazColor, MazColorOrFree } from './types.ts'
 import { MazMagnifyingGlass } from '@maz-ui/icons/raw/MazMagnifyingGlass'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { highlightMatches } from '@maz-ui/utils/helpers/fuzzySearch'
@@ -11,6 +12,7 @@ import { useFuzzySearch } from '../composables/useFuzzySearch.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useShortcut } from '../composables/useShortcut.ts'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator.ts'
+import { resolveColor } from '../utils/freeColor.ts'
 import { resolveMazIconProps } from '../utils/resolveMazIconProps.ts'
 import MazDialog from './MazDialog.vue'
 import MazIcon from './MazIcon.vue'
@@ -24,6 +26,8 @@ export interface MazCommandPaletteItem {
   description?: string
   /** Icon at the start of the item: a name, a component or a `MazIconProps` object */
   icon?: MazIconLike
+  /** Color of the icon: a theme color or a free CSS color. Muted by default */
+  iconColor?: MazColorOrFree<MazColor>
   /** Other words that find the item (`['dark', 'theme']` for "Change the theme") */
   keywords?: string[]
   /** A keyboard shortcut shown at the end of the item, as it is displayed (`⌘D`) */
@@ -502,7 +506,9 @@ defineExpose({
               <MazIcon
                 v-if="resolveMazIconProps(item.icon, { size: '1.25rem' })"
                 v-bind="resolveMazIconProps(item.icon, { size: '1.25rem' })"
-                class="maz:shrink-0 maz:text-muted"
+                class="maz:shrink-0"
+                :class="!item.iconColor && 'maz:text-muted'"
+                :style="item.iconColor ? { color: resolveColor(item.iconColor) } : undefined"
               />
               <span class="maz:flex maz:min-w-0 maz:flex-1 maz:flex-col">
                 <span class="maz:truncate">

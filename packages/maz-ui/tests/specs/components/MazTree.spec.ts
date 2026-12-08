@@ -207,6 +207,270 @@ describe('given a MazTree', () => {
     })
   })
 
+  describe('when checked rows are rendered in multiple', () => {
+    it('then the checkbox shows the check without a background', () => {
+      const wrapper = mountTree({ multiple: true, expanded: ['src'], modelValue: ['a'] })
+
+      expect(row(wrapper, 'a').classes()).toContain('m-tree__row--selected')
+      expect(row(wrapper, 'a').classes().some(name => name.includes('bg-[color-mix'))).toBe(false)
+    })
+
+    it('then the single selection keeps its background', () => {
+      const wrapper = mountTree({ modelValue: 'readme' })
+
+      expect(row(wrapper, 'readme').classes().some(name => name.includes('bg-[color-mix'))).toBe(true)
+    })
+  })
+
+  describe('when a folder has only disabled children', () => {
+    it('then unchecking its parent does not add it', async () => {
+      const tree = [{ id: 'root', label: 'root', children: [{ id: 'leaf', label: 'leaf' }, { id: 'locked', label: 'locked', children: [{ id: 'x', label: 'x', disabled: true }] }] }]
+      const wrapper = mountTree({ multiple: true, items: tree, modelValue: ['root', 'leaf', 'locked'] })
+
+      await item(wrapper, 'root').find('.m-tree__checkbox').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([[]])
+    })
+  })
+
+  describe('when leaves-only is set', () => {
+    it('then checking a folder emits its leaves only', async () => {
+      const wrapper = mountTree({ multiple: true, leavesOnly: true, expanded: ['src'] })
+
+      await item(wrapper, 'src').find('.m-tree__checkbox').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['a', 'b', 'c']])
+    })
+
+    it('then a list of leaves checks their folder', () => {
+      const wrapper = mountTree({ multiple: true, leavesOnly: true, expanded: ['src'], modelValue: ['a', 'b', 'c'] })
+
+      expect(item(wrapper, 'src').attributes('aria-checked')).toBe('true')
+    })
+
+    it('then an empty folder counts as a leaf', async () => {
+      const wrapper = mountTree({ multiple: true, leavesOnly: true, items: [{ id: 'empty', label: 'empty', children: [] }] })
+
+      await item(wrapper, 'empty').find('.m-tree__checkbox').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['empty']])
+    })
+  })
+
+  describe('when a text filter is set', () => {
+    it('then only the matches and their folders are shown, opened', () => {
+      const wrapper = mountTree({ filter: 'BÉTA' })
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('true')
+      expect(item(wrapper, 'b').exists()).toBe(true)
+      expect(item(wrapper, 'a').exists()).toBe(false)
+      expect(item(wrapper, 'docs').exists()).toBe(false)
+      expect(item(wrapper, 'b').attributes('aria-setsize')).toBe('1')
+      expect(wrapper.emitted('update:expanded')).toBeUndefined()
+    })
+
+    it('then the matched letters are marked', () => {
+      const wrapper = mountTree({ filter: 'eta' })
+
+      expect(item(wrapper, 'b').find('mark').text()).toBe('eta')
+      expect(item(wrapper, 'b').find('.m-tree__label').text()).toBe('beta.ts')
+    })
+
+    it('then a matching folder keeps its children, closed', () => {
+      const wrapper = mountTree({ filter: 'docs' })
+
+      expect(item(wrapper, 'docs').attributes('aria-expanded')).toBe('false')
+      expect(item(wrapper, 'readme').exists()).toBe(false)
+    })
+
+    it('then a folder closed during the search does not write the expanded model', async () => {
+      const wrapper = mountTree({ filter: 'beta' })
+
+      await press(wrapper, 'src', 'ArrowLeft')
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('false')
+      expect(wrapper.emitted('update:expanded')).toBeUndefined()
+    })
+
+    it('then a new function filter at each render keeps the folders closed by the user', async () => {
+      const wrapper = mountTree({ filter: (entry: MazTreeItem) => entry.id === 'b' })
+
+      await press(wrapper, 'src', 'ArrowLeft')
+      await wrapper.setProps({ filter: (entry: MazTreeItem) => entry.id === 'b' })
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('false')
+    })
+
+    it('then clearing it gives back the folders opened before', async () => {
+      const wrapper = mountTree({ filter: 'beta', expanded: ['docs'] })
+
+      await wrapper.setProps({ filter: '' })
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('false')
+      expect(item(wrapper, 'docs').attributes('aria-expanded')).toBe('true')
+    })
+
+    it('then checking a filtered folder keeps the hidden checked items', async () => {
+      const wrapper = mountTree({ multiple: true, filter: 'beta', modelValue: ['a'] })
+
+      await item(wrapper, 'src').find('.m-tree__checkbox').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['a', 'b']])
+    })
+
+    it('then checking it again unchecks the shown items only', async () => {
+      const wrapper = mountTree({ multiple: true, filter: 'beta', modelValue: ['a', 'b'] })
+
+      await item(wrapper, 'src').find('.m-tree__checkbox').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['a']])
+    })
+  })
+
+  describe('when a function filter is set', () => {
+    it('then the items it accepts are shown', () => {
+      const wrapper = mountTree({ filter: (entry: MazTreeItem) => entry.status === 'added' })
+
+      expect(item(wrapper, 'a').exists()).toBe(true)
+      expect(item(wrapper, 'b').exists()).toBe(false)
+      expect(item(wrapper, 'a').find('mark').exists()).toBe(false)
+    })
+  })
+
+  describe('when the default icons are changed', () => {
+    it('then false removes them and the item icon still wins', () => {
+      const wrapper = mountTree({
+        leafIcon: false,
+        folderIcon: false,
+        items: [{ id: 'f', label: 'folder', children: [] }, { id: 'l', label: 'leaf' }, { id: 'i', label: 'with icon', icon: '<svg viewBox="0 0 1 1"></svg>' }],
+      })
+
+      expect(item(wrapper, 'f').find('.m-tree__icon').exists()).toBe(false)
+      expect(item(wrapper, 'l').find('.m-tree__icon').exists()).toBe(false)
+      expect(item(wrapper, 'i').find('.m-tree__icon').exists()).toBe(true)
+    })
+
+    it('then an icon replaces the default one', () => {
+      const wrapper = mountTree({ leafIcon: '<svg data-leaf viewBox="0 0 1 1"></svg>', items: [{ id: 'l', label: 'leaf' }] })
+
+      expect(item(wrapper, 'l').find('.m-tree__icon').html()).toContain('data-leaf')
+    })
+  })
+
+  describe('when the actions slot is given', () => {
+    function mountWithActions(props: Record<string, unknown> = {}) {
+      return mount(MazTree, {
+        props: { items, label: 'Files', expanded: ['src'], ...props },
+        slots: { actions: `<template #actions="{ item }"><button type="button" :data-action="item.id">Rename</button></template>` },
+        attachTo: document.body,
+      })
+    }
+
+    function action(wrapper: ReturnType<typeof mount>, id: string) {
+      return wrapper.find(`[data-action="${id}"]`)
+    }
+
+    it('then only the actions of the active row are in the tab order', async () => {
+      const wrapper = mountWithActions()
+
+      await flushPromises()
+
+      expect(action(wrapper, 'src').attributes('tabindex')).toBeUndefined()
+      expect(action(wrapper, 'a').attributes('tabindex')).toBe('-1')
+
+      await press(wrapper, 'src', 'ArrowDown')
+
+      expect(action(wrapper, 'a').attributes('tabindex')).toBeUndefined()
+      expect(action(wrapper, 'src').attributes('tabindex')).toBe('-1')
+    })
+
+    it('then a click on an action does not select nor open the row', async () => {
+      const wrapper = mountWithActions()
+
+      await action(wrapper, 'readme').trigger('click')
+      await action(wrapper, 'src').trigger('click')
+
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      expect(wrapper.emitted('update:expanded')).toBeUndefined()
+    })
+
+    it('then the focus of an action makes its row the active one', async () => {
+      const wrapper = mountWithActions()
+
+      await action(wrapper, 'readme').trigger('focusin')
+      await flushPromises()
+
+      expect(item(wrapper, 'readme').attributes('tabindex')).toBe('0')
+      expect(action(wrapper, 'readme').attributes('tabindex')).toBeUndefined()
+    })
+
+    it('then Enter and Space stay with the action, the arrows and Escape go to the tree', async () => {
+      const wrapper = mountWithActions()
+
+      await action(wrapper, 'a').trigger('keydown', { key: 'Enter' })
+      await action(wrapper, 'a').trigger('keydown', { key: ' ' })
+      await action(wrapper, 'a').trigger('keydown', { key: 'r' })
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+      await action(wrapper, 'a').trigger('keydown', { key: 'ArrowDown' })
+      await flushPromises()
+      expect(document.activeElement).toBe(item(wrapper, 'b').element)
+
+      await action(wrapper, 'c').trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+      expect(document.activeElement).toBe(item(wrapper, 'c').element)
+    })
+
+    it('then the click of an action still reaches the document', async () => {
+      const wrapper = mountWithActions()
+      const listener = vi.fn()
+
+      document.addEventListener('click', listener)
+      await action(wrapper, 'a').trigger('click')
+      document.removeEventListener('click', listener)
+
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it('then the keys handled by the action or by its open menu stay with it', async () => {
+      const wrapper = mountWithActions()
+
+      action(wrapper, 'a').element.setAttribute('aria-expanded', 'true')
+      await action(wrapper, 'a').trigger('keydown', { key: 'ArrowDown' })
+      action(wrapper, 'b').element.addEventListener('keydown', event => event.preventDefault())
+      await action(wrapper, 'b').trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+
+      expect(document.activeElement).not.toBe(item(wrapper, 'b').element)
+      expect(document.activeElement).not.toBe(item(wrapper, 'c').element)
+    })
+
+    it('then the name of the item is its label and status, without the actions', () => {
+      const wrapper = mountWithActions()
+      const ids = item(wrapper, 'a').attributes('aria-labelledby')!.split(' ')
+
+      expect(document.getElementById(ids[0]!)).toBe(item(wrapper, 'a').find('.m-tree__label').element)
+      expect(document.getElementById(ids[1]!)).toBe(item(wrapper, 'a').find('.m-tree__status .maz\\:sr-only').element)
+      expect(ids).toHaveLength(2)
+    })
+  })
+
+  describe('when an action is in a text field', () => {
+    it('then the arrows stay with the field', async () => {
+      const wrapper = mount(MazTree, {
+        props: { items, label: 'Files', expanded: ['src'] },
+        slots: { actions: `<template #actions="{ item }"><input :data-input="item.id" aria-label="Name"></template>` },
+        attachTo: document.body,
+      })
+
+      await wrapper.find('[data-input="a"]').trigger('keydown', { key: 'ArrowDown' })
+      await flushPromises()
+
+      expect(document.activeElement).not.toBe(item(wrapper, 'b').element)
+    })
+  })
+
   describe('when the keyboard is used', () => {
     it('then the arrows move between the visible enabled items', async () => {
       const wrapper = mountTree({ expanded: ['src'] })

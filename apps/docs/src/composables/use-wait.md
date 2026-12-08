@@ -13,6 +13,8 @@ No plugin to install: every call of `useWait()` shares the same loaders, even ou
 
 ## Usage
 
+`wait.run(id, task)` starts the loader, runs the task and stops the loader when it ends, errors included. Each `start` counts: the loader stays on until each task has called its `stop`. More in [Run a task](./../plugins/wait.md#run-a-task).
+
 <div class="vp-raw">
 <MazFullscreenLoader v-if="wait.isLoading('MAIN_LOADER')">
   Loading

@@ -18,4 +18,16 @@ describe('given useWait composable on the server', () => {
       expect(useWait()).toBe(wait)
     })
   })
+  describe('when a task runs', () => {
+    it('then the task runs and its result is returned without loading', async () => {
+      const wait = useWait()
+
+      const result = await wait.run('request', () => {
+        expect(wait.isLoading('request')).toBe(false)
+        return 'done'
+      })
+
+      expect(result).toBe('done')
+    })
+  })
 })

@@ -1,5 +1,11 @@
 # Change Log
 
+## v5.9.0-beta.7 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
+
+No relevant changes since last release
+
 ## v5.9.0-beta.6 (2026-12-04)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
