@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "typescript": "catalog:",
-    "vue-component-meta": "3.3.14",
+    "vue-component-meta": "3.4.0",
     "vue-docgen-api": "^4.79.2",
     "yaml": "catalog:"
   },
