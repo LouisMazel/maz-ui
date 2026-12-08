@@ -195,13 +195,12 @@ const MazDrawnIcon = defineAsyncComponent(() => import('./MazDrawnIcon.vue'))
 const MazRollingText = defineAsyncComponent(() => import('./MazRollingText.vue'))
 
 const attrs = useAttrs()
-const { href, to } = attrs
 const { onLinkClick } = useExternalLinks()
 
 const component = computed(() => {
-  if (href)
+  if (attrs.href)
     return 'a'
-  else if (to)
+  else if (attrs.to)
     return resolveLinkComponent()
   return 'button'
 })
@@ -214,7 +213,7 @@ function onClick(event: MouseEvent) {
   }
 
   if (component.value === 'a')
-    onLinkClick(event, href as string | undefined, attrs.target as string | undefined)
+    onLinkClick(event, attrs.href as string | undefined, attrs.target as string | undefined)
 }
 
 const isStartLoader = computed(() => !!loading && loadingPosition === 'start')

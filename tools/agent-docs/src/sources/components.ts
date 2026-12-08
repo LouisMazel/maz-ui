@@ -254,15 +254,18 @@ const ATTRIBUTE_TYPES: Record<string, string> = {
   target: 'string',
 }
 
-/** Attributes the component reads itself (`const { href, to } = useAttrs()`, or from the `useAttrs()` variable): documented like props */
+/** Attributes the component reads itself (`const { href, to } = useAttrs()`, or from the `useAttrs()` variable, or the link attributes read as `attrs.href`): documented like props */
 export function attributeProps(source: string, props: PropApi[]): PropApi[] {
   const variable = /const\s+(\w+)\s*=\s*useAttrs\(\)/.exec(source)?.[1]
   const from = variable
     ? `(?:useAttrs\\(\\)|${variable}\\b)`
     : 'useAttrs\\(\\)'
-  const names = new RegExp(`const\\s*\\{([^}]+)\\}\\s*=\\s*${from}`).exec(source)?.[1].split(',').map(name => name.trim().split(/\s*:/)[0]).filter(Boolean) ?? []
+  const destructured = new RegExp(`const\\s*\\{([^}]+)\\}\\s*=\\s*${from}`).exec(source)?.[1].split(',').map(name => name.trim().split(/\s*:/)[0]).filter(Boolean) ?? []
+  const members = variable
+    ? [...source.matchAll(new RegExp(`\\b${variable}\\.(\\w+)`, 'g'))].map(match => match[1]).filter(name => name in ATTRIBUTE_TYPES)
+    : []
 
-  return names
+  return [...new Set([...destructured, ...members])]
     .filter(name => !props.some(prop => prop.name === name))
     .map(name => ({
       name,
