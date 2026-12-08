@@ -51,10 +51,22 @@ const items: MazTreeItem[] = [
 
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { MazPencil } from '@maz-ui/icons/static/MazPencil'
+  import { MazTrash } from '@maz-ui/icons/static/MazTrash'
+  import { MazUser } from '@maz-ui/icons/static/MazUser'
+  import { MazUserGroup } from '@maz-ui/icons/static/MazUserGroup'
 
   const selected = ref<string>()
   const expanded = ref(['src'])
   const checked = ref(['app'])
+  const leaves = ref(['app'])
+  const search = ref('')
+  const lastAction = ref('')
+
+  const team = [
+    { id: 'design', label: 'Design', children: [{ id: 'ada', label: 'Ada Lovelace' }, { id: 'alan', label: 'Alan Turing' }] },
+    { id: 'dev', label: 'Development', children: [{ id: 'grace', label: 'Grace Hopper' }] },
+  ]
 
   const items = [
     {
@@ -80,7 +92,7 @@ const items: MazTreeItem[] = [
 
 ## Multiple selection
 
-With `multiple`, each item has a checkbox and `v-model` is an array of ids. A folder is checked when all its items are, and mixed when only some are. Checking a folder checks its enabled items.
+With `multiple`, each item has a checkbox and `v-model` is an array of ids. A folder is checked when all its items are, and mixed when only some are. Checking a folder checks its enabled items. The checkbox shows the check: only the single selection colors the row.
 
 <ComponentDemo>
   <MazTree v-model="checked" :items="items" multiple label="Files to export" class="maz:w-72" />
@@ -96,13 +108,111 @@ With `multiple`, each item has a checkbox and `v-model` is an array of ids. A fo
   </template>
 </ComponentDemo>
 
+### Leaves only
+
+Most of the time only the leaves count (files to export, people to invite). With `leaves-only`, `v-model` holds the checked leaves, never the folders, and a list of leaves is enough to check their folders. An empty folder, or a lazy folder not loaded yet, counts as a leaf.
+
+<ComponentDemo>
+  <MazTree v-model="leaves" v-model:expanded="expanded" :items="items" multiple leaves-only label="Files to export" class="maz:w-72" />
+  <p class="maz:mt-2 maz:text-sm maz:text-muted">v-model: {{ leaves }}</p>
+
+<template #code>
+
+```vue
+<script lang="ts" setup>
+const leaves = ref(['app'])
+</script>
+
+<template>
+  <MazTree v-model="leaves" :items="items" multiple leaves-only label="Files to export" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+## Filter
+
+`filter` shows only the items that match, with their folders. A text matches the labels, case and accents ignored, and the matched letters are underlined. A function receives each item and returns `true` to keep it.
+
+During the search, the folders that hold a match are open; opening or closing one does not change `v-model:expanded`, so clearing the filter gives back the folders opened before. A folder that matches keeps all its items. The checked items hidden by the filter stay checked: checking a folder only checks the items shown. A lazy folder is searched once loaded: before, only its own label can match.
+
+<ComponentDemo>
+  <div class="maz:flex maz:w-72 maz:flex-col maz:gap-2">
+    <MazInput v-model="search" label="Search a file" />
+    <MazTree v-model="checked" :items="items" :filter="search" multiple label="Files" />
+  </div>
+
+<template #code>
+
+```vue
+<script lang="ts" setup>
+const search = ref('')
+</script>
+
+<template>
+  <MazInput v-model="search" label="Search a file" />
+  <MazTree v-model="checked" :items="items" :filter="search" multiple label="Files" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+## Row actions
+
+The `actions` slot (`item`, `active`, `level`) puts buttons or marks at the end of a row. A click on an action does not select nor open the row. Only the actions of the active row are in the tab order: Tab goes from the row to its actions, Up, Down, Home, End and Escape go back to the tree, and Enter, Space and the letters stay with the action, as do the keys of a menu or a select opened from it. Give each button an `aria-label`: the name of the row is its label and status, without the actions.
+
+<ComponentDemo>
+  <div class="maz:w-72">
+    <MazTree :items="items" :expanded="['src']" label="Project files">
+      <template #actions="{ item }">
+        <MazBtn size="mini" color="transparent" :icon="MazPencil" :aria-label="`Rename ${item.label}`" @click="lastAction = `Rename ${item.label}`" />
+        <MazBtn size="mini" color="transparent" :icon="MazTrash" :aria-label="`Delete ${item.label}`" @click="lastAction = `Delete ${item.label}`" />
+      </template>
+    </MazTree>
+    <p class="maz:mt-2 maz:text-sm maz:text-muted">{{ lastAction || 'No action yet' }}</p>
+  </div>
+
+<template #code>
+
+```vue
+<template>
+  <MazTree :items="items" label="Project files">
+    <template #actions="{ item }">
+      <MazBtn size="mini" color="transparent" icon="pencil" :aria-label="`Rename ${item.label}`" @click="rename(item)" />
+      <MazBtn size="mini" color="transparent" icon="trash" :aria-label="`Delete ${item.label}`" @click="remove(item)" />
+    </template>
+  </MazTree>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+To show the actions on hover only, hide them with your own classes and use `active` to keep the ones of the active row visible.
+
 ## Status marks
 
 Add `status` (`added`, `modified`, `deleted`) to an item to show a colored letter at the end of its row. A deleted item is struck through. A screen reader reads the status in words.
 
 ## Icons and labels
 
-Folders and files have their own icons (open and closed folder). Set `icon` on an item to change it. The `item` slot replaces the label (`item`, `expanded`, `selected`, `level`).
+Folders and files have their own icons (open and closed folder). Set `icon` on an item to change it. The tree also holds other things than files: `leaf-icon` and `folder-icon` change the default icons, `false` removes them. The `item` slot replaces the label (`item`, `expanded`, `selected`, `level`).
+
+<ComponentDemo>
+  <MazTree :items="team" :expanded="['design', 'dev']" :leaf-icon="MazUser" :folder-icon="MazUserGroup" label="Team" class="maz:w-72" />
+
+<template #code>
+
+```vue
+<template>
+  <MazTree :items="team" leaf-icon="user" folder-icon="user-group" label="Team" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
 
 ## Lazy loading
 
