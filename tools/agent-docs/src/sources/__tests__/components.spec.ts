@@ -420,6 +420,10 @@ describe('given attributeProps', () => {
     it('then the attributes read from the useAttrs variable are documented too', () => {
       expect(attributeProps('const attrs = useAttrs()\nconst { href, to } = attrs', []).map(prop => prop.name)).toEqual(['href', 'to'])
     })
+
+    it('then the link attributes read as members of the useAttrs variable are documented once', () => {
+      expect(attributeProps('const attrs = useAttrs()\nif (attrs.href) {}\nelse if (attrs.to) {}\nopen(attrs.href, attrs.target)\nattrs.class', []).map(prop => prop.name)).toEqual(['href', 'to', 'target'])
+    })
   })
 
   describe('when the component does not read attributes', () => {
