@@ -1,3 +1,4 @@
+import type { FuzzySearchSegment } from '@maz-ui/utils/helpers/fuzzySearch'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { MazIconValue } from '../MazIcon.vue'
 import type { MazColor, MazColorOrFree, MazSize } from '../types.ts'
@@ -47,13 +48,18 @@ export interface MazTreeContext {
   multiple: ComputedRef<boolean>
   size: ComputedRef<MazSize>
   color: ComputedRef<MazColorOrFree<Exclude<MazColor, 'transparent'>>>
+  leafIcon: ComputedRef<MazIconValue | false | undefined>
+  folderIcon: ComputedRef<MazIconValue | false | undefined>
   getChildren: (item: MazTreeItem) => MazTreeItem[]
+  getVisibleChildren: (item: MazTreeItem) => MazTreeItem[]
+  getSegments: (item: MazTreeItem) => FuzzySearchSegment[] | undefined
   isFolder: (item: MazTreeItem) => boolean
   getCheckState: (item: MazTreeItem) => MazTreeCheckState
   toggleExpanded: (item: MazTreeItem) => void
   toggleChecked: (item: MazTreeItem) => void
   activate: (item: MazTreeItem) => void
   setActive: (item: MazTreeItem) => void
+  markActive: (item: MazTreeItem) => void
   statusLabel: (status: MazTreeStatus) => string
 }
 

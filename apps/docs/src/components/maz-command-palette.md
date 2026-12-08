@@ -90,7 +90,7 @@ const groups = [
     {
       label: 'Actions',
       items: [
-        { id: 'star', label: 'Add to favorites', icon: MazStar, keywords: ['star'] },
+        { id: 'star', label: 'Add to favorites', icon: MazStar, iconColor: 'warning', keywords: ['star'] },
         { id: 'delete', label: 'Delete the project (unavailable)', disabled: true },
       ],
     },
@@ -118,7 +118,7 @@ const groups = [
 
 ## Commands
 
-A command is `{ label, description?, icon?, keywords?, shortcut?, disabled? }` plus what it does:
+A command is `{ label, description?, icon?, iconColor?, keywords?, shortcut?, disabled? }` plus what it does. The icon is muted, `iconColor` gives it a theme color (`warning`) or a CSS color.
 
 - `action`: a function, called when the command is chosen.
 - `to`: a route, with the router of the app.

@@ -1442,5 +1442,6 @@
   "maz:rounded-t-none": "maz:ki0",
   "maz:text-gray-300": "maz:li0",
   "maz:text-gray-300!": "maz:mi0",
-  "maz:w-auto!": "maz:ni0"
+  "maz:w-auto!": "maz:ni0",
+  "maz:ms-1.5": "maz:oi0"
 }

@@ -3,7 +3,8 @@ import type { MazTreeItem } from './types.ts'
 import { MazDocumentText } from '@maz-ui/icons/lazy/MazDocumentText'
 import { MazFolder } from '@maz-ui/icons/lazy/MazFolder'
 import { MazFolderOpen } from '@maz-ui/icons/lazy/MazFolderOpen'
-import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { useMutationObserver } from '../../composables/useMutationObserver.ts'
 import { resolveColor, resolveColorForeground } from '../../utils/freeColor.ts'
 import MazIcon from '../MazIcon.vue'
 import MazSpinner from '../MazSpinner.vue'
@@ -20,6 +21,7 @@ const { item, level, setSize, position } = defineProps<{
 
 defineSlots<{
   item?: (props: { item: MazTreeItem, expanded: boolean, selected: boolean, level: number }) => unknown
+  actions?: (props: { item: MazTreeItem, active: boolean, level: number }) => unknown
 }>()
 
 const ctx = inject(MAZ_TREE_KEY)!
@@ -43,7 +45,20 @@ watch(isExpanded, async (expanded) => {
   isPanelOpen.value = true
 })
 
-const children = computed(() => ctx.getChildren(item))
+const children = computed(() => ctx.getVisibleChildren(item))
+const segments = computed(() => ctx.getSegments(item))
+const labelId = useId()
+const statusId = useId()
+
+const icon = computed(() => {
+  if (item.icon)
+    return item.icon
+
+  if (isFolder.value)
+    return ctx.folderIcon.value ?? (isExpanded.value ? MazFolderOpen : MazFolder)
+
+  return ctx.leafIcon.value ?? MazDocumentText
+})
 const checkState = computed(() => ctx.multiple.value ? ctx.getCheckState(item) : undefined)
 const isSelected = computed(() => ctx.selected.value.has(item.id))
 const isTabbable = computed(() => ctx.tabbableId.value === item.id)
@@ -70,14 +85,16 @@ const STATUS_CLASS = {
 
 const ariaSelected = computed(() => ctx.multiple.value ? undefined : isSelected.value)
 const isHighlighted = computed(() => ctx.multiple.value ? checkState.value === 'checked' : isSelected.value)
+/** Only the selection of the single mode gets a background: in `multiple`, the checkbox already shows it */
+const hasBackground = computed(() => !ctx.multiple.value && isSelected.value)
 
 const rowClass = computed(() => {
   if (item.disabled)
-    return [isHighlighted.value && 'maz:bg-[color-mix(in_srgb,var(--m-tree-accent)_14%,transparent)]', 'maz:cursor-not-allowed maz:opacity-50 maz:hover:bg-transparent']
+    return [hasBackground.value && 'maz:bg-[color-mix(in_srgb,var(--m-tree-accent)_14%,transparent)]', 'maz:cursor-not-allowed maz:opacity-50 maz:hover:bg-transparent']
 
   return [
     'maz:cursor-pointer',
-    isHighlighted.value
+    hasBackground.value
       ? 'maz:bg-[color-mix(in_srgb,var(--m-tree-accent)_14%,transparent)] maz:hover:bg-[color-mix(in_srgb,var(--m-tree-accent)_20%,transparent)]'
       : 'maz:hover:bg-foreground/6',
   ]
@@ -87,8 +104,38 @@ const checkboxClass = computed(() => checkState.value === 'checked' || checkStat
   ? 'maz:border-(--m-tree-accent) maz:bg-(--m-tree-accent)'
   : 'maz:border-foreground/40 maz:bg-[var(--maz-container-bg,var(--maz-surface))]')
 
-function onRowClick() {
-  if (item.disabled)
+const actionsRef = useTemplateRef<HTMLElement>('actionsRef')
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]'
+
+/** Roving tabindex of the actions: only the ones of the active row are in the tab order */
+function syncActionsTabindex() {
+  for (const element of actionsRef.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []) {
+    const saved = element.dataset.mTreeTabindex
+
+    if (!isTabbable.value) {
+      if (saved === undefined)
+        element.dataset.mTreeTabindex = element.getAttribute('tabindex') ?? ''
+
+      if (element.getAttribute('tabindex') !== '-1')
+        element.setAttribute('tabindex', '-1')
+    }
+    else if (saved !== undefined) {
+      delete element.dataset.mTreeTabindex
+
+      if (saved === '')
+        element.removeAttribute('tabindex')
+      else
+        element.setAttribute('tabindex', saved)
+    }
+  }
+}
+
+watch(isTabbable, syncActionsTabindex, { flush: 'post' })
+onMounted(syncActionsTabindex)
+useMutationObserver(actionsRef, syncActionsTabindex, { childList: true, subtree: true })
+
+function onRowClick(event: MouseEvent) {
+  if (item.disabled || (event.target as HTMLElement).closest('.m-tree__actions'))
     return
 
   ctx.setActive(item)
@@ -126,6 +173,7 @@ function onCheck() {
     :aria-posinset="position"
     :aria-disabled="item.disabled ? 'true' : undefined"
     :aria-busy="isLoading ? 'true' : undefined"
+    :aria-labelledby="item.status ? `${labelId} ${statusId}` : labelId"
     @focus.self="ctx.setActive(item)"
   >
     <!-- eslint-disable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
@@ -169,12 +217,12 @@ function onCheck() {
         <svg v-else-if="checkState === 'mixed'" class="maz:size-full" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5.5 10h9" /></svg>
       </span>
 
-      <span class="m-tree__icon maz:inline-flex maz:flex-none maz:text-[1.125em] maz:text-muted" aria-hidden="true">
-        <MazIcon v-if="item.icon" :icon="item.icon" />
-        <MazIcon v-else :icon="isFolder ? (isExpanded ? MazFolderOpen : MazFolder) : MazDocumentText" />
+      <span v-if="icon" class="m-tree__icon maz:inline-flex maz:flex-none maz:text-[1.125em] maz:text-muted" aria-hidden="true">
+        <MazIcon :icon="icon" />
       </span>
 
       <span
+        :id="labelId"
         class="m-tree__label maz:min-w-0 maz:truncate"
         :class="item.status === 'deleted' && 'maz:text-muted maz:line-through'"
       >
@@ -186,17 +234,38 @@ function onCheck() {
           @binding {number} level - Depth of the item, starting at 1
         -->
         <slot name="item" :item="item" :expanded="isExpanded" :selected="isHighlighted" :level="level">
-          {{ item.label }}
+          <template v-if="segments">
+            <template v-for="(segment, index) in segments" :key="index">
+              <mark v-if="segment.match" class="m-tree__mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
+              <template v-else>{{ segment.text }}</template>
+            </template>
+          </template>
+          <template v-else>{{ item.label }}</template>
         </slot>
       </span>
 
       <span
+        v-if="$slots.actions"
+        ref="actionsRef"
+        class="m-tree__actions maz:ms-auto maz:flex maz:flex-none maz:items-center maz:gap-1"
+        @focusin="ctx.markActive(item)"
+      >
+        <!--
+          @slot actions - Buttons or marks at the end of a row
+          @binding {MazTreeItem} item - The item
+          @binding {boolean} active - The row is the active one (its actions are in the tab order)
+          @binding {number} level - Depth of the item, starting at 1
+        -->
+        <slot name="actions" :item="item" :active="isTabbable" :level="level" />
+      </span>
+
+      <span
         v-if="item.status"
-        class="m-tree__status maz:ms-auto maz:flex-none maz:text-[0.75em] maz:font-bold"
-        :class="[`m-tree__status--${item.status}`, STATUS_CLASS[item.status]]"
+        class="m-tree__status maz:flex-none maz:text-[0.75em] maz:font-bold"
+        :class="[`m-tree__status--${item.status}`, STATUS_CLASS[item.status], $slots.actions ? 'maz:ms-1.5' : 'maz:ms-auto']"
       >
         <span aria-hidden="true">{{ ctx.statusLabel(item.status).charAt(0).toUpperCase() }}</span>
-        <span class="maz:sr-only">{{ ctx.statusLabel(item.status) }}</span>
+        <span :id="statusId" class="maz:sr-only">{{ ctx.statusLabel(item.status) }}</span>
       </span>
     </div>
     <!-- eslint-enable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
@@ -216,10 +285,11 @@ function onCheck() {
           :set-size="children.length"
           :position="index + 1"
         >
-          <template #item="slotProps">
-            <slot name="item" v-bind="slotProps">
-              {{ slotProps.item.label }}
-            </slot>
+          <template v-if="$slots.item" #item="slotProps">
+            <slot name="item" v-bind="slotProps" />
+          </template>
+          <template v-if="$slots.actions" #actions="slotProps">
+            <slot name="actions" v-bind="slotProps" />
           </template>
         </MazTreeNode>
       </ul>
