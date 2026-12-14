@@ -1,5 +1,27 @@
 # Change Log
 
+## v5.9.0-beta.8 (2026-12-14)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.7...v5.9.0-beta.8)
+
+### 🚀 Features
+
+- **maz-ui:** MazTree row actions and filter, useWait run, MazCommandPalette icon color ([#1792](https://github.com/LouisMazel/maz-ui/pull/1792))
+
+  `wait.run(id, task)` starts the loader, runs the task and stops the loader when it ends, even when it throws: its result and its error are returned as they are.
+
+  Each `start` now counts: a loader stays on until each task started with its id has called `stop`. Two tasks sharing an id no longer end the loading when the first one stops. A `start` without its `stop` keeps the loader on: `run` pairs them.
+
+### 🩹 Fixes
+
+- **maz-ui:** MazList header-end on the line of the title, icons types doc ([#1793](https://github.com/LouisMazel/maz-ui/pull/1793))
+
+  A title with a description under it (`header` slot) keeps the `header-end` actions on the line of the title, and the title takes the width of the row. A title on one line renders as before.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.7 (2026-12-08)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
