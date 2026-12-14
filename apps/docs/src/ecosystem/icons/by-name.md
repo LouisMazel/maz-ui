@@ -301,7 +301,7 @@ Which one to choose:
 
 ## Types
 
-The plugin writes `src/maz-icons.d.ts`, with every name. Keep it in the `include` of your `tsconfig.json`. It only changes when you add a SVG or upgrade `@maz-ui/icons`.
+The plugin writes `src/maz-icons.d.ts`, with every name. Keep it in the `include` of every `tsconfig` that checks code using icons, the one of the tests too: without it, `IconName` is `never` and a value typed with it refuses every name. It only changes when you add a SVG or upgrade `@maz-ui/icons`.
 
 ### Before the typecheck
 
