@@ -25,7 +25,7 @@
     "@maz-ui/vite-plugin": "workspace:^",
     "@maz-ui/vite-svg-loader": "workspace:^",
     "@tailwindcss/vite": "catalog:",
-    "@tsconfig/node22": "^22.0.7",
+    "@tsconfig/node22": "^22.0.8",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "^0.9.1",
