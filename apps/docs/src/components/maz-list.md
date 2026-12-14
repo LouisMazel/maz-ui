@@ -801,6 +801,59 @@ import MazListItem from 'maz-ui/components/MazListItem'
   </template>
 </ComponentDemo>
 
+A title with a description under it keeps the `header-end` content on the line of the title.
+
+<ComponentDemo>
+  <MazList bordered>
+    <template #header>
+      <div>Secrets</div>
+      <div class="maz:text-caption maz:text-muted maz:whitespace-normal">
+        Available to every run of the project as environment variables.
+      </div>
+    </template>
+    <template #header-end>
+      <MazBtn size="xs" color="neutral" :start-icon="MazPlus">
+        Add
+      </MazBtn>
+    </template>
+    <MazListItem title="GITHUB_TOKEN" subtitle="Updated 2 days ago" />
+    <MazListItem title="NPM_TOKEN" subtitle="Updated 3 weeks ago" />
+  </MazList>
+
+  <template #code>
+
+```vue
+<script lang="ts" setup>
+import { MazPlus } from '@maz-ui/icons/static/MazPlus'
+import MazBtn from 'maz-ui/components/MazBtn'
+import MazList from 'maz-ui/components/MazList'
+import MazListItem from 'maz-ui/components/MazListItem'
+</script>
+
+<template>
+  <MazList bordered>
+    <template #header>
+      <div>Secrets</div>
+      <div class="text-caption text-muted whitespace-normal">
+        Available to every run of the project as environment variables.
+      </div>
+    </template>
+
+    <template #header-end>
+      <MazBtn size="xs" color="neutral" :start-icon="MazPlus">
+        Add
+      </MazBtn>
+    </template>
+
+    <MazListItem title="GITHUB_TOKEN" subtitle="Updated 2 days ago" />
+    <MazListItem title="NPM_TOKEN" subtitle="Updated 3 weeks ago" />
+  </MazList>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 Put buttons in the `actions` slot of a row. The whole row stays clickable and highlighted on hover, a click on a button only triggers the button, and a chevron at the end comes after the actions.
 
 <ComponentDemo>
@@ -991,6 +1044,7 @@ import { MazCreditCard } from '@maz-ui/icons/static/MazCreditCard'
 import { MazGitBranch } from '@maz-ui/icons/static/MazGitBranch'
 import { MazGitPullRequest } from '@maz-ui/icons/static/MazGitPullRequest'
 import { MazLockClosed } from '@maz-ui/icons/static/MazLockClosed'
+import { MazPlus } from '@maz-ui/icons/static/MazPlus'
 import { MazTrash } from '@maz-ui/icons/static/MazTrash'
 import { MazUser } from '@maz-ui/icons/static/MazUser'
 import { MazWifi } from '@maz-ui/icons/static/MazWifi'
