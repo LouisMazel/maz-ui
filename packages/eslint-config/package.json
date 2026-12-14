@@ -64,7 +64,7 @@
   "dependencies": {
     "@antfu/eslint-config": "^10.0.0",
     "consola": "catalog:",
-    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-better-tailwindcss": "^4.12.0",
     "eslint-plugin-format": "^2.0.1",
     "eslint-plugin-sonarjs": "^4.2.3",
     "eslint-plugin-vuejs-accessibility": "^2.6.3"
