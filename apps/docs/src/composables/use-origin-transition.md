@@ -127,7 +127,7 @@ function useOriginTransition(options?: {
 |--------|---------|-------------|
 | `origin` | last pointerdown | Where the element grows from |
 | `duration` | `--maz-motion-slow` from an origin, `--maz-motion-normal` otherwise, x `--maz-motion-scale` | Duration of the enter, in ms |
-| `easing` | `--maz-easing-out` (enter), `--maz-easing-in` (leave) | CSS easing |
+| `easing` | `--maz-easing-out` (enter), `--maz-easing-in` (leave), `--maz-easing-in-out` (both, from an origin) | CSS easing |
 | `leaveRatio` | `0.7` | Duration of the leave relative to the enter |
 | `fallback` | `'fade-scale'` | What to do without a usable origin: `'fade'`, or `'none'` to skip the animation |
 | `animated` | `true` | `false` disables the animation |

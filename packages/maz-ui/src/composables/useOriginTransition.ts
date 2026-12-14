@@ -27,7 +27,7 @@ export interface UseOriginTransitionOptions {
   duration?: MaybeRefOrGetter<number | undefined>
   /**
    * CSS easing of the enter and the leave
-   * @default the `--maz-easing-out` token for the enter, `--maz-easing-in` for the leave
+   * @default the `--maz-easing-out` token for the enter, `--maz-easing-in` for the leave, `--maz-easing-in-out` for both from an origin
    */
   easing?: string | { enter?: string, leave?: string }
   /**
@@ -57,6 +57,7 @@ interface RunningAnimation {
 
 const DEFAULT_ENTER_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const DEFAULT_LEAVE_EASING = 'cubic-bezier(0.4, 0, 1, 1)'
+const DEFAULT_SPATIAL_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)'
 const LAST_POINTER_MAX_AGE = 1000
 const TRIGGER_SELECTOR = 'button, a, summary, label, [role="button"], [role="menuitem"], [role="tab"]'
 /** Elements under the last pointer that can be an origin: not the blocks of the page, only what opens something */
@@ -173,7 +174,7 @@ function getKeyframes(isEnter: boolean, { current, hidden, shown, spatial }: { c
     return isEnter ? [current, shown] : [current, hidden]
 
   if (spatial)
-    return isEnter ? [hidden, { opacity: '1', offset: 0.3 }, shown] : [shown, { opacity: '1', offset: 0.85 }, hidden]
+    return isEnter ? [hidden, { opacity: '1', offset: 0.15 }, shown] : [shown, { opacity: '1', offset: 0.85 }, hidden]
 
   return isEnter ? [hidden, shown] : [shown, hidden]
 }
@@ -351,12 +352,12 @@ export function useOriginTransition(options: UseOriginTransitionOptions = {}) {
     if (custom)
       return custom
 
-    if (phase === 'enter')
-      return readEasingVar('--maz-easing-out', DEFAULT_ENTER_EASING)
+    // From or back to an origin: the whole way is seen, not a jump away from the origin or a fade before it
+    if (spatial)
+      return readEasingVar('--maz-easing-in-out', DEFAULT_SPATIAL_EASING)
 
-    // Back to an origin: the whole way is seen, not a slow start that ends in a fade
-    return spatial
-      ? readEasingVar('--maz-easing-in-out', DEFAULT_LEAVE_EASING)
+    return phase === 'enter'
+      ? readEasingVar('--maz-easing-out', DEFAULT_ENTER_EASING)
       : readEasingVar('--maz-easing-in', DEFAULT_LEAVE_EASING)
   }
 

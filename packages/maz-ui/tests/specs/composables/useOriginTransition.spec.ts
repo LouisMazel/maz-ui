@@ -87,12 +87,13 @@ describe('useOriginTransition', () => {
 
         result.enter(element, vi.fn())
         const enter = lastAnimation()
-        expect(enter.keyframes[1]).toEqual({ opacity: '1', offset: 0.3 })
-        expect(enter.options.duration).toBe(300)
+        expect(enter.keyframes[1]).toEqual({ opacity: '1', offset: 0.15 })
+        expect(enter.options).toMatchObject({ duration: 300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
         enter.finish()
 
         result.leave(element, vi.fn())
         expect(lastAnimation().keyframes[1]).toEqual({ opacity: '1', offset: 0.85 })
+        expect(lastAnimation().options.easing).toBe('cubic-bezier(0.65, 0, 0.35, 1)')
         document.documentElement.style.removeProperty('--maz-motion-slow')
       })
     })
