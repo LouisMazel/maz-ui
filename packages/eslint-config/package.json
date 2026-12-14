@@ -72,7 +72,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
-    "@typescript-eslint/rule-tester": "^8.74.0",
+    "@typescript-eslint/rule-tester": "^8.75.0",
     "@vitest/coverage-v8": "catalog:",
     "cross-env": "catalog:",
     "eslint": "catalog:",
