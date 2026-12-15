@@ -415,6 +415,45 @@ describe('given MazListItem component', () => {
       expect(wrapper.classes()).toContain('--active')
       expect(wrapper.find('.m-list-item__row').classes()).toContain('maz:bg-foreground/3')
     })
+
+    it.each([{ clickable: true }, {}])('then assistive technologies hear it (%o)', (props) => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Row', active: true, ...props },
+      })
+
+      expect(wrapper.find('.m-list-item__main').attributes('aria-current')).toBe('true')
+    })
+  })
+
+  describe('when an href row is active', () => {
+    it('then it is the current page', () => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Docs', href: '/docs', active: true },
+      })
+
+      expect(wrapper.find('.m-list-item__main').attributes('aria-current')).toBe('page')
+    })
+  })
+
+  describe('when a router link row is active', () => {
+    it('then its aria-current is left to the router', () => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Docs', to: '/docs', active: true },
+        global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+      })
+
+      expect(wrapper.find('.m-list-item__main').attributes('aria-current')).toBeUndefined()
+    })
+  })
+
+  describe('when the row is not active', () => {
+    it('then it has no aria-current', () => {
+      const wrapper = mount(MazListItem, {
+        props: { title: 'Row', clickable: true },
+      })
+
+      expect(wrapper.find('.m-list-item__main').attributes('aria-current')).toBeUndefined()
+    })
   })
 
   describe('when rendered with a size outside of a list', () => {

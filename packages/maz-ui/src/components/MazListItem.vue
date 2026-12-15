@@ -55,7 +55,8 @@ export interface MazListItemProps {
    */
   chevronPosition?: 'start' | 'end'
   /**
-   * Highlight the row: selected item, or the item linked to what is hovered elsewhere
+   * Highlight the row: selected item, or the item linked to what is hovered elsewhere. A button or a static row gets
+   * `aria-current="true"`, an `href` link `aria-current="page"`; a `to` link gets the `aria-current` of its router
    * @default false
    */
   active?: boolean
@@ -139,6 +140,14 @@ const resolvedSize = computed<MazListSize>(() => size ?? list?.size.value ?? 'md
 const contentId = useInstanceUniqId({ componentName: 'MazListItem' })
 
 const isLink = computed(() => !collapsible && (!!to || !!href))
+
+/** A router link sets its own `aria-current`: an active `href` is the current page, another active row the current item */
+const ariaCurrent = computed(() => {
+  if (!active || to)
+    return undefined
+
+  return isLink.value ? 'page' : 'true'
+})
 const isInteractive = computed(() => clickable || collapsible || isLink.value)
 
 const tag = computed(() => {
@@ -249,6 +258,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         :type="tag === 'button' ? 'button' : undefined"
         :disabled="tag === 'button' && disabled ? true : undefined"
         :aria-disabled="isLink && disabled ? true : undefined"
+        :aria-current="ariaCurrent"
         :aria-expanded="collapsible ? openModel : undefined"
         :aria-controls="collapsible ? contentId : undefined"
         @click="isInteractive && onClick($event)"
