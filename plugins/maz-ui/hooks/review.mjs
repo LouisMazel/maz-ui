@@ -7,8 +7,8 @@
  * each file: in a pnpm monorepo, the session starts at the root and maz-ui is only installed in the apps.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
 
 const REVIEWABLE = /\.(?:vue|[cm]?[jt]sx?|css|scss|pcss|postcss)$/
@@ -34,8 +34,35 @@ function findUp(start, relativePath) {
   }
 }
 
-function isReviewable(file, cwd) {
-  return REVIEWABLE.test(file) && !IGNORED.test(`/${relative(cwd, file)}`)
+/** The git repository of the session, else its folder: a file edited outside of it belongs to another project */
+function projectRoot(cwd) {
+  try {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- the git of the user, run in its own project
+    return realpathSync(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())
+  }
+  catch {
+    return existsSync(cwd) ? realpathSync(cwd) : cwd
+  }
+}
+
+/** The real path of a file, written or not (`/private/var` for `/var` on macOS) */
+function realPath(file) {
+  if (existsSync(file))
+    return realpathSync(file)
+
+  const parent = dirname(file)
+
+  return parent === file ? file : join(realPath(parent), basename(file))
+}
+
+function isInside(file, root) {
+  const path = relative(root, realPath(file))
+
+  return path !== '' && path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
+}
+
+function isReviewable(file, cwd, root) {
+  return REVIEWABLE.test(file) && !IGNORED.test(`/${relative(cwd, file)}`) && isInside(file, root)
 }
 
 /** Files created or modified in the git repository of the session (staged, unstaged and untracked) */
@@ -87,7 +114,8 @@ if (isStop && stopHookActive)
 const files = isStop
   ? changedFiles(cwd)
   : editedFiles(toolInput).map(file => resolve(cwd, file))
-const mazUi = files.filter(file => isReviewable(file, cwd)).map(file => findUp(dirname(file), MAZ_UI)).find(Boolean)
+const root = projectRoot(cwd)
+const mazUi = files.filter(file => isReviewable(file, cwd, root)).map(file => findUp(dirname(file), MAZ_UI)).find(Boolean)
 
 if (!mazUi)
   process.exit(0)

@@ -192,3 +192,29 @@ describe('given a pnpm monorepo whose session starts at the root', () => {
     })
   })
 })
+
+describe('given a session in a git repository', () => {
+  describe('when the agent edits a file of another project', () => {
+    it('then the file is not reviewed', async () => {
+      const cwd = createRepository()
+      const other = createRepository()
+      writeFile(other, 'src/Page.vue', NATIVE_BUTTON)
+
+      const message = await review({ hook_event_name: 'PostToolUse', tool_input: { file_path: join(other, 'src/Page.vue') } }, cwd)
+
+      expect(message).toBeUndefined()
+    })
+  })
+
+  describe('when the session starts in a folder of the repository and the agent edits a file of another folder', () => {
+    it('then the file is reviewed', async () => {
+      const cwd = createRepository()
+      writeFile(cwd, 'apps/web/README.md', '# web')
+      writeFile(cwd, 'src/Page.vue', NATIVE_BUTTON)
+
+      const message = await review({ hook_event_name: 'PostToolUse', tool_input: { file_path: join(cwd, 'src/Page.vue') } }, join(cwd, 'apps/web'))
+
+      expect(message).toContain('src/Page.vue')
+    })
+  })
+})
