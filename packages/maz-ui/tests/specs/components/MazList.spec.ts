@@ -319,6 +319,18 @@ describe('given MazListItem component', () => {
       })
     })
 
+    describe('when it is rendered open without content-class', () => {
+      it('then the content keeps its default padding', async () => {
+        const wrapper = mount(MazListItem, {
+          props: { title: 'Repo', collapsible: true, open: true },
+          slots: { default: () => 'Opened' },
+        })
+        await vi.dynamicImportSettled()
+
+        expect(wrapper.find('.m-list-item__content').classes()).toEqual(expect.arrayContaining(['maz:px-3', 'maz:pt-1', 'maz:pb-3']))
+      })
+    })
+
     describe('when the row is lazy', () => {
       it('then the content is rendered at the first opening and kept after the closing', async () => {
         const wrapper = mount(MazListItem, {

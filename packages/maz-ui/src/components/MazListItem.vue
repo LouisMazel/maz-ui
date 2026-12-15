@@ -97,7 +97,7 @@ const {
   active = false,
   disabled = false,
   size,
-  contentClass,
+  contentClass = undefined,
   lazy = false,
   wrap = false,
 } = defineProps<MazListItemProps>()
