@@ -225,7 +225,7 @@ A finger or a pen swipes from anywhere, except in a content that can still scrol
 
 ## Motion
 
-The drawer slides in from its side and out faster, with the motion tokens of the theme. Released after a swipe, it springs back with `--maz-easing-spring`. Only `transform` and `translate` move. Under reduced motion, the springs are instant. See [Motion](./../guide/motion.md).
+The drawer slides in from its side and back out to it, as long, with the motion tokens of the theme: it stays opaque, only the veil fades. Released after a swipe, it springs back with `--maz-easing-spring`. Only `transform` and `translate` move. Under reduced motion, the springs are instant. See [Motion](./../guide/motion.md).
 
 ## Accessibility
 

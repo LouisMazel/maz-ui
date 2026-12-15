@@ -118,7 +118,7 @@ describe('given MazDrawer component', () => {
       })
 
       const backdrop = wrapper.findComponent({ name: 'MazBackdrop' })
-      expect(backdrop.props('backdropClass')).toEqual(['m-drawer', 'custom-backdrop'])
+      expect(backdrop.props('backdropClass')).toEqual(['m-drawer', 'custom-backdrop', { '--released': false }])
     })
   })
 

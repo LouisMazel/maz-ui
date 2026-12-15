@@ -566,7 +566,7 @@ function openProductOptions() {
 
 ## Motion
 
-The sheet rests and springs back with `--maz-easing-spring` over `--maz-motion-slow`, and follows your pointer without any delay while you drag. Only `transform` moves. Under reduced motion, the springs become instant, the page does not scale, and the drag still follows the pointer. See [Motion](./../guide/motion.md).
+The sheet slides in and back out over `--maz-motion-slow`, opaque all the way, while the veil fades. It rests and springs back with `--maz-easing-spring`, and follows your pointer without any delay while you drag. Only `transform` moves. Under reduced motion, the springs become instant, the page does not scale, and the drag still follows the pointer. See [Motion](./../guide/motion.md).
 
 ## Accessibility
 
