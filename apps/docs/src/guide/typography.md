@@ -166,7 +166,7 @@ The level is visual, the tag stays semantic: `<h2 class="text-title-3">` is fine
 
 ## Customize the scale
 
-In a [preset](./../ecosystem/themes.md#typography), set the levels in the `typography` block: `font`, `size`, `weight`, `leading`, `tracking` (and `color` for `caption`). A key you leave out keeps the value of the base preset.
+In a [preset](./../ecosystem/themes.md#typography), set the levels in the `typography` block: `font`, `size`, `weight`, `leading`, `tracking`, `style` (`italic`) (and `color` for `caption`). A key you leave out keeps the value of the base preset.
 
 ```ts
 import { definePreset } from '@maz-ui/themes'

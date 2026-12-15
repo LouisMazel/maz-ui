@@ -38,7 +38,7 @@ const CSS_VARIABLES: string[][] = [
   ['`--maz-space`', 'Spacing unit: `calc(var(--maz-space) * 4)`'],
   ['`--maz-base-font-size`, `--maz-border-width`', 'Root font size, default border width'],
   ['`--maz-font-family`, `--maz-font-display-stack`, `--maz-font-mono-stack`', 'Font stacks'],
-  ['`--maz-typography-<level>-{font,size,weight,leading,tracking}`', 'Type scale levels set by the preset (see Type scale)'],
+  ['`--maz-typography-<level>-{font,size,weight,leading,tracking,style}`', 'Type scale levels set by the preset (see Type scale)'],
   ['`--maz-motion-{fast,normal,slow}`, `--maz-easing-{out,in,in-out}`', 'Durations and easings'],
   ['`--maz-disabled-opacity`, `--maz-disabled-cursor`', 'Disabled look'],
   ['`--maz-btn-font-weight`, `--maz-input-top-label-font-weight`, `--maz-dialog-max-width`, `--maz-dialog-min-width`', 'Component tokens of the preset'],
@@ -234,7 +234,7 @@ ${table([
 
 - Sizes are in \`rem\`: they follow the \`base-font-size\` of the preset. \`text-display\` is fluid.
 - Responsive: \`text-title-2 lap-s:text-title-1\`. Numbers in tables and counters: add \`tabular-nums\`.
-- The preset sets the levels with its \`typography\` block (\`typography: { 'title-1': { size: '2.25rem', weight: '800' } }\`, keys \`font\`, \`size\`, \`weight\`, \`leading\`, \`tracking\`, and \`color\` for \`caption\`), or in CSS with \`--maz-typography-<level>-<key>\`.
+- The preset sets the levels with its \`typography\` block (\`typography: { 'title-1': { size: '2.25rem', weight: '800' } }\`, keys \`font\`, \`size\`, \`weight\`, \`leading\`, \`tracking\`, \`style\` (\`italic\`), and \`color\` for \`caption\`), or in CSS with \`--maz-typography-<level>-<key>\`.
 - The components of maz-ui use these levels (dialog, drawer and card titles in \`title-3\`, hints in \`body-sm\`, tabs and list items in \`label\`...): the \`typography\` block of the preset restyles them too.
 ${typeStyles.length > 0
   ? `- \`type-<level>\` (${typeStyles.map(utility => `\`${utility.name}\``).join(', ')}) applies a level without its font size, for text sized elsewhere (a \`size\` prop, \`text-sm\`): \`type-label text-sm\`.`
