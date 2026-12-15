@@ -1231,7 +1231,7 @@ describe('given a preset typography', () => {
     const css = generateCSS({
       ...mazUi,
       typography: {
-        'title-1': { size: '2.5rem', weight: '800', leading: '' },
+        'title-1': { size: '2.5rem', weight: '800', leading: '', style: 'italic' },
         'caption': { color: 'var(--maz-foreground)' },
         'body': undefined,
       },
@@ -1245,6 +1245,7 @@ describe('given a preset typography', () => {
     it('then emits one variable per level and key that is set', () => {
       expect(css).toContain('--maz-typography-title-1-size: 2.5rem;')
       expect(css).toContain('--maz-typography-title-1-weight: 800;')
+      expect(css).toContain('--maz-typography-title-1-style: italic;')
       expect(css).toContain('--maz-typography-caption-color: var(--maz-foreground);')
       expect(css).not.toContain('--maz-typography-title-1-leading')
       expect(css).not.toContain('--maz-typography-body-')
