@@ -1029,6 +1029,18 @@ describe('given the type-scale rule', () => {
     })
   })
 
+  describe('when a heading combines what a level of the type scale sets', () => {
+    it('then it is a warning with the level', () => {
+      const findings = review(template('<h2 class="text-lg font-bold">a</h2><p class="text-lg font-bold">b</p>'))
+
+      expect(findings.map(finding => [finding.severity, finding.message])).toEqual([
+        ['warning', '`text-lg font-bold` is a level of the maz-ui type scale (on a `<h2>`).'],
+        ['info', '`text-lg font-bold` is a level of the maz-ui type scale.'],
+      ])
+      expect(findings[0].suggestion).toContain('`text-title-4`')
+    })
+  })
+
   describe('when the class list already uses a level, or only part of a combination', () => {
     it('then nothing is reported', () => {
       expect(rulesOf(template('<p class="text-caption text-xs text-muted">a</p><p class="text-xs">b</p><p class="tab-m:text-2xl font-bold">c</p>'))).toEqual([])

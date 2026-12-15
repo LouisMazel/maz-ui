@@ -803,7 +803,7 @@ function checkNativeElement(element: ElementNode, context: ReviewContext): void 
 function checkClassBindings(element: ElementNode, source: string, context: ReviewContext, inherited?: Background): void {
   for (const prop of element.props) {
     if (prop.type === NodeTypes.ATTRIBUTE && prop.name === 'class' && prop.value) {
-      checkClassList(prop.value.content, valueOffset(prop, source), context, inherited)
+      checkClassList(prop.value.content, valueOffset(prop, source), context, inherited, element.tag)
     }
     else if (prop.type === NodeTypes.ATTRIBUTE && prop.name === 'style' && prop.value) {
       checkStyleDeclarations(prop.value.content, valueOffset(prop, source), context)
