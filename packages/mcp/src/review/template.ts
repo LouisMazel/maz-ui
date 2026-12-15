@@ -818,6 +818,51 @@ function checkClassBindings(element: ElementNode, source: string, context: Revie
   }
 }
 
+/** A spacing step of Tailwind (`size-5`, `w-4.5`) as its font size class when there is one (1rem = step 4) */
+const ICON_TEXT_SIZES: Record<string, string> = {
+  3: 'text-xs',
+  3.5: 'text-sm',
+  4: 'text-base',
+  4.5: 'text-lg',
+  5: 'text-xl',
+  6: 'text-2xl',
+  9: 'text-4xl',
+  12: 'text-5xl',
+}
+
+/** `size-*`, `w-*` and `h-*` (with variants) on a MazIcon: they size its box, the SVG keeps `1em` */
+const ICON_SIZE_CLASS = /(?<![\w-])((?:[\w-]+:)*)(size|w|h)-(\d+(?:\.\d+)?|\[[^\]\s]+\])(?![\w.-])/g
+
+function reportIconSizeClasses(text: string, offset: number, context: ReviewContext): void {
+  for (const match of text.matchAll(ICON_SIZE_CLASS)) {
+    const [token, variants, , step] = match
+    const textSize = ICON_TEXT_SIZES[step]
+
+    context.report({
+      rule: 'icon-size-class',
+      severity: 'warning',
+      message: `\`${token}\` has no effect on MazIcon: it sizes its box, the SVG keeps \`1em\` of the font size.`,
+      suggestion: textSize
+        ? `Use \`${variants}${textSize}\`, or the \`size\` prop (\`size="md"\`, \`size="1.25rem"\`).`
+        : 'Use a text size class (`text-xl`) or the `size` prop (a predefined size `xs` to `xl`, or any CSS length: `size="1.25rem"`).',
+    }, offset + (match.index ?? 0))
+  }
+}
+
+function checkIconSizeClasses(element: ElementNode, source: string, context: ReviewContext): void {
+  for (const prop of element.props) {
+    if (prop.type === NodeTypes.ATTRIBUTE && prop.name === 'class' && prop.value) {
+      reportIconSizeClasses(prop.value.content, valueOffset(prop, source), context)
+    }
+    else if (prop.type === NodeTypes.DIRECTIVE && prop.name === 'bind' && directiveArg(prop) === 'class') {
+      const expression = directiveExpression(prop)
+
+      if (expression)
+        reportIconSizeClasses(expression.content, expression.offset, context)
+    }
+  }
+}
+
 const ICON_PROPS = new Set([
   'icon',
   'start-icon',
@@ -863,6 +908,9 @@ function checkIconButtonLabel(element: ElementNode, context: ReviewContext): voi
 const TABLE_PARTS = new Set(['MazTableRow', 'MazTableCell', 'MazTableTitle'])
 
 function checkMazTag(element: ElementNode, mazName: string, source: string, context: ReviewContext, ancestry: Ancestry): void {
+  if (mazName === 'MazIcon')
+    checkIconSizeClasses(element, source, context)
+
   const component = context.knowledge.componentsByName.get(mazName)
 
   if (component) {

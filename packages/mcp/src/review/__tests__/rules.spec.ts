@@ -1047,6 +1047,28 @@ describe('given the type-scale rule', () => {
   })
 })
 
+describe('given the icon-size-class rule', () => {
+  describe('when a MazIcon is sized with size, w or h classes', () => {
+    it('then it reports each one with the text class or the size prop', () => {
+      const findings = review(template('<MazIcon icon="check" class="size-5 text-primary" /><MazIcon icon="x-mark" :class="big ? \'md:size-6\' : \'w-3\'" />'))
+        .filter(finding => finding.rule === 'icon-size-class')
+
+      expect(findings).toHaveLength(3)
+      expect(findings[0].suggestion).toContain('`text-xl`')
+      expect(findings[1].suggestion).toContain('`md:text-2xl`')
+      expect(findings[2].suggestion).toContain('`size` prop')
+    })
+  })
+
+  describe('when a MazIcon is sized with a text class or the size prop', () => {
+    it('then it reports nothing', () => {
+      const findings = review(template('<MazIcon icon="check" class="text-xl" /><MazIcon icon="check" size="md" /><div class="size-5" />'))
+
+      expect(findings.filter(finding => finding.rule === 'icon-size-class')).toHaveLength(0)
+    })
+  })
+})
+
 describe('given the arbitrary-font-size rule', () => {
   describe('when a class hard-codes a font size', () => {
     it('then it reports it with the type scale', () => {
