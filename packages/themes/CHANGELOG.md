@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.9 (2026-12-15)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.8...v5.9.0-beta.9)
+
+### 🚀 Features
+
+- **themes:** Feedbacks of Throw and exit of the sliding panels ([#1797](https://github.com/LouisMazel/maz-ui/pull/1797))
+
+  The `typography` block of a preset takes a `style` per level (`'title-1': { style: 'italic' }`), written as `--maz-typography-<level>-style`.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.8 (2026-12-14)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.7...v5.9.0-beta.8)

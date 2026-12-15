@@ -1,5 +1,25 @@
 # Change Log
 
+## @maz-ui/eslint-config@5.6.1-beta.2 (2026-12-15)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/eslint-config@5.6.1-beta.1...@maz-ui/eslint-config@5.6.1-beta.2)
+
+### 📦 Build
+
+- **deps:** Update 22 dependencies (patch and minor) ([#1794](https://github.com/LouisMazel/maz-ui/pull/1794))
+
+  - @tanstack/vue-virtual ^3.13.58 -> ^3.13.60
+  - chart.js ^4.6.2 -> ^4.6.3
+  - eslint-plugin-better-tailwindcss ^4.11.0 -> ^4.12.0
+  - marked ^18.4.0 -> ^18.4.1
+  - shiki ^4.6.0 -> ^4.6.1
+  - vue-component-meta 3.4.0 -> 3.4.1
+  - vue-router ^5.6.1 -> ^5.7.1
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/eslint-config@5.6.1-beta.1 (2026-12-08)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/eslint-config@5.6.1-beta.0...@maz-ui/eslint-config@5.6.1-beta.1)
