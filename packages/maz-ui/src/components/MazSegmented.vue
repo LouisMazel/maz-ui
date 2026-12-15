@@ -376,7 +376,7 @@ function iconProps(icon: MazIconLike) {
       v-tooltip="option.tooltip"
       type="button"
       :role="multiple ? undefined : 'radio'"
-      class="m-segmented__segment maz:inline-flex maz:min-w-0 maz:flex-center maz:gap-1.5 maz:border-none maz:bg-transparent maz:type-label maz:whitespace-nowrap maz:focus-ring"
+      class="m-segmented__segment maz:inline-flex maz:min-w-0 maz:flex-center maz:gap-1.5 maz:border-none maz:bg-transparent maz:type-label maz:font-(--maz-btn-font-weight,500) maz:whitespace-nowrap maz:focus-ring"
       :class="[
         SIZE_CLASS[size],
         ROUNDED_CLASS[roundedSize],

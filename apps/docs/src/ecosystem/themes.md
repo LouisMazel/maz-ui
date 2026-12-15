@@ -1565,7 +1565,7 @@ Per-component knobs under `components.<key>`. All optional — omit to fall back
 
 | Preset key | CSS variable | Notes |
 | --- | --- | --- |
-| `btn.font-weight` | `--maz-btn-font-weight` | Font-weight on `.m-btn`. Defaults to `'500'`. |
+| `btn.font-weight` | `--maz-btn-font-weight` | Font-weight of `MazBtn` and of the segments of `MazSegmented`. Defaults to `'500'`. |
 | `container.bg.light` / `.dark` | `--maz-container-bg` (per mode) | Background of `Card`, `Container`, `Dialog`, `Popover`, `Drawer`, … Defaults to `var(--maz-surface)`. Bridged to `--color-container`. |
 | `input.bg.light` / `.dark` | `--maz-input-bg` (per mode) | Background of `Input`, `Textarea`, `Select`, `Checkbox`, … Defaults to `var(--maz-surface)` light, `var(--maz-surface-400)` dark. Bridged to `--color-input`. |
 | `glass.bg.light` / `.dark` | `--maz-glass-bg` (per mode) | Translucent material of floating surfaces. Defaults to the container background at 72% opacity. Bridged to `--color-glass` (`bg-glass`). See [Glass material](#glass-material). |
