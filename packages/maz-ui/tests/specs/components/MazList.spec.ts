@@ -39,6 +39,7 @@ describe('given MazList component', () => {
       const title = wrapper.find('.m-list__title')
 
       expect(title.text()).toBe('Advisories')
+      expect(title.classes()).toContain('maz:text-title-4')
       expect(wrapper.find('.m-list__items').attributes('aria-labelledby')).toBe(title.attributes('id'))
       expect(wrapper.find('.m-list__footer').text()).toBe('3 in total')
     })

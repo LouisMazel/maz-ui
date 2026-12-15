@@ -192,6 +192,7 @@ The [theme editor](./../theme-editor.md) has a **Type** panel to edit every leve
 The components follow the scale, so a preset change restyles them:
 
 - `MazDialog`, `MazDrawer`, `MazBottomSheet` and `MazCard` titles: `text-title-3`.
+- `MazList` title: `text-title-4`.
 - Hints and helper texts of the form fields: `text-body-sm`.
 - Tabs, list items, toasts and segmented controls: `type-label`.
 - `MazSidebarGroup` label: `text-overline`.
