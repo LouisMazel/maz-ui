@@ -53,7 +53,7 @@ export function getScaleBackgroundRatio(viewportWidth: number) {
 }
 
 const ENTER_TRANSITION = 'transform calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out)'
-const EXIT_TRANSITION = 'transform calc(var(--maz-motion-slow, 300ms) * 0.7 * var(--maz-motion-scale, 1)) var(--maz-easing-in, ease-in)'
+const EXIT_TRANSITION = 'transform calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1)) var(--maz-easing-in-out, ease-in-out)'
 
 export interface UseScaleBackgroundOptions {
   /** Whether the page is scaled (the sheet is open and the option is on) */

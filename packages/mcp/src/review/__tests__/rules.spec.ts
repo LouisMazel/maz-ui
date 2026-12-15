@@ -1029,6 +1029,18 @@ describe('given the type-scale rule', () => {
     })
   })
 
+  describe('when a heading combines what a level of the type scale sets', () => {
+    it('then it is a warning with the level', () => {
+      const findings = review(template('<h2 class="text-lg font-bold">a</h2><p class="text-lg font-bold">b</p>'))
+
+      expect(findings.map(finding => [finding.severity, finding.message])).toEqual([
+        ['warning', '`text-lg font-bold` is a level of the maz-ui type scale (on a `<h2>`).'],
+        ['info', '`text-lg font-bold` is a level of the maz-ui type scale.'],
+      ])
+      expect(findings[0].suggestion).toContain('`text-title-4`')
+    })
+  })
+
   describe('when the class list already uses a level, or only part of a combination', () => {
     it('then nothing is reported', () => {
       expect(rulesOf(template('<p class="text-caption text-xs text-muted">a</p><p class="text-xs">b</p><p class="tab-m:text-2xl font-bold">c</p>'))).toEqual([])
@@ -1043,6 +1055,28 @@ describe('given the type-scale rule', () => {
       })
 
       expect(findings).toEqual([])
+    })
+  })
+})
+
+describe('given the icon-size-class rule', () => {
+  describe('when a MazIcon is sized with size, w or h classes', () => {
+    it('then it reports each one with the text class or the size prop', () => {
+      const findings = review(template('<MazIcon icon="check" class="size-5 text-primary" /><MazIcon icon="x-mark" :class="big ? \'md:size-6\' : \'w-3\'" />'))
+        .filter(finding => finding.rule === 'icon-size-class')
+
+      expect(findings).toHaveLength(3)
+      expect(findings[0].suggestion).toContain('`text-xl`')
+      expect(findings[1].suggestion).toContain('`md:text-2xl`')
+      expect(findings[2].suggestion).toContain('`size` prop')
+    })
+  })
+
+  describe('when a MazIcon is sized with a text class or the size prop', () => {
+    it('then it reports nothing', () => {
+      const findings = review(template('<MazIcon icon="check" class="text-xl" /><MazIcon icon="check" size="md" /><div class="size-5" />'))
+
+      expect(findings.filter(finding => finding.rule === 'icon-size-class')).toHaveLength(0)
     })
   })
 })

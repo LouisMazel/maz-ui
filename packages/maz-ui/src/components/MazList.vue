@@ -110,7 +110,7 @@ const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, sm: 'maz:rounded-sm' }
       v-if="hasHeader"
       class="m-list__header maz:flex maz:items-baseline maz:gap-3 maz:px-1 maz:pt-1"
     >
-      <div v-if="hasTitle" :id="titleId" class="m-list__title maz:min-w-0 maz:flex-1 maz:truncate maz:text-label maz:text-foreground">
+      <div v-if="hasTitle" :id="titleId" class="m-list__title maz:min-w-0 maz:flex-1 maz:truncate maz:text-title-4 maz:text-foreground">
         <!-- @slot header - Replace the title above the block -->
         <slot name="header">
           {{ title }}

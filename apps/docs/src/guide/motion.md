@@ -23,7 +23,7 @@ Maz-UI moves with a few motifs, the same everywhere:
 - **Reveal on scroll**: a block, its lines or its words appear when they enter the screen ([vReveal](./../directives/reveal.md)).
 - **Press feedback**: an element sinks a little while pressed (the [`press` utility](./tailwind.md#focus-and-press)).
 
-Motion stays short (100 to 250 ms), exits are faster than entrances, and only `transform` and `opacity` move: no layout shift.
+Motion stays short (100 to 250 ms), exits are faster than entrances (except a panel that goes back where it came from, a sheet, a drawer or a dialog into its origin: it is as long, so the whole way is seen), and only `transform` and `opacity` move: no layout shift.
 
 ## Tokens
 

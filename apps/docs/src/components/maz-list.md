@@ -1031,7 +1031,7 @@ const clicked = ref('none')
 - The `start-actions` and `actions` slots are rendered **next to** the clickable area, not inside it, so a checkbox, a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
 - The `start` and `end` slots are inside the clickable area: put only text, badges and icons there, never a checkbox, a button or a link.
 - Everything stays reachable with the keyboard (`Tab`, `Enter` and `Space`), and the chevron rotation respects `prefers-reduced-motion`.
-- Do not rely on the color alone to show the `active` row: add `aria-current="page"` on navigation links when the router does not do it for you.
+- The `active` row is not shown by its color alone: a button or a static row gets `aria-current="true"`, an `href` link `aria-current="page"`. A `to` link gets the `aria-current` of its router.
 
 <script lang="ts" setup>
 import { MazArchiveBoxArrowDown } from '@maz-ui/icons/static/MazArchiveBoxArrowDown'

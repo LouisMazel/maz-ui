@@ -862,7 +862,7 @@ Both values are in `rem`, so they scale with the preset's `base-font-size`. Bund
 
 ### Typography
 
-`typography` sets the levels of the type scale, the `text-display`, `text-title-1`... `text-caption` utilities of `maz-ui/tailwindcss/utilities.css` (see [Type scale](./../guide/typography.md#type-scale)). Each level takes `font`, `size`, `weight`, `leading` and `tracking` (and `color` for `caption`); a key you leave out keeps the default of maz-ui.
+`typography` sets the levels of the type scale, the `text-display`, `text-title-1`... `text-caption` utilities of `maz-ui/tailwindcss/utilities.css` (see [Type scale](./../guide/typography.md#type-scale)). Each level takes `font`, `size`, `weight`, `leading`, `tracking` and `style` (and `color` for `caption`); a key you leave out keeps the default of maz-ui.
 
 ```typescript
 const brandTheme = definePreset({
@@ -1565,7 +1565,7 @@ Per-component knobs under `components.<key>`. All optional — omit to fall back
 
 | Preset key | CSS variable | Notes |
 | --- | --- | --- |
-| `btn.font-weight` | `--maz-btn-font-weight` | Font-weight on `.m-btn`. Defaults to `'500'`. |
+| `btn.font-weight` | `--maz-btn-font-weight` | Font-weight of `MazBtn` and of the segments of `MazSegmented`. Defaults to `'500'`. |
 | `container.bg.light` / `.dark` | `--maz-container-bg` (per mode) | Background of `Card`, `Container`, `Dialog`, `Popover`, `Drawer`, … Defaults to `var(--maz-surface)`. Bridged to `--color-container`. |
 | `input.bg.light` / `.dark` | `--maz-input-bg` (per mode) | Background of `Input`, `Textarea`, `Select`, `Checkbox`, … Defaults to `var(--maz-surface)` light, `var(--maz-surface-400)` dark. Bridged to `--color-input`. |
 | `glass.bg.light` / `.dark` | `--maz-glass-bg` (per mode) | Translucent material of floating surfaces. Defaults to the container background at 72% opacity. Bridged to `--color-glass` (`bg-glass`). See [Glass material](#glass-material). |
@@ -1589,6 +1589,7 @@ Levels of the type scale under `typography.<level>`. All optional: a missing key
 | `<level>.weight` | `--maz-typography-<level>-weight` | Font weight. |
 | `<level>.leading` | `--maz-typography-<level>-leading` | Line height. |
 | `<level>.tracking` | `--maz-typography-<level>-tracking` | Letter spacing. |
+| `<level>.style` | `--maz-typography-<level>-style` | Font style (`italic`). Left out, the text keeps the style of its element. |
 | `caption.color` | `--maz-typography-caption-color` | Defaults to `var(--maz-muted)`. |
 
 ### Sample output

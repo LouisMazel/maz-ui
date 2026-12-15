@@ -262,6 +262,23 @@ describe('given the review hook of the plugin', () => {
     })
   })
 
+  describe('when the agent edits a file of another project', () => {
+    it('then nothing is spawned', () => {
+      createMonorepo()
+      const other = mkdtempSync(join(tmpdir(), 'maz-ui-plugin-hooks-other-'))
+      mkdirSync(join(other, 'node_modules/maz-ui'), { recursive: true })
+      writeFileSync(join(other, 'node_modules/maz-ui/package.json'), JSON.stringify({ name: 'maz-ui', version: '5.9.0' }))
+      mkdirSync(join(other, 'node_modules/@maz-ui/mcp/bin'), { recursive: true })
+      writeFileSync(join(other, 'node_modules/@maz-ui/mcp/bin/maz-ui-mcp.mjs'), FAKE_MCP_BIN)
+      writeFileSync(join(other, 'App.vue'), '<template />')
+
+      const { status } = runHook('review.mjs', { hook_event_name: 'PostToolUse', tool_input: { file_path: join(other, 'App.vue') } })
+      rmSync(other, { recursive: true, force: true })
+
+      expect(status).toBe(0)
+    })
+  })
+
   describe('when the session is not in a git repository', () => {
     it('then a stop reviews nothing', () => {
       installMazUi('.')

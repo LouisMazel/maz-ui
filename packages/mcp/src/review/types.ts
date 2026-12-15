@@ -35,6 +35,7 @@ export type RuleId
     | 'pale-brand-color'
     | 'type-scale'
     | 'arbitrary-font-size'
+    | 'icon-size-class'
     | 'multiple-primary-actions'
     | 'raw-icon-tag'
     | 'missing-required-prop'

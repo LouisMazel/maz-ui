@@ -5,7 +5,7 @@ import type { Finding, Framework } from './types.ts'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { createContext } from '../context.ts'
 import { dependsOnPackages, isIgnoredPath, REVIEWABLE_EXTENSIONS, reviewFiles } from './files.ts'
 import { formatFindings } from './index.ts'
@@ -83,6 +83,23 @@ async function reviewByProject(files: string[], { knowledge, knowledgeFor, cwd, 
   })))
 
   return reviews.flatMap(review => review.reviews)
+}
+
+/** The git repository of the session, else its folder: a file edited outside of it belongs to another project */
+function projectRoot(directory: string): string {
+  try {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- the git of the user, run in its own project
+    return realpathSync(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())
+  }
+  catch {
+    return directory
+  }
+}
+
+function isInside(file: string, root: string): boolean {
+  const path = relative(root, file)
+
+  return path !== '' && path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
 }
 
 function isReviewable(file: string, directory: string): boolean {
@@ -190,9 +207,10 @@ export interface ReviewEditsInput {
 export async function reviewEdits({ files: edited, final = false, sessionId }: ReviewEditsInput, options: HookReviewOptions): Promise<string | undefined> {
   // git gives the real paths (`/private/var` on macOS): the findings of an edit and of a stop share their keys
   const directory = realpathSync(options.cwd)
+  const root = projectRoot(directory)
   const files = (edited ?? (final
     ? changedFiles(directory)
-    : [])).map(file => resolve(directory, file)).filter(path => existsSync(path) && isReviewable(path, directory)).map(path => realpathSync(path)).slice(0, MAX_STOP_FILES)
+    : [])).map(file => resolve(directory, file)).filter(path => existsSync(path) && isReviewable(path, directory)).map(path => realpathSync(path)).filter(path => isInside(path, root)).slice(0, MAX_STOP_FILES)
 
   if (files.length === 0)
     return undefined

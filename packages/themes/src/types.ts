@@ -333,6 +333,8 @@ export interface TypographyLevelTokens {
   leading?: string
   /** Letter spacing, e.g. `'-0.01em'` */
   tracking?: string
+  /** Font style, e.g. `'italic'`. Left out, the text keeps the style of its element (`<em>` stays italic) */
+  style?: string
   /** Text color, only used by `caption` (muted by default) */
   color?: CSSColor
 }

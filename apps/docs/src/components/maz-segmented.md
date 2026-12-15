@@ -144,7 +144,7 @@ Available colors: `primary`, `secondary`, `accent`, `info`, `success`, `warning`
   </template>
 </ComponentDemo>
 
-Each size has the height of the `MazBtn` of the same size, so a segmented control and buttons line up in a toolbar.
+Each size has the height of the `MazBtn` of the same size, and the segments take the font weight of the buttons (`btn.font-weight` of the theme), so a segmented control and buttons line up in a toolbar.
 
 ## Rounded size
 

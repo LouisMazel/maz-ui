@@ -346,6 +346,9 @@ watch(
 /**
  * MazDialog and MazBottomSheet render their own `role="dialog"` element
  */
+/** A panel that slides from an edge (drawers, bottom sheet): only the veil fades */
+const slides = computed(() => /^(?:bottom-sheet|drawer)-anim/.test(transitionName))
+
 const hasOwnDialogRole = computed(() => variant !== 'dialog' && variant !== 'bottom-sheet')
 
 const JUSTIFY_CLASS = {
@@ -399,6 +402,8 @@ defineExpose({
     <Transition
       appear
       :name="transitionName"
+      :enter-from-class="`${transitionName}-enter-from --off`"
+      :leave-to-class="`${transitionName}-leave-to --off`"
       v-bind="transitionHooks"
       @after-enter="onBackdropAnimationEnter"
       @after-leave="onBackdropAnimationLeave"
@@ -406,9 +411,9 @@ defineExpose({
       <div
         v-if="present"
         ref="backdrop"
-        class="m-backdrop --present m-reset-css maz:fixed maz:inset-0 maz:z-default-backdrop maz:bg-overlay/25 maz:backdrop-blur-sm maz:[&.--grow:is(.modal-anim-enter-from,.modal-anim-leave-to)]:bg-transparent maz:[&.--grow:is(.modal-anim-enter-from,.modal-anim-leave-to)]:backdrop-blur-[0rem]"
+        class="m-backdrop --present m-reset-css maz:fixed maz:inset-0 maz:z-default-backdrop maz:bg-overlay/25 maz:backdrop-blur-sm maz:[&.--off:is(.--grow,.--slide)]:bg-transparent maz:[&.--off:is(.--grow,.--slide)]:backdrop-blur-[0rem]"
         v-bind="$attrs"
-        :class="[backdropClass, variant && `--variant-${variant}`, { '--persistent': persistent }]"
+        :class="[backdropClass, variant && `--variant-${variant}`, { '--persistent': persistent, '--slide': slides }]"
       >
         <div
           :role="hasOwnDialogRole ? 'dialog' : undefined"
@@ -465,49 +470,58 @@ html.--backdrop-present {
   --m-backdrop-fade-out: calc(var(--maz-motion-normal, 200ms) * 0.7 * var(--maz-motion-scale, 1));
   --m-backdrop-panel-in: calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1));
   --m-backdrop-panel-out: calc(var(--maz-motion-slow, 300ms) * 0.7 * var(--maz-motion-scale, 1));
+  --m-backdrop-slide-out-easing: var(--maz-easing-in-out, ease-in-out);
+
+  &.--released {
+    --m-backdrop-slide-out-easing: var(--maz-easing-out, ease-out);
+  }
 
   transition-behavior: allow-discrete;
 
   /*
-   * Fade of the backdrop (the panels move with their own transition below)
+   * Fade of the backdrop and of its panel (the dialog scales with its own transition below)
    */
   &.backdrop-anim-enter-active,
-  &.bottom-sheet-anim-enter-active,
-  &.modal-anim-enter-active,
-  &.drawer-anim-top-enter-active,
-  &.drawer-anim-bottom-enter-active,
-  &.drawer-anim-start-enter-active,
-  &.drawer-anim-end-enter-active {
+  &.modal-anim-enter-active {
     transition: opacity var(--m-backdrop-fade-in) var(--maz-easing-out, ease-out);
     transition-behavior: allow-discrete;
   }
 
   &.backdrop-anim-leave-active,
-  &.bottom-sheet-anim-leave-active,
-  &.modal-anim-leave-active,
-  &.drawer-anim-top-leave-active,
-  &.drawer-anim-bottom-leave-active,
-  &.drawer-anim-start-leave-active,
-  &.drawer-anim-end-leave-active {
+  &.modal-anim-leave-active {
     transition: opacity var(--m-backdrop-fade-out) var(--maz-easing-in, ease-in);
     transition-behavior: allow-discrete;
   }
 
   &.backdrop-anim-enter-from,
   &.backdrop-anim-leave-to,
-  &.bottom-sheet-anim-enter-from,
-  &.bottom-sheet-anim-leave-to,
   &.modal-anim-enter-from,
-  &.modal-anim-leave-to,
-  &.drawer-anim-top-enter-from,
-  &.drawer-anim-top-leave-to,
-  &.drawer-anim-bottom-enter-from,
-  &.drawer-anim-bottom-leave-to,
-  &.drawer-anim-start-enter-from,
-  &.drawer-anim-start-leave-to,
-  &.drawer-anim-end-enter-from,
-  &.drawer-anim-end-leave-to {
+  &.modal-anim-leave-to {
     opacity: 0;
+  }
+
+  /*
+   * A panel that slides from an edge (bottom sheet, drawers): only the veil fades, along with the panel, that stays
+   * visible all the way in and out
+   */
+  &.bottom-sheet-anim-enter-active,
+  &.drawer-anim-top-enter-active,
+  &.drawer-anim-bottom-enter-active,
+  &.drawer-anim-start-enter-active,
+  &.drawer-anim-end-enter-active {
+    transition:
+      background-color var(--m-backdrop-panel-in) var(--maz-easing-out, ease-out),
+      backdrop-filter var(--m-backdrop-panel-in) var(--maz-easing-out, ease-out);
+  }
+
+  &.bottom-sheet-anim-leave-active,
+  &.drawer-anim-top-leave-active,
+  &.drawer-anim-bottom-leave-active,
+  &.drawer-anim-start-leave-active,
+  &.drawer-anim-end-leave-active {
+    transition:
+      background-color var(--m-backdrop-panel-in) var(--m-backdrop-slide-out-easing),
+      backdrop-filter var(--m-backdrop-panel-in) var(--m-backdrop-slide-out-easing);
   }
 
   /*
@@ -543,13 +557,18 @@ html.--backdrop-present {
     transition-behavior: allow-discrete;
   }
 
+  &.modal-anim-leave-active:not(.--grow) .m-backdrop-content > * {
+    transition: transform var(--m-backdrop-panel-out) var(--maz-easing-in, ease-in);
+    transition-behavior: allow-discrete;
+  }
+
+  /* Back to its edge as long as it came, the whole way seen (with the momentum of the finger after a swipe) */
   &.bottom-sheet-anim-leave-active .m-backdrop-content > *,
-  &.modal-anim-leave-active:not(.--grow) .m-backdrop-content > *,
   &.drawer-anim-top-leave-active .m-backdrop-content > *,
   &.drawer-anim-bottom-leave-active .m-backdrop-content > *,
   &.drawer-anim-start-leave-active .m-backdrop-content > *,
   &.drawer-anim-end-leave-active .m-backdrop-content > * {
-    transition: transform var(--m-backdrop-panel-out) var(--maz-easing-in, ease-in);
+    transition: transform var(--m-backdrop-panel-in) var(--m-backdrop-slide-out-easing);
     transition-behavior: allow-discrete;
   }
 

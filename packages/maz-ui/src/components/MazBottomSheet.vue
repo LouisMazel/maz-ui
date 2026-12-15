@@ -148,6 +148,8 @@ const closeSheet = () => backdrop.value?.close?.()
 
 const sheetEl = ref<HTMLElement>()
 const position = ref(0)
+/** Closed by a swipe: it leaves with the momentum of the finger */
+const swiped = ref(false)
 const viewportHeight = ref(0)
 const rootFontSize = ref(16)
 const measuredHeight = ref(0)
@@ -203,6 +205,7 @@ function setActiveSnap(index: number) {
 }
 
 function closeFromDrag() {
+  swiped.value = true
   void closeSheet()?.then(() => {
     if (backdrop.value?.present !== false)
       position.value = restPosition.value
@@ -290,6 +293,7 @@ function onHandleKeydown(event: KeyboardEvent) {
 
 function onClose(value: void) {
   position.value = restPosition.value
+  swiped.value = false
   emits('close', value)
 }
 </script>
@@ -301,7 +305,7 @@ function onClose(value: void) {
     v-slot="{ close }"
     :model-value="modelValue"
     transition-name="bottom-sheet-anim"
-    backdrop-class="--bottom-sheet"
+    :backdrop-class="['--bottom-sheet', { '--released': swiped }]"
     :content-padding="false"
     :close-on-escape="closeOnEscape"
     :persistent="persistent"

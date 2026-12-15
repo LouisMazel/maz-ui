@@ -218,8 +218,8 @@ With `grow-from-origin`, the content grows out of the element that opened the ba
 
 ## Motion
 
-- The backdrop fades on `--maz-motion-normal` (`--maz-easing-out` in, `--maz-easing-in` out, 0.7 times as long).
-- The built-in drawer and bottom sheet animations slide on `--maz-motion-slow`, with the same curves.
+- `backdrop-anim` and `modal-anim` fade the backdrop on `--maz-motion-normal` (`--maz-easing-out` in, `--maz-easing-in` out, 0.7 times as long).
+- The drawer and bottom sheet animations (`drawer-anim-*`, `bottom-sheet-anim`) slide the panel on `--maz-motion-slow`, as long in as out (`--maz-easing-out` in, `--maz-easing-in-out` out, `--maz-easing-out` after a swipe): the panel stays opaque all the way to its edge, only the veil fades with it.
 - Reduced motion stops these transitions. The speed follows the `--maz-motion-*` tokens of your theme.
 
 ## Cancel the close

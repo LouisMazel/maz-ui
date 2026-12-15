@@ -45,8 +45,13 @@ function hasTypeScale(context: ReviewContext): boolean {
   return !!context.knowledge.tailwind?.utilities.some(utility => utility.name === 'text-caption')
 }
 
-/** Suggests the level of the type scale for an ad hoc combination (`text-xs text-muted` -> `text-caption`) */
-function checkTypeScale(value: string, offset: number, context: ReviewContext): void {
+const HEADING_TAG = /^h[1-6]$/
+
+/**
+ * Suggests the level of the type scale for an ad hoc combination (`text-xs text-muted` -> `text-caption`). On a heading
+ * (`<h2>`), it is a warning: a title takes a level of the scale, so the preset drives it
+ */
+function checkTypeScale(value: string, offset: number, context: ReviewContext, tag?: string): void {
   const tokens = [
     ...value.matchAll(/\S+/g),
   ]
@@ -58,10 +63,12 @@ function checkTypeScale(value: string, offset: number, context: ReviewContext): 
     const matched = classes.map(pattern => tokens.find(([token]) => pattern.test(token)))
 
     if (matched.every(Boolean)) {
+      const isHeading = !!tag && HEADING_TAG.test(tag)
+
       context.report({
         rule: 'type-scale',
-        severity: 'info',
-        message: `\`${matched.map(match => match![0]).join(' ')}\` is a level of the maz-ui type scale.`,
+        severity: isHeading ? 'warning' : 'info',
+        message: `\`${matched.map(match => match![0]).join(' ')}\` is a level of the maz-ui type scale${isHeading ? ` (on a \`<${tag}>\`)` : ''}.`,
         suggestion: `Use \`${level}\`: it sets the size, weight, line height and letter spacing of the theme together. See \`get_theme_tokens({ topics: ["type-scale"] })\`.`,
       }, offset + (matched[0]!.index ?? 0))
       return
@@ -226,9 +233,9 @@ function checkMotionClass(token: string, position: number, context: ReviewContex
 
 /**
  * Checks a list of Tailwind classes. `offset` is the position of the first class in the reviewed source,
- * `inherited` the background set by a parent element
+ * `inherited` the background set by a parent element, `tag` the element of the classes in a template
  */
-export function checkClassList(value: string, offset: number, context: ReviewContext, inherited?: Background): void {
+export function checkClassList(value: string, offset: number, context: ReviewContext, inherited?: Background, tag?: string): void {
   const background = backgroundOf(value) ?? inherited
 
   for (const match of value.matchAll(/\S+/g)) {
@@ -293,7 +300,7 @@ export function checkClassList(value: string, offset: number, context: ReviewCon
     }
   }
 
-  checkTypeScale(value, offset, context)
+  checkTypeScale(value, offset, context, tag)
 }
 
 /** Finds class lists in string literals of an expression (`:class`, `cn(...)`, computed classes) */

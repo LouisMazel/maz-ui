@@ -108,6 +108,8 @@ const contentEl = ref<HTMLElement>()
 const position = ref(0)
 const dragEdge = ref<SheetEdge>('right')
 const dragSize = ref(0)
+/** Closed by a swipe: it leaves with the momentum of the finger */
+const swiped = ref(false)
 
 function resolveEdge(): SheetEdge {
   if (drawerSide.value === 'top' || drawerSide.value === 'bottom')
@@ -139,6 +141,7 @@ const { isDragging } = useSheetDrag({
     if (persistent || !shouldDismiss({ position: released, velocity, distance: Math.max(40, dragSize.value * 0.25) }))
       return 0
 
+    swiped.value = true
     void backdrop.value?.close?.()?.then(() => {
       if (backdrop.value?.present !== false)
         position.value = 0
@@ -159,6 +162,7 @@ const dragStyle = computed(() => {
 
 function onClose() {
   position.value = 0
+  swiped.value = false
 }
 
 const hasTitle = computed(() => {
@@ -174,7 +178,7 @@ const titleId = computed(() => `${instanceId.value}-title`)
 <template>
   <MazBackdrop
     ref="backdrop"
-    :backdrop-class="['m-drawer', backdropClass]"
+    :backdrop-class="['m-drawer', backdropClass, { '--released': swiped }]"
     :justify
     :align
     variant="drawer"
