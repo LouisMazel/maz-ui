@@ -19,9 +19,9 @@ export interface MazStatCardProps {
    */
   label: string
   /**
-   * The key figure. It rolls when it changes
+   * The key figure. It rolls when it changes. Left out, the `value` slot shows the figure (a text, several measures)
    */
-  value: number
+  value?: number
   /**
    * Options of `Intl.NumberFormat` used to format `value` and the points of the chart (`{ style: 'currency', currency: 'EUR' }`)
    */
@@ -82,6 +82,10 @@ defineSlots<{
    * Replaces the label
    */
   label?: () => unknown
+  /**
+   * Replaces the figure: a text (`N/A`, `v2.4`) or several measures
+   */
+  value?: () => unknown
   /**
    * Content under the figure, before the chart
    */
@@ -272,9 +276,12 @@ function onKeydown(event: KeyboardEvent) {
           </slot>
         </p>
 
-        <p class="m-stat-card__value maz:text-3xl maz:font-bold maz:text-foreground maz:tabular-nums">
-          <MazRollingText :value="value" :format="format" :locale="locale" />
-        </p>
+        <div class="m-stat-card__value maz:text-3xl maz:font-bold maz:text-foreground maz:tabular-nums">
+          <!-- @slot value - Replaces the figure: a text (`N/A`, `v2.4`) or several measures -->
+          <slot name="value">
+            <MazRollingText v-if="value !== undefined" :value="value" :format="format" :locale="locale" />
+          </slot>
+        </div>
 
         <p v-if="deltaText" class="m-stat-card__delta maz:flex maz:flex-wrap maz:items-center maz:gap-x-1 maz:text-sm">
           <span class="m-stat-card__trend maz:inline-flex maz:items-center maz:gap-0.5 maz:font-semibold" :class="[`m-stat-card__trend--${deltaTone}`, TREND_CLASS[deltaTone]]">

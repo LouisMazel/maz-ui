@@ -33,6 +33,12 @@ describe('given a MazStatCard', () => {
       expect(wrapper.find('.extra').exists()).toBe(true)
     })
 
+    it('then the value slot replaces the figure', () => {
+      const wrapper = mount(MazStatCard, { props: { label: 'Inference' }, slots: { value: '<span class="measures">WebGPU 12 ms</span>' } })
+
+      expect(wrapper.find('.m-stat-card__value .measures').text()).toBe('WebGPU 12 ms')
+    })
+
     it('then it has no chart without data or with a single value', () => {
       expect(mount(MazStatCard, { props: { label: 'x', value: 1 } }).find('.m-stat-card__chart').exists()).toBe(false)
       expect(mount(MazStatCard, { props: { label: 'x', value: 1, data: [3] } }).find('.m-stat-card__chart').exists()).toBe(false)

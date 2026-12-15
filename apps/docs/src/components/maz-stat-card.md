@@ -66,6 +66,34 @@ import MazStatCard from 'maz-ui/components/MazStatCard'
   </template>
 </ComponentDemo>
 
+## Text value
+
+When the figure is not a single number (`N/A`, a version, several measures), leave `value` out and use the `value` slot. Its text does not roll.
+
+<ComponentDemo>
+  <MazStatCard class="maz:w-64" label="Inference time (WebGPU)">
+    <template #value>
+      12 ms
+      <span class="maz:block maz:text-base maz:font-normal maz:text-muted">48 ms with WASM</span>
+    </template>
+  </MazStatCard>
+
+<template #code>
+
+```vue
+<template>
+  <MazStatCard class="w-64" label="Inference time (WebGPU)">
+    <template #value>
+      12 ms
+      <span class="block text-base font-normal text-muted">48 ms with WASM</span>
+    </template>
+  </MazStatCard>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Points and marker
 
 Move the pointer over the chart: a marker snaps to the nearest point and shows its value. Give `labels` to name the points (`Mon`, `Tue`...). `color` and `smooth` style the curve.
