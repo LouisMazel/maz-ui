@@ -106,6 +106,7 @@ const { t } = useTranslations()
 const instanceId = useInstanceUniqId({ componentName: 'MazColorPicker', providedId: id })
 
 const DEFAULT_HSVA: Hsva = { h: 0, s: 0, v: 0, a: 1 }
+const CHECKERBOARD = 'maz:bg-[conic-gradient(var(--maz-divider)_25%,transparent_0_50%,var(--maz-divider)_0_75%,transparent_0)] maz:bg-size-[0.5rem_0.5rem]'
 
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
 const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style')))
@@ -299,7 +300,8 @@ onBeforeUnmount(removeListener)
         <template #start-icon>
           <button
             type="button"
-            class="m-color-picker__trigger m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:shrink-0 maz:cursor-interactive maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:disabled:disabled-cursor"
+            class="m-color-picker__trigger m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:shrink-0 maz:cursor-interactive maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:focus-ring maz:disabled:disabled-cursor"
+            :class="CHECKERBOARD"
             :aria-label="openPickerLabel"
             :aria-expanded="isOpen"
             aria-haspopup="dialog"
@@ -327,11 +329,6 @@ onBeforeUnmount(removeListener)
 </template>
 
 <style scoped>
-.m-color-picker-checkerboard {
-  background-image: conic-gradient(var(--maz-divider) 25%, transparent 0 50%, var(--maz-divider) 0 75%, transparent 0);
-  background-size: 0.5rem 0.5rem;
-}
-
 .m-color-picker__input :deep(input) {
   font-family: var(--maz-font-mono-stack, ui-monospace, monospace);
 }

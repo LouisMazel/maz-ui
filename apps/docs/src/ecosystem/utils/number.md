@@ -55,6 +55,8 @@ const DEFAULT_OPTIONS: Intl.NumberFormatOptions = {
 }
 ```
 
+When you set `maximumFractionDigits` without `minimumFractionDigits`, the default minimum is lowered to that maximum: `formatNumber(1000, 'fr', { maximumFractionDigits: 0 })` gives `1 000`.
+
 <script lang="ts" setup>
   import { formatNumber } from '@maz-ui/utils'
   import { ref, computed } from 'vue'

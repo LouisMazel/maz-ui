@@ -1,5 +1,93 @@
 # Change Log
 
+## v5.9.0-beta.10 (2026-12-16)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.9...v5.9.0-beta.10)
+
+### 🚀 Features
+
+- **icons:** Option to scan the dependencies whose code uses icon names ([#1798](https://github.com/LouisMazel/maz-ui/pull/1798))
+
+  A published library of components can use icon names (`icon: 'x-mark'`, `'~star'`, `startIcon: 'app:logo'`): the app lists it in `scan.packages` of `MazUiIcons()` (`MazUi({ icons })`, `mazUi.icons` with Nuxt), and its plugin registers the names of the modules it bundles, as for its own code. It works with every package manager (npm, yarn, pnpm, bun, Yarn PnP), in dev (the library stays pre-bundled, with its CommonJS dependencies), on the server (`ssr.noExternal`) and in Vitest. Without the option, nothing changes.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.9 (2026-12-15)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.8...v5.9.0-beta.9)
+
+No relevant changes since last release
+
+## v5.9.0-beta.8 (2026-12-14)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.7...v5.9.0-beta.8)
+
+No relevant changes since last release
+
+## v5.9.0-beta.7 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
+
+No relevant changes since last release
+
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+No relevant changes since last release
+
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+No relevant changes since last release
+
+## v5.9.0-beta.4 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)
+
+No relevant changes since last release
+
+## v5.9.0-beta.3 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.2...v5.9.0-beta.3)
+
+No relevant changes since last release
+
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+### 🚀 Features
+
+- **icons:** Add pin-slash icon ([51d1c736d](https://github.com/LouisMazel/maz-ui/commit/51d1c736d))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.1 (2026-11-28)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)
+
+### 🚀 Features
+
+- **icons:** Add the pin icon ([dddf20143](https://github.com/LouisMazel/maz-ui/commit/dddf20143))
+
+  `MazPin`, found by `find_icons` for "pin", "pinned" and "unpin".
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.0 (2026-11-24)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.1...v5.9.0-beta.0)
+
+No relevant changes since last release
+
 ## v5.8.1 (2026-11-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.0...v5.8.1)

@@ -113,19 +113,41 @@ Add icons to the header using `start-icon` and `end-icon` props.
 
 ### Elevation
 
-Add shadow to make the container stand out.
+Add a shadow to make the container stand out, from `0` (none) to `3` (large). `true` keeps the default shadow. The shadows follow the theme and are deeper in dark mode.
 
 <ComponentDemo>
-  <MazContainer elevation :bordered="false">
-    Container with elevation effect and no border.
+  <MazContainer :elevation="2" :bordered="false">
+    Container with a level 2 shadow and no border.
   </MazContainer>
 
   <template #code>
 
 ```vue
 <template>
-  <MazContainer elevation :bordered="false">
-    Container with elevation effect and no border.
+  <MazContainer :elevation="2" :bordered="false">
+    Container with a level 2 shadow and no border.
+  </MazContainer>
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+### Border draw
+
+The border draws itself from the point where the pointer enters, and on keyboard focus. Set its color with `--maz-border-draw-color`.
+
+<ComponentDemo>
+  <MazContainer border-draw>
+    Enter the container from any side.
+  </MazContainer>
+
+  <template #code>
+
+```vue
+<template>
+  <MazContainer border-draw>
+    Enter the container from any side.
   </MazContainer>
 </template>
 ```
@@ -269,7 +291,7 @@ Use the `header` slot to fully customize the header, or use `title`, `icon-start
     <template #header>
       <div class="maz:flex maz:items-center maz:justify-between maz:w-full maz:px-4 maz:py-3 maz:bg-primary maz:text-primary-foreground">
         <span class="maz:font-semibold">Custom Header</span>
-        <MazBadge size="sm" color="white" class="maz:text-primary">
+        <MazBadge size="sm" color="contrast">
           New
         </MazBadge>
       </div>
@@ -285,7 +307,7 @@ Use the `header` slot to fully customize the header, or use `title`, `icon-start
     <template #header>
       <div class="flex items-center justify-between w-full px-4 py-3 bg-primary text-primary-foreground">
         <span class="font-semibold">Custom Header</span>
-        <MazBadge size="sm" color="white" class="text-primary">
+        <MazBadge size="sm" color="contrast">
           New
         </MazBadge>
       </div>

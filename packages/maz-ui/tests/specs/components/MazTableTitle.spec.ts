@@ -1,5 +1,7 @@
+import MazTable from '@components/MazTable.vue'
 import MazTableTitle from '@components/MazTableTitle.vue'
-import { mount, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import { h } from 'vue'
 import { mazTableKey } from '@/components/MazTable.vue'
 
 describe('given MazTableTitle component', () => {
@@ -137,6 +139,37 @@ describe('given MazTableTitle component', () => {
       }).toThrow()
 
       consoleSpy.mockRestore()
+    })
+  })
+})
+
+describe('given a MazTable of size md', () => {
+  describe('when its default header renders the titles', () => {
+    it('then they use the compact size', async () => {
+      const wrapper = mount(MazTable, { props: { size: 'md', headers: ['Name'], rows: [{ name: 'John' }] } })
+      await vi.dynamicImportSettled()
+      await flushPromises()
+
+      const title = wrapper.find('thead th')
+
+      expect(title.classes()).toContain('maz:text-sm')
+      expect(title.classes()).not.toContain('maz:text-base')
+    })
+  })
+
+  describe('when the thead slot renders a MazTableTitle', () => {
+    it('then it uses the size of a title', async () => {
+      const wrapper = mount(MazTable, {
+        props: { size: 'md', headers: ['Name'], rows: [{ name: 'John' }] },
+        slots: { thead: () => h(MazTableTitle, null, () => 'Name') },
+      })
+      await vi.dynamicImportSettled()
+      await flushPromises()
+
+      const title = wrapper.find('thead th')
+
+      expect(title.classes()).toContain('maz:text-base')
+      expect(title.classes()).not.toContain('maz:text-sm')
     })
   })
 })

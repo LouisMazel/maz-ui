@@ -71,7 +71,7 @@ maz:bg-muted-50 maz:bg-muted-100 maz:bg-muted-200 maz:bg-muted-300 maz:bg-muted-
             {{ key }}
           </p>
 
-          <p class="maz:text-muted-foreground maz:text-sm">
+          <p class="maz:text-muted maz:text-sm">
             {{ cssVarValue }}
           </p>
         </div>

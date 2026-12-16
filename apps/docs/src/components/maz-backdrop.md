@@ -206,6 +206,32 @@ MazBackdrop comes with built-in animations, but you can customize them with the 
   </template>
 </ComponentDemo>
 
+## Grow from an origin
+
+With `grow-from-origin`, the content grows out of the element that opened the backdrop and goes back into it (this is what [MazDialog](./maz-dialog.md) does). Set `origin` (an element, a selector, a pointer event or a `{ x, y }` point) to choose where it grows from, or let the last pressed button, link or image be used. Without an origin, the `transition-name` animation runs. `:animated="false"` gives a plain fade.
+
+```vue
+<MazBackdrop v-model="isOpen" grow-from-origin :origin="buttonElement">
+  ...
+</MazBackdrop>
+```
+
+## Motion
+
+- `backdrop-anim` and `modal-anim` fade the backdrop on `--maz-motion-normal` (`--maz-easing-out` in, `--maz-easing-in` out, 0.7 times as long).
+- The drawer and bottom sheet animations (`drawer-anim-*`, `bottom-sheet-anim`) slide the panel on `--maz-motion-slow`, as long in as out (`--maz-easing-out` in, `--maz-easing-in-out` out, `--maz-easing-out` after a swipe): the panel stays opaque all the way to its edge, only the veil fades with it.
+- Reduced motion stops these transitions. The speed follows the `--maz-motion-*` tokens of your theme.
+
+## Cancel the close
+
+`before-close` is called before every close (Escape, click outside, `close()`). Return `false`, or a promise of `false`, to keep the backdrop open. Any other result closes it, a thrown error or a rejected promise keeps it open. The `@before-close` event only notifies and cannot cancel.
+
+```vue
+<MazBackdrop v-model="isOpen" :before-close="() => !hasChanges">
+  ...
+</MazBackdrop>
+```
+
 ## Accessibility features
 
 MazBackdrop automatically handles:

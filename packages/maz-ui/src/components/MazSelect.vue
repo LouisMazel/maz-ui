@@ -4,6 +4,7 @@
   generic="Option extends MazSelectOption, Value extends MazInputValue, Multiple extends boolean"
 >
 import type { MazUiTranslationsNestedSchema } from '@maz-ui/translations'
+import type { FuzzySearchSegment } from '@maz-ui/utils/helpers/fuzzySearch'
 import type { GenericInstanceType } from '@maz-ui/utils/ts-helpers/GenericInstanceType'
 import type { HTMLAttributes } from 'vue'
 import type { MazInputValue } from './MazInput.vue'
@@ -78,7 +79,7 @@ export interface MazSelectProps<Value extends MazInputValue, Option extends MazS
    * The value of the select
    * @type {Value | Value[]}
    */
-  modelValue?: Multiple extends true ? Value[] : Value
+  modelValue?: (Multiple extends true ? Value[] : Value) | Value
   /**
    * The options of the select
    * @type {Option[]}
@@ -277,9 +278,7 @@ const searchInputRef = useTemplateRef<GenericInstanceType<typeof MazInput>>('sea
 const listboxRef = useTemplateRef('listbox')
 
 // Readable for every color: a neutral one (no chroma, e.g. a very light preset `secondary`) goes near the text color, a vivid one keeps its tone
-const selectedTextColor = computed(() => `light-dark(oklch(from var(--maz-${color}) min(l, calc(0.25 + c * 2)) c h), oklch(from var(--maz-${color}) max(l, calc(0.92 - c * 2)) c h))`)
-// Tinted from the text color: a neutral color stays visible (its own 10% would vanish on the surface)
-const selectedBgColor = 'color-mix(in srgb, var(--selected-text-color) 12%, transparent)'
+const selectedTextColor = computed(() => color === 'neutral' ? 'var(--maz-neutral-foreground)' : `light-dark(oklch(from var(--maz-${color}) min(l, calc(0.25 + c * 2)) c h), oklch(from var(--maz-${color}) max(l, calc(0.92 - c * 2)) c h))`)
 
 const { t } = useTranslations()
 const messages = computed(() => ({
@@ -467,12 +466,28 @@ function withOptGroups(matchedOptions: MazSelectNormalizedOption[]) {
   return result
 }
 
+let lastSearch: { engine: NonNullable<typeof optionsSearch.value>, query: string, results: ReturnType<NonNullable<typeof optionsSearch.value>['search']> } | undefined
+
+function runSearch(query: string) {
+  const engine = optionsSearch.value
+
+  if (!engine) {
+    return undefined
+  }
+
+  if (lastSearch?.engine !== engine || lastSearch.query !== query) {
+    lastSearch = { engine, query, results: engine.search(query) }
+  }
+
+  return lastSearch.results
+}
+
 function getFilteredOptionWithQuery(query?: string) {
   if (!query) {
     return optionsNormalized.value
   }
 
-  const matchedOptions = optionsSearch.value?.search(query).map(result => result.item)
+  const matchedOptions = runSearch(query)?.map(result => result.item)
     ?? searchableOptions.value.filter(option => [option[optionLabelKey], option[optionInputValueKey], option[optionValueKey]].some(value => searchInValue(value, query)))
 
   return hasOptGroups.value
@@ -487,6 +502,33 @@ const optionList = computed(() => {
 
   return getFilteredOptionWithQuery(searchQuery.value)
 })
+
+const matchedIndexes = computed(() => {
+  const indexes = new Map<MazSelectNormalizedOption, number[]>()
+
+  if (!search || searchFunction || !searchQuery.value) {
+    return indexes
+  }
+
+  for (const result of runSearch(searchQuery.value) ?? []) {
+    const labelValue = String(result.item[optionLabelKey])
+    const match = result.matches.find(item => item.value === labelValue && item.indexes.length > 0)
+
+    if (match) {
+      indexes.set(result.item, match.indexes)
+    }
+  }
+
+  return indexes
+})
+
+function getSegments(option: MazSelectNormalizedOption): FuzzySearchSegment[] | undefined {
+  const indexes = matchedIndexes.value.get(option)
+
+  return indexes
+    ? fuzzySearchModule.value?.highlightMatches(String(option[optionLabelKey]), indexes)
+    : undefined
+}
 
 const listboxId = computed(() => `${instanceId.value}-listbox`)
 const hasListbox = computed(() => isOpen.value && !!optionList.value?.length)
@@ -516,6 +558,22 @@ function emitInputMainInput() {
 function focusSearchInputAndSetQuery(q: string) {
   searchQuery.value = q
   searchInputRef.value?.$el?.querySelector('input')?.focus()
+  nextTick(() => searchInputRef.value?.$el?.querySelector('input')?.focus())
+}
+
+function typeInSearchInput(event: KeyboardEvent) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1 || !event.key.trim())
+    return false
+
+  const target = event.target
+
+  if (target instanceof Element && target.matches('input, textarea, select, [contenteditable]'))
+    return false
+
+  event.preventDefault()
+  focusSearchInputAndSetQuery(`${searchQuery.value ?? ''}${event.key}`)
+
+  return true
 }
 
 function searchOptionWithQuery(keyPressed: string) {
@@ -657,7 +715,10 @@ function keydownHandler(event: KeyboardEvent) {
 
     itemsElements[nextIndex]?.focus()
   }
-  else if (!search && isLetterOrNumberRegex.test(keyPressed)) {
+  else if (search) {
+    typeInSearchInput(event)
+  }
+  else if (isLetterOrNumberRegex.test(keyPressed)) {
     searchOptionWithQuery(keyPressed)
   }
 }
@@ -738,7 +799,8 @@ defineExpose({
       <MazInput
         :id="instanceId"
         ref="input"
-        class="m-select-input"
+        class="m-select-input maz:w-full"
+        :class="disabled ? 'maz:disabled-cursor' : 'maz:cursor-interactive maz:[&_.m-input-input]:cursor-interactive'"
         v-bind="$attrs"
         :required="required"
         :border-active="isOpen"
@@ -787,10 +849,10 @@ defineExpose({
               tabindex="-1"
               :disabled
               type="button"
-              class="m-select-input__toggle-button maz-custom"
+              class="m-select-input__toggle-button maz-custom maz:flex maz:h-full maz:cursor-interactive maz:appearance-none maz:flex-center maz:border-none maz:bg-transparent maz:py-1 maz:ps-0 maz:pe-2 maz:disabled:disabled-cursor"
               :aria-label="isOpen ? t('aria.hideOptions') : t('aria.showOptions')"
             >
-              <MazIcon :icon="MazChevronDown" class="m-select-chevron" />
+              <MazIcon :icon="MazChevronDown" class="m-select-chevron maz:text-[1.2em] maz:text-muted maz:transition-all maz:duration-300 maz:ease-out" :class="{ 'maz:rotate-180': isOpen }" />
             </button>
           </slot>
         </template>
@@ -800,18 +862,17 @@ defineExpose({
     <template #default="{ close, open: openPicker, toggle: togglePopover }">
       <div
         :id="`${instanceId}-option-list`"
-        class="m-select-list"
+        class="m-select-list maz:z-default-backdrop maz:flex maz:min-w-14 maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container maz:shadow-elevation maz:drop-shadow-md"
         :class="[`--${size}`, SIZE_TEXT_CLASS[size]]"
         :style="[{
           'maxHeight': `${maxListHeight}px`,
           'maxWidth': `${maxListWidth}px`,
           'minHeight': `${minListHeight}px`,
           'minWidth': `${minListWidth}px`,
-          '--selected-bg-color': selectedBgColor,
           '--selected-text-color': selectedTextColor,
         }]"
       >
-        <div v-if="search" class="m-select-list__search-wrapper">
+        <div v-if="search" class="m-select-list__search-wrapper maz:px-2 maz:pt-2">
           <MazInput
             ref="searchInput"
             v-model="searchQuery"
@@ -840,6 +901,7 @@ defineExpose({
           :multiple
           :color
           :item-height
+          :get-segments
           @select="option => updateValue(option, true)"
         >
           <template v-if="$slots['no-results']" #no-results>
@@ -862,6 +924,7 @@ defineExpose({
               @slot Custom option
                 @binding {Object} option - the option object
                 @binding {Boolean} is-selected - if the option is selected
+                @binding {FuzzySearchSegment[] | undefined} segments - the label split into the parts matching the search (to underline them)
                 @binding {Boolean} is-open - if the popover is open
                 @binding {function} close - function to close the popover
                 @binding {function} open - function to open the popover
@@ -870,12 +933,19 @@ defineExpose({
             <slot
               :option="(option as Option)"
               :is-selected="isSelected"
+              :segments="getSegments(option)"
               :is-open="isOpen"
               :close="close"
               :open="openPicker"
               :toggle="togglePopover"
             >
-              <span>
+              <span v-if="getSegments(option)">
+                <template v-for="(segment, segmentIndex) in getSegments(option)" :key="segmentIndex">
+                  <mark v-if="segment.match" class="m-select-list-mark maz:bg-transparent maz:font-semibold maz:text-inherit maz:underline maz:decoration-2 maz:underline-offset-3">{{ segment.text }}</mark>
+                  <template v-else>{{ segment.text }}</template>
+                </template>
+              </span>
+              <span v-else>
                 {{ option[optionLabelKey] }}
               </span>
             </slot>
@@ -889,56 +959,7 @@ defineExpose({
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-select {
-  &.--disabled {
-    .m-select-input {
-      @apply maz:disabled-cursor;
-    }
-  }
-
-  &:not(.--disabled):deep(.m-input-input) {
-    @apply maz:cursor-interactive;
-  }
-
-  &.--is-open {
-    & .m-select-chevron {
-      transform: rotate(180deg);
-    }
-  }
-
-  & button.maz-custom {
-    @apply maz:cursor-interactive maz:appearance-none maz:border-none;
-
-    &:disabled {
-      @apply maz:disabled-cursor;
-    }
-  }
-}
-
-.m-select-chevron {
-  @apply maz:text-[1.2em] maz:text-muted maz:transition-all maz:duration-300 maz:ease-out;
-}
-
-.m-select-input {
-  @apply maz:w-full;
-  @apply maz:cursor-interactive;
-
-  &:deep(input) {
-    @apply maz:caret-transparent;
-  }
-}
-
-.m-select-input__toggle-button {
-  @apply maz:flex maz:h-full maz:bg-transparent maz:py-1 maz:ps-0 maz:pe-2 maz:flex-center;
-}
-
-.m-select-list {
-  @apply maz:z-default-backdrop maz:flex maz:flex-col maz:gap-1 maz:overflow-hidden maz:rounded-md maz:bg-container maz:drop-shadow-md maz:shadow-elevation;
-
-  min-inline-size: 3.5rem;
-}
-
-.m-select-list__search-wrapper {
-  @apply maz:px-2 maz:pt-2;
+.m-select-input:deep(input) {
+  @apply maz:caret-transparent;
 }
 </style>

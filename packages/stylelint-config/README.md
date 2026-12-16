@@ -6,7 +6,7 @@ Reusable [Stylelint](https://stylelint.io/) configuration for Vue/Nuxt/JS/TS pro
 
 - 🚀 **Stylelint Standard base** — opinionated, maintained by the Stylelint team
 - 🎨 **Tailwind v4** — at-rule whitelist, validation rules via `stylelint-plugin-tailwindcss` (3 strictness levels)
-- 🌍 **RTL-friendly** — logical properties via `stylelint-use-logical-spec`
+- 🌍 **RTL-friendly** — logical properties via the built-in `liberty/use-logical-spec` rule
 - 🔠 **Property ordering** — Recess-based by default, alphabetical or off
 - 💚 **Vue/HTML/SCSS** — auto-detected from your `package.json`
 - 🛠 **Configurable** — toggle features, override rules, append per-file overrides
@@ -130,5 +130,14 @@ See the full documentation at [maz-ui.com/ecosystem/stylelint-config](https://ma
 
 ## Compatibility
 
-- **Stylelint** >=16 <18
-- **Node.js** >=20.19.0
+- **Stylelint** ^18.0.0
+- **Node.js** ^22.23.4 || ^24.22.1 || >=26.12.1
+
+## Upgrading to Stylelint 18
+
+This version requires Stylelint 18 (the previous ones supported 16 and 17):
+
+- Upgrade `stylelint` to `^18.0.0` and use a supported Node.js version (see above).
+- The preset now extends `stylelint-config-standard` 41 and `stylelint-config-standard-scss` 18, which turn on new rules (`value-no-invalid`, `selector-no-deprecated`, `selector-no-invalid`, `selector-no-unmatchable`, `at-charset-rule-no-invalid`): fix the new warnings or turn the rules off in `rules`.
+- Run the CLI with `--fix=lax` instead of `--fix lax`.
+- The `liberty/use-logical-spec` rule is built in: remove `stylelint-use-logical-spec` from your own dependencies. The rule name and options are unchanged.

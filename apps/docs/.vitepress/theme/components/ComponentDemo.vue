@@ -61,7 +61,7 @@ const showCode = ref(props.expanded)
     @apply maz:p-0 maz:rounded-b-md;
   }
 
-  :deep(a):not(.m-link, .m-btn) {
+  :deep(a):not([class^='m-'], [class*=' m-']) {
     @apply maz:text-primary maz:underline;
   }
 

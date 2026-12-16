@@ -93,17 +93,20 @@ export function resolveUsage(manifest: PurgeManifest, source: string, options: P
   const patterns = options.safelist.filter((item): item is RegExp => item instanceof RegExp)
   const names = new Set(options.safelist.filter((item): item is string => typeof item === 'string'))
 
-  for (const className of [
-    ...manifest.classes,
-    ...manifest.utilities,
-  ]) {
-    if (names.has(className) || patterns.some((pattern) => {
-      pattern.lastIndex = 0
+  const isSafe = (name: string) => names.has(name) || patterns.some((pattern) => {
+    pattern.lastIndex = 0
 
-      return pattern.test(className)
-    })) {
+    return pattern.test(name)
+  })
+
+  manifest.classes.forEach((className, index) => {
+    if (isSafe(manifest.sources?.[index] ?? className))
       classes.add(className)
-    }
+  })
+
+  for (const utility of manifest.utilities) {
+    if (isSafe(utility))
+      classes.add(utility)
   }
 
   return { entries, classes }

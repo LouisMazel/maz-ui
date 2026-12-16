@@ -6,8 +6,8 @@ import { parse } from 'yaml'
 
 /**
  * The `exports` of the packages start with a `monorepo:dev` condition: the apps of the monorepo resolve the sources
- * (`./src/*.ts`) with it, for the HMR without a build. The published package.json does not need it (`src` is not
- * published): pnpm publishes `publishConfig.exports` instead of `exports`, the same exports without this condition.
+ * (`./src/*.ts`) with it, in dev for the HMR and in the builds of the docs and vue-app. The published package.json
+ * does not need it (`src` is not published): pnpm publishes `publishConfig.exports` instead of `exports`, the same exports without this condition.
  * `node .github/scripts/publish-exports.mts` writes them after a change of the `exports`, `--check` fails when they
  * are out of sync.
  */
