@@ -298,6 +298,7 @@ Which one to choose:
 | `name` | `string` | `'maz-ui:icons'` | Name of the plugin, in the logs and the file of the types |
 | `optimizeDepsExclude` | `string[]` | `[]` | Packages kept out of the pre-bundle of Vite in dev, like `@maz-ui/icons`: the package of the `import` of a folder |
 | `scan.keys` | `string[]` | `[]` | Props and keys whose values are names, besides `fallback` and the ones whose name contains `icon`: `['name']` for `<AppIcon name="logo" />` |
+| `scan.packages` | `string[]` | `[]` | Dependencies scanned like the code of the app: a library whose code uses names, see [A library whose names the app resolves](#a-library-whose-names-the-app-resolves) |
 
 ## Types
 
@@ -388,7 +389,7 @@ A library built with the plugin ships its icons: its `dist` has the runtime and 
 
 With `build.lib`, or `lib: true` for a library built without it, an icon of `@maz-ui/icons` stays an import (`@maz-ui/icons/raw/MazXMark`) when `@maz-ui/icons` is external. The app and the library share it, it is not copied. Declare `@maz-ui/icons` in the `dependencies` of the library.
 
-The plugin of the app does not scan `node_modules`: the icons of a built library are not registered twice.
+The plugin of the app does not scan `node_modules`, except the packages of [`scan.packages`](#a-library-whose-names-the-app-resolves): the icons of a built library are not registered twice.
 
 A folder whose SVG a package also publishes as modules takes `import`: the name imports the module of the SVG. The app bundles the SVG once, for the name and for the imports of the module, and the `dist` of a library keeps the import.
 
@@ -399,6 +400,41 @@ MazUiIcons({
 ```
 
 The function gets the name without its prefix, and returns the module (its default export), or `{ from, name }` for a named export.
+
+### A library whose names the app resolves
+
+A library can also ship the names alone, without the plugin in its build: `icon: 'x-mark'`, `'~star'`, `startIcon: 'app:logo'` stay strings in its `dist`. The app lists it in `scan.packages` (package names, `@acme/ui-kit` for `@acme/ui-kit/button` too), and its plugin scans the library like its own code:
+
+```ts
+MazUiIcons({
+  scan: { packages: ['@acme/ui-kit'] },
+})
+```
+
+- **Everything works as in the app**: the names, the `~` names, the prefixes, the keys that contain `icon` and the ones of `scan.keys`.
+- **Only the modules the app bundles**: an icon is in the chunk of the module of the library that uses it. Ship one module per component, with `"sideEffects": false` in its `package.json`: a component the app does not use leaves its icons out of the bundle.
+- **Any install**: npm, yarn, pnpm, bun, Yarn PnP, a monorepo, a workspace link. The package is the folder after the last `node_modules` of its path: its name, or the alias it is installed with. A package linked from the workspace is out of `node_modules`: it is already scanned.
+- **ES modules only**: a module in CommonJS is left as it is, with a warning (adding imports to it would break it). Vite picks the ES modules build of a package that ships both.
+- **The other dependencies are not scanned.**
+
+The plugin sets up Vite, unless your config already sets it:
+
+- **In dev**, the library stays pre-bundled, with its dependencies (CommonJS included): the plugin scans it while Vite pre-bundles it. A SVG added to your folders restarts the Vite dev server, to pre-bundle it again (Nuxt and a server in middleware mode warn instead: restart it yourself to use the new names in the library). If you exclude it (`optimizeDeps.exclude`), its dependencies in CommonJS need `optimizeDeps.include: ['@acme/ui-kit > dep']`, as for any excluded package.
+- **On the server**, Vite loads a dependency with Node, without the plugins: the plugin adds the library to `ssr.noExternal`.
+
+What the library does:
+
+- **Writes the names as strings** in the props and keys of its code (`icon: 'x-mark'`, `startIcon: 'app:logo'`), like an app: they stay strings in its `dist`. A name built at runtime is not found, as in the app: its consumers add it to `safelist`.
+- **Ships ES modules**, one module per component, with `"sideEffects": false`: the app bundles only the icons of the components it renders.
+- **Declares `maz-ui` (or `@maz-ui/icons`) in its `peerDependencies`**: the app installs it, with the plugin.
+- **Tells its consumers to list it** in `scan.packages`, in its README. A prefixed name (`app:logo`) needs the same folder and prefix in the app.
+
+What is left to the app:
+
+- **A package that imports the library**, when the library is not a direct dependency: add it to `ssr.noExternal` (`build.transpile` with Nuxt), or Node loads the library through it on the server, without the plugin.
+- **Nuxt**: `mazUi.icons.scan.packages`, nothing else.
+- **Vitest**: the plugin in the Vitest config (`mergeConfig` with the Vite config). Vitest runs the packages of `ssr.noExternal` through Vite: nothing else.
+- **With the purge of maz-ui** (`MazUi()`, `@maz-ui/nuxt`): a library that renders maz-ui components also goes in [`purge.content`](../vite-plugin.md#dependency-built-on-maz-ui).
 
 ### Your own icon package
 
