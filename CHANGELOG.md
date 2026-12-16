@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.10 (2026-12-16)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.9...v5.9.0-beta.10)
+
+### 🚀 Features
+
+- **icons:** Option to scan the dependencies whose code uses icon names ([#1798](https://github.com/LouisMazel/maz-ui/pull/1798))
+
+  A published library of components can use icon names (`icon: 'x-mark'`, `'~star'`, `startIcon: 'app:logo'`): the app lists it in `scan.packages` of `MazUiIcons()` (`MazUi({ icons })`, `mazUi.icons` with Nuxt), and its plugin registers the names of the modules it bundles, as for its own code. It works with every package manager (npm, yarn, pnpm, bun, Yarn PnP), in dev (the library stays pre-bundled, with its CommonJS dependencies), on the server (`ssr.noExternal`) and in Vitest. Without the option, nothing changes.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.9 (2026-12-15)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.8...v5.9.0-beta.9)
