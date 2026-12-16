@@ -117,6 +117,18 @@ MazUi({
 <MazSvg icon="app:hero" />
 ```
 
+### A library of components that uses names
+
+The plugin does not read `node_modules`. A dependency whose code uses names (the design system of your company, a kit shared between your apps) renders the fallback icon until you list it in `scan.packages`:
+
+```ts
+MazUi({
+  icons: { scan: { packages: ['@acme/ui-kit'] } },
+})
+```
+
+Its names are then found as in your code, in dev, in the build and on the server: only the icons of the components you use are bundled. List package names (`@acme/ui-kit`, not `@acme/ui-kit/button`). See [A library whose names the app resolves](./icons/by-name.md#a-library-whose-names-the-app-resolves) for what the plugin sets up, and what the library and your app do.
+
 ### Options
 
 | Option | Type | Default | Description |
@@ -129,6 +141,7 @@ MazUi({
 | `strict` | `boolean` | `false` | `icon` only accepts the known names, URLs and raw SVG: a typo is a type error, see [Catch typos](./icons/by-name.md#catch-typos) |
 | `svgoConfig` | `Config \| (defaults) => Config` | | svgo config of the folders given by their path |
 | `scan.keys` | `string[]` | `[]` | Props and keys whose values are names, besides the ones whose name contains `icon`, see [Your own icon component](./icons/by-name.md#your-own-icon-component) |
+| `scan.packages` | `string[]` | `[]` | Dependencies scanned like the code of the app (a library of components that uses names), see [A library whose names the app resolves](./icons/by-name.md#a-library-whose-names-the-app-resolves) |
 | `lib` | `boolean` | `true` with `build.lib` | Build of a library: the icons of an external `@maz-ui/icons` stay imports, see [Libraries](./icons/by-name.md#libraries) |
 
 The types augment `@maz-ui/icons` (`maz-ui` when the project does not resolve it): keep `src/maz-icons.d.ts` in the `include` of your `tsconfig.json` (it is under `src`). Vite writes it when it starts: run `maz-ui-icons types` before `vue-tsc` in the CI, see [Before the typecheck](./icons/by-name.md#before-the-typecheck). It only changes when you add an SVG or upgrade maz-ui.

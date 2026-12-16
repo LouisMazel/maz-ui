@@ -268,6 +268,8 @@ const icons = {
   defaultIcons: ['icons', 'logos'],
   // `icon` only accepts the known names, URLs and raw SVG: a typo is a type error (default: false)
   strict: false,
+  // Dependencies whose code uses names, scanned like the code of the app (default: [])
+  scan: { packages: ['@acme/ui-kit'] },
 }
 // icons: false disables the icons by name
 ```
@@ -285,6 +287,19 @@ Every icon of [@maz-ui/icons](./icons/index.md) (find them in the [icon set](./i
 ```
 
 Only the icons of each page are bundled, and they are in the HTML of the server. The types of the names are generated in `.nuxt/types/maz-icons.d.ts`: nothing to commit. See [Icons by name](./vite-plugin.md#icons-by-name) for the names the module finds.
+
+A dependency whose code uses names (the design system of your company) goes in `scan.packages`, else it renders the fallback icon. Nothing else to set up: the module scans it on the client and on the server.
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@maz-ui/nuxt'],
+  mazUi: {
+    icons: { scan: { packages: ['@acme/ui-kit'] } },
+  },
+})
+```
+
+See [A library whose names the app resolves](./icons/by-name.md#a-library-whose-names-the-app-resolves) for the details.
 
 ### Theme System
 
