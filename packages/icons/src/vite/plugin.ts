@@ -1,11 +1,15 @@
 import type { optimizeSvg, SvgoConfigOption } from '@maz-ui/vite-svg-loader/optimize'
-import type { Logger, Plugin, ViteDevServer } from 'vite'
+import type { SourceMap } from 'magic-string'
+import type { Logger, Plugin, UserConfig, ViteDevServer } from 'vite'
 import type { DefaultIcons, IconDir, IconImport, IconSource, IconSources } from './sources.ts'
 import type { IconTypesModule } from './types.ts'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import MagicString from 'magic-string'
 import { ICONS_PACKAGE, loadIconIds, rewriteIconImports } from './imports.ts'
+import { createEsbuildOptimizerPlugin, createRolldownOptimizerPlugin } from './optimizer.ts'
+import { createExcludedPattern, createIncludedPattern, getPackageName, isCommonJs } from './packages.ts'
 import { scanIconNames } from './scan.ts'
 import { loadDirsIcons, loadPackageIcons, locateIconsPackage, mergeIconSources, normalizeIconDirs, resolveIconTypesModule, toIconSets } from './sources.ts'
 import { generateIconTypes, writeIfChanged } from './types.ts'
@@ -94,6 +98,14 @@ export interface MazUiIconsScanOptions {
    * @default []
    */
   keys?: string[]
+  /**
+   * Dependencies scanned like the code of the app, for a library whose code uses names (`['@acme/ui-kit']`): the other
+   * modules of `node_modules` are not scanned. Their names are registered by the modules that use them, as in the app.
+   * In dev, the plugin scans them while Vite pre-bundles them; on the server, it adds them to `ssr.noExternal` (else
+   * Node loads them, without the plugins), unless the app already sets them
+   * @default []
+   */
+  packages?: string[]
 }
 
 type Optimize = typeof optimizeSvg
@@ -104,8 +116,9 @@ const ICON_ID_PREFIX = 'virtual:maz-icon/'
 const LAZY_ID_PREFIX = 'virtual:maz-icon-lazy/'
 const VIRTUAL_PATTERN = /^virtual:maz-icon(?:-runtime$|-lazy\/|\/)/
 const RESOLVED_PATTERN = /^\0virtual:maz-icon(?:-runtime$|-lazy\/|\/)/
+/** `name` or `@scope/name`: a subpath (`@scope/name/button`) matches no folder of `node_modules`, nor `ssr.noExternal` */
+const PACKAGE_NAME_PATTERN = /^(?:@[^/]+\/)?[^/@][^/]*$/
 const SCRIPT_PATTERN = /\.(?:vue|md|[mc]?[jt]sx?)(?:$|\?)/
-const EXCLUDED_PATTERN = /node_modules|^\0|[?&]type=style/
 /** The string of a built `raw` module: `var MazStar = /* @__PURE__ *\/ String("<svg ...")` */
 const RAW_ICON_PATTERN = /=\s*(?:\/\*.*?\*\/\s*)?(?:String\()?("(?:[^"\\]|\\.)*")\)?;?\s*$/m
 
@@ -200,6 +213,28 @@ function reExportIcon({ name }: IconImport, from: string): string {
   return `export { ${specifier} } from ${JSON.stringify(from)}\n`
 }
 
+/** The packages to scan that Node loads on the server, without the plugins: not in `ssr.noExternal` nor in `ssr.external` of the app */
+function getNoExternal(ssr: UserConfig['ssr'], packages: readonly string[]): string[] {
+  if (ssr?.noExternal === true)
+    return []
+
+  const listed = [
+    ...toArray(ssr?.noExternal),
+    ...(Array.isArray(ssr?.external)
+      ? ssr.external
+      : []),
+  ]
+  return packages.filter(name => !listed.includes(name))
+}
+
+function toArray<T>(value: T | readonly T[] | undefined): readonly T[] {
+  if (value === undefined)
+    return []
+  return Array.isArray(value)
+    ? value as readonly T[]
+    : [value as T]
+}
+
 function getDefaultDts(root: string, dtsName: string): string {
   return existsSync(join(root, 'src'))
     ? `src/${dtsName}`
@@ -248,6 +283,10 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
     'fallback',
     ...(options.scan?.keys ?? []),
   ]
+  const scanPackages = [
+    ...new Set(options.scan?.packages ?? []),
+  ]
+  const excludedPattern = createExcludedPattern(scanPackages)
   /** The prefixes of the `lazy` folders, `''` for a folder without a prefix */
   const lazyPrefixes = [
     ...new Set(dirs.filter(({ lazy }) => lazy).map(({ prefix }) => prefix ?? '')),
@@ -333,6 +372,21 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
     return file.endsWith('.svg') && dirs.some(({ path }) => file.startsWith(resolve(root, path) + sep))
   }
 
+  /**
+   * The pre-bundle has the names known when Vite built it: its plugin has a new name, a restart builds it again. A
+   * server in middleware mode belongs to a framework (Nuxt stops when its Vite server restarts): the plugin warns.
+   * @returns whether the server restarts
+   */
+  function restartForPrebundle(server: ViteDevServer): boolean {
+    if (server.config.server.middlewareMode) {
+      warn('restart the dev server to use the new names in the packages of `scan.packages`')
+      return false
+    }
+
+    void server.restart()
+    return true
+  }
+
   /** A project SVG added or removed: new names, so new types and new imports in the files that use them */
   function onProjectIconsChange(server: ViteDevServer, file: string) {
     if (!isProjectFile(file))
@@ -370,7 +424,61 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
       }
     }
 
+    if (scanPackages.length > 0 && changed.size > 0 && restartForPrebundle(server))
+      return
+
     server.ws.send({ type: 'full-reload' })
+  }
+
+  /**
+   * The name of the plugin of the pre-bundle, read by Vite once the config is resolved: Vite keeps the pre-bundle
+   * until the names of its plugins change, so it holds what changes the code of the pre-bundle (a SVG added, an option)
+   */
+  function getOptimizerName(): string {
+    const state = JSON.stringify([[...sources.icons.keys()], scanPackages, scanKeys, prefixes, lazyPrefixes, safelist.length > 0, rewritesImports])
+    return `${pluginName}:optimize-deps:${createHash('sha256').update(state).digest('hex').slice(0, 8)}`
+  }
+
+  /**
+   * Registers the icons the module uses by name, `undefined` when it uses none. In the pre-bundle (`prebundle`), the
+   * module is not in the module graph of Vite, and its source map is not used.
+   */
+  function transformModule(code: string, id: string, prebundle = false): { code: string, map?: SourceMap } | undefined {
+    const { names: candidates, lazyNames: lazyCandidates, hasIconContext } = scanIconNames(code, prefixes, scanKeys)
+    if (isServe && !prebundle)
+      candidatesByModule.set(id, new Set([...candidates, ...lazyCandidates]))
+
+    const output = new MagicString(code)
+    const hasRewrittenImports = rewritesImports && rewriteIconImports(output, code, iconIds)
+    const names = [...candidates].filter(name => sources.icons.has(name)).sort()
+    const registers = names.length > 0 || (safelist.length > 0 && hasIconContext)
+    const lazyTables = getLazyTables(code, hasIconContext)
+    // `~x-mark`: its loader only, unless the file also uses `x-mark`
+    const lazyNames = [...lazyCandidates].filter(name => sources.icons.has(name) && !candidates.has(name)).sort()
+    if (!registers && !hasRewrittenImports && lazyTables.length === 0 && lazyNames.length === 0)
+      return undefined
+
+    const packageName = getPackageName(id)
+    if (packageName && isCommonJs(code, id)) {
+      warn(`${packageName} has modules in CommonJS (${basename(id.split('?')[0])}): their names are not registered. Use its ES modules build, or add these names to \`safelist\``)
+      return undefined
+    }
+
+    if (registers)
+      output.prepend(generateRegistration(names))
+    for (const lazyPrefix of lazyTables)
+      output.prepend(`import ${JSON.stringify(LAZY_ID_PREFIX + lazyPrefix)};\n`)
+    for (const name of lazyNames) {
+      const loaderId = `${LAZY_ID_PREFIX}~${name}`
+      output.prepend(`import ${JSON.stringify(loaderId)};\n`)
+    }
+
+    return {
+      code: output.toString(),
+      ...(prebundle
+        ? {}
+        : { map: output.generateMap({ hires: 'boundary', source: id }) }),
+    }
   }
 
   return {
@@ -386,16 +494,40 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
 
     config(userConfig) {
       const { include = [], exclude = [] } = userConfig.optimizeDeps ?? {}
-      const packages = [ICONS_PACKAGE, ...(options.optimizeDepsExclude ?? [])]
+      // Icons are one ESM module each: pre-bundled, every new one found while browsing reloads the page
+      const excluded = [ICONS_PACKAGE, ...(options.optimizeDepsExclude ?? [])]
         .filter(id => !include.includes(id) && !exclude.includes(id))
-      if (packages.length === 0)
+      const noExternal = getNoExternal(userConfig.ssr, scanPackages)
+      if (excluded.length === 0 && scanPackages.length === 0)
         return
 
-      // Icons are one ESM module each: pre-bundled, every new one found while browsing reloads the page
+      // The packages to scan stay pre-bundled in dev, with their dependencies (CommonJS among them): the plugins do
+      // not transform the pre-bundle, so the plugin of the bundler of the pre-bundle scans them
+      const optimizer = {
+        getName: getOptimizerName,
+        virtual: VIRTUAL_PATTERN,
+        included: createIncludedPattern(scanPackages),
+        transform: (code: string, id: string) => transformModule(code, id, true),
+      }
+      // Vite 6 calls the hook without a context: it pre-bundles with esbuild
+      const isRolldown = Boolean(this?.meta && 'rolldownVersion' in this.meta)
+      let optimizerOptions = {}
+      if (scanPackages.length > 0) {
+        optimizerOptions = isRolldown
+          ? { rolldownOptions: { plugins: [createRolldownOptimizerPlugin(optimizer)] } }
+          : { esbuildOptions: { plugins: [createEsbuildOptimizerPlugin(optimizer)] } }
+      }
+
       return {
         optimizeDeps: {
-          exclude: packages,
+          ...(excluded.length > 0
+            ? { exclude: excluded }
+            : {}),
+          ...optimizerOptions,
         },
+        ...(noExternal.length > 0
+          ? { ssr: { noExternal } }
+          : {}),
       }
     },
 
@@ -423,6 +555,10 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
         : resolve(root, typeof options.dts === 'string'
             ? options.dts
             : getDefaultDts(root, options.dtsName ?? 'maz-icons.d.ts'))
+
+      const subpaths = scanPackages.filter(name => !PACKAGE_NAME_PATTERN.test(name))
+      if (subpaths.length > 0)
+        warn(`scan.packages takes package names, not subpaths: ${subpaths.join(', ')} match no module`)
 
       typesModule = options.typesModule ?? resolveIconTypesModule(root)
       loadSources()
@@ -505,39 +641,13 @@ export function MazUiIcons(options: MazUiIconsOptions = {}): Plugin<MazUiIconsAp
 
     transform: {
       filter: {
-        id: { include: SCRIPT_PATTERN, exclude: EXCLUDED_PATTERN },
+        id: { include: SCRIPT_PATTERN, exclude: excludedPattern },
       },
       handler(code, id) {
-        if (!SCRIPT_PATTERN.test(id) || EXCLUDED_PATTERN.test(id))
+        if (!SCRIPT_PATTERN.test(id) || excludedPattern.test(id))
           return undefined
 
-        const { names: candidates, lazyNames: lazyCandidates, hasIconContext } = scanIconNames(code, prefixes, scanKeys)
-        if (isServe)
-          candidatesByModule.set(id, new Set([...candidates, ...lazyCandidates]))
-
-        const output = new MagicString(code)
-        const hasRewrittenImports = rewritesImports && rewriteIconImports(output, code, iconIds)
-        const names = [...candidates].filter(name => sources.icons.has(name)).sort()
-        const registers = names.length > 0 || (safelist.length > 0 && hasIconContext)
-        const lazyTables = getLazyTables(code, hasIconContext)
-        // `~x-mark`: its loader only, unless the file also uses `x-mark`
-        const lazyNames = [...lazyCandidates].filter(name => sources.icons.has(name) && !candidates.has(name)).sort()
-        if (!registers && !hasRewrittenImports && lazyTables.length === 0 && lazyNames.length === 0)
-          return undefined
-
-        if (registers)
-          output.prepend(generateRegistration(names))
-        for (const lazyPrefix of lazyTables)
-          output.prepend(`import ${JSON.stringify(LAZY_ID_PREFIX + lazyPrefix)};\n`)
-        for (const name of lazyNames) {
-          const loaderId = `${LAZY_ID_PREFIX}~${name}`
-          output.prepend(`import ${JSON.stringify(loaderId)};\n`)
-        }
-
-        return {
-          code: output.toString(),
-          map: output.generateMap({ hires: 'boundary', source: id }),
-        }
+        return transformModule(code, id)
       },
     },
   }
