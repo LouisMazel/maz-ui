@@ -1,5 +1,23 @@
 # Changelog
 
+## @maz-ui/stylelint-config@6.0.0-beta.2 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@6.0.0-beta.1...@maz-ui/stylelint-config@6.0.0-beta.2)
+
+### 📦 Build
+
+- **deps:** Update 16 dependencies ([#1799](https://github.com/LouisMazel/maz-ui/pull/1799))
+
+  - @tanstack/vue-virtual ^3.13.60 -> ^3.14.2
+  - marked ^18.4.1 -> ^18.4.2
+  - stylelint-plugin-tailwindcss ^3.2.7 -> ^3.2.8
+  - vue-component-meta 3.4.1 -> 3.4.2
+  - vue-router ^5.7.1 -> ^5.7.2
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/stylelint-config@6.0.0-beta.1 (2026-12-08)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@6.0.0-beta.0...@maz-ui/stylelint-config@6.0.0-beta.1)
