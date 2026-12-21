@@ -80,8 +80,8 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@babel/parser": "^8.1.7",
-    "@babel/types": "^8.1.6",
+    "@babel/parser": "^8.1.8",
+    "@babel/types": "^8.1.8",
     "@maz-ui/eslint-config": "workspace:^",
     "@maz-ui/node": "workspace:^",
     "@maz-ui/themes": "workspace:^",
