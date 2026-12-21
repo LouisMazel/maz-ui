@@ -55,6 +55,44 @@ describe('given the compiled code of a file', () => {
     })
   })
 
+  describe('when the value of an icon tests a string', () => {
+    it('then the compared strings are not names', () => {
+      expect(scan('{ icon: status === "error" ? "x-mark" : "check" }')).toEqual(['check', 'x-mark'])
+      expect(scan('const icon = `error`===status||status!=`success`?`x-mark`:`check`')).toEqual(['check', 'x-mark'])
+      expect(scan('template: `<MazBtn :start-icon="status !== \'error\' ? \'check\' : \'x-mark\'" />`')).toEqual(['check', 'x-mark'])
+    })
+
+    it('then a string that the value can give stays a name', () => {
+      expect(scan('const icon = kind === "home" ? kind : "x-mark"')).toEqual(['home', 'x-mark'])
+      expect(scan('{ icon: item.icon === "star" ? "check" : item.icon }')).toEqual(['check', 'star'])
+      expect(scan('{icon:c?k===`home`?k:`x-mark`:`bell`}')).toEqual(['bell', 'home', 'x-mark'])
+      expect(scan('{icon:c?`home`===k?k:`x-mark`:`bell`}')).toEqual(['bell', 'home', 'x-mark'])
+      expect(scan('const icon = item?.kind === "home" ? item?.kind : "bell"')).toEqual(['bell', 'home'])
+      expect(scan('const icon = getKind() === "home" ? "bell" : "x-mark"')).toEqual(['bell', 'home', 'x-mark'])
+      expect(scan('const icon = computed(() => { switch (kind) { case "home": return kind; default: return "bell" } })')).toEqual(['bell', 'home'])
+    })
+
+    it('then the strings around other operators are names', () => {
+      expect(scan('const icon = count >= 1 ? "moon" : "sun"')).toEqual(['moon', 'sun'])
+      expect(scan('const icons = { get: (name = "home") => "bell" }')).toEqual(['bell', 'home'])
+    })
+  })
+
+  describe('when a component has a name that contains icon', () => {
+    it('then the names of its events are not names', () => {
+      expect(scan('var Icon_default = /* @__PURE__ */ defineComponent({ name: "AppIcon", emits: ["error"], setup(props, { emit }) { emit("error", new Error()) } })')).toEqual(['AppIcon'])
+      expect(scan('const MenuIcon=defineComponent({emits:[`error`,`close`],setup(){_ctx.$emit(`close`)}});')).toEqual([])
+    })
+
+    it('then the strings of its tables and props stay names', () => {
+      expect(scan('const StatusIcon = defineComponent({ props: { name: { default: "bars" } }, setup() { const names = { ok: "check", ko: "x-mark" } } })')).toEqual(['bars', 'check', 'x-mark'])
+    })
+
+    it('then the icons it uses are names', () => {
+      expect(scan('const MenuIcon = defineComponent({ props: { icon: { default: "bars" } }, emits: ["error"], setup: () => () => h(MazIcon, { icon: "x-mark" }) })')).toEqual(['bars', 'x-mark'])
+    })
+  })
+
   describe('when a template in a string has an icon attribute', () => {
     it('then its value and the strings in it are names', () => {
       expect(scan('const template = \'<MazIcon icon="x-mark" />\'')).toEqual(['x-mark'])
@@ -66,6 +104,10 @@ describe('given the compiled code of a file', () => {
   describe('when a string has a prefix', () => {
     it('then it is a name anywhere in the code', () => {
       expect(scan('const hero = "app:hero"; const other = "other:hero"', ['app'])).toEqual(['app:hero'])
+    })
+
+    it('then it is a name in a comparison too', () => {
+      expect(scan('const isHero = name === "app:hero"', ['app'])).toEqual(['app:hero'])
     })
 
     it('then the code without the prefix is not read again', () => {

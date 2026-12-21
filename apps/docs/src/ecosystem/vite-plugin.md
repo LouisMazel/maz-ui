@@ -97,6 +97,7 @@ The plugin reads the strings of the keys, variables and attributes whose name co
 ```ts
 const items = [{ label: 'Home', icon: 'home' }] // found
 const icon = computed(() => isDark.value ? 'moon' : 'sun') // found
+const statusIcon = status === 'error' ? 'x-mark' : 'check' // found: x-mark and check, not the tested string
 h(MazIcon, { icon: 'bell' }) // found
 const names = ['home', 'user'] // not found: no icon context
 ```

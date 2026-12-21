@@ -165,6 +165,7 @@ The plugin reads the compiled code of your files. It finds the strings of the ke
 h(MazIconPrimitive, { icon: 'home' }) // found
 const items = [{ label: 'Home', icon: 'home' }] // found
 const icon = computed(() => isDark.value ? 'moon' : 'sun') // found
+const statusIcon = status === 'error' ? 'x-mark' : 'check' // found: x-mark and check, not the tested string
 const names = ['home', 'user'] // not found: no icon context
 ```
 
