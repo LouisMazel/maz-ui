@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.12 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.11...v5.9.0-beta.12)
+
+### 🩹 Fixes
+
+- **icons:** Ignore the compared strings and the events in the scan of the icon names ([06a3ed9d2](https://github.com/LouisMazel/maz-ui/commit/06a3ed9d2))
+
+  A string that is only compared (`status === 'error'`) and the names of the events of a component (`emits: ['error']`) are no longer taken for icon names: they bundled icons that are never displayed. A string the value can give (`kind === 'home' ? kind : 'x-mark'`) is still found.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.11 (2026-12-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.10...v5.9.0-beta.11)

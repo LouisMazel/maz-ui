@@ -1,5 +1,29 @@
 # Change Log
 
+## v5.9.0-beta.12 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.11...v5.9.0-beta.12)
+
+### 🩹 Fixes
+
+- **icons:** Ignore the compared strings and the events in the scan of the icon names ([06a3ed9d2](https://github.com/LouisMazel/maz-ui/commit/06a3ed9d2))
+
+  A string that is only compared (`status === 'error'`) and the names of the events of a component (`emits: ['error']`) are no longer taken for icon names: they bundled icons that are never displayed. A string the value can give (`kind === 'home' ? kind : 'x-mark'`) is still found.
+
+### 📦 Build
+
+- **deps:** Update 14 dependencies ([#1800](https://github.com/LouisMazel/maz-ui/pull/1800))
+
+  - @floating-ui/vue ^2.0.1 -> ^2.0.2
+  - @tanstack/vue-virtual ^3.14.2 -> ^3.14.3
+  - libphonenumber-js ^1.13.18 -> ^1.13.19
+  - vue-component-meta 3.4.2 -> 3.4.3
+  - vue-router ^5.7.2 -> ^5.7.5
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.11 (2026-12-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.10...v5.9.0-beta.11)
