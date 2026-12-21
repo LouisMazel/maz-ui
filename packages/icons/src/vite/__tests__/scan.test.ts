@@ -104,6 +104,7 @@ describe('given the compiled code of a file', () => {
   describe('when a string has a prefix', () => {
     it('then it is a name anywhere in the code', () => {
       expect(scan('const hero = "app:hero"; const other = "other:hero"', ['app'])).toEqual(['app:hero'])
+      expect(scan('const hero = `app:hero`; const logo = \'app:logo\'', ['app'])).toEqual(['app:hero', 'app:logo'])
     })
 
     it('then it is a name in a comparison too', () => {
