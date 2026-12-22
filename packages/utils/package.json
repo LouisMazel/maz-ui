@@ -115,7 +115,7 @@
     }
   },
   "dependencies": {
-    "fuzzysort": "^4.0.2"
+    "fuzzysort": "^4.1.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
