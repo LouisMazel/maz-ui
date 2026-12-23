@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.9.0-beta.13 (2026-12-23)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.12...v5.9.0-beta.13)
+
+### 🩹 Fixes
+
+- **mcp:** Dropdown hover click, dialog footers and confirm button order ([#1806](https://github.com/LouisMazel/maz-ui/pull/1806))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.12 (2026-12-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.11...v5.9.0-beta.12)
