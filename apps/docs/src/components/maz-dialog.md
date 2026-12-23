@@ -27,6 +27,9 @@ Put the button in the `trigger` slot. It gets `open`, `close` and `isOpen`, and 
       Your content
     </p>
     <template #footer="{ close }">
+      <MazBtn color="neutral" @click="close">
+        Cancel
+      </MazBtn>
       <MazBtn @click="close">
         Confirm
       </MazBtn>
@@ -53,6 +56,9 @@ import MazDialog from 'maz-ui/components/MazDialog'
     </p>
 
     <template #footer="{ close }">
+      <MazBtn color="neutral" @click="close">
+        Cancel
+      </MazBtn>
       <MazBtn @click="close">
         Confirm
       </MazBtn>
@@ -63,6 +69,8 @@ import MazDialog from 'maz-ui/components/MazDialog'
 
   </template>
 </ComponentDemo>
+
+The buttons of the `footer` slot are aligned to the end, spaced, and wrap on a small screen: no wrapper needed. Put the main action last.
 
 ## Control it with v-model
 
