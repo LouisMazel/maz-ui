@@ -436,6 +436,16 @@ You can provide an HTML element or a component to replace the default button
 Add `tabindex="-1"` attribute to your element to avoid a double focus with Tab key
 :::
 
+With `adaptive` or `hover`, call `toggle` on the click of your button so that the keyboard can open the menu too. A menu opened by the hover stays open on click: it closes when the pointer leaves. With `click`, the click is already handled: `toggle` is not needed.
+
+```html
+<MazDropdown :items="items">
+  <template #trigger="{ toggle }">
+    <MazBtn icon="ellipsis-vertical" aria-label="Actions" @click="toggle" />
+  </template>
+</MazDropdown>
+```
+
 <div class="vp-raw maz:flex maz:gap-4">
   <MazDropdown
     :items="[

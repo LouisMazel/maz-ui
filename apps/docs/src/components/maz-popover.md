@@ -797,6 +797,12 @@ A directive is available to more easily add a tooltip to an element, see [vToolt
   </template>
 </ComponentDemo>
 
+## Call toggle from the trigger slot
+
+- `manual`: call `toggle` (or `open` and `close`) yourself.
+- `click`: the click is already handled, `toggle` is not needed.
+- `hover` and `adaptive`: call `toggle` on the click of your button so that the keyboard can open the popover too. A popover opened by the hover stays open on click: it closes when the pointer leaves.
+
 ## Controlled popover
 
 <ComponentDemo>

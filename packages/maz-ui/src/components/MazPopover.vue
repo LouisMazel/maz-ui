@@ -422,6 +422,9 @@ const isPanelRendered = computed(() => isMounted.value && isOpen.value && !disab
 let openTimeout: NodeJS.Timeout | null = null
 let closeTimeout: NodeJS.Timeout | null = null
 let initialFocusElement: HTMLElement | null = null
+/** The pointer opened the panel: leaving closes it, a click on the trigger does not */
+let isOpenedByHover = false
+let wasOpenBeforeClick = false
 
 const panelId = computed(() => `${triggerId.value}-panel`)
 
@@ -438,11 +441,13 @@ const panelStyles = computed(() => {
 
 interface TriggerEventHandlers {
   onClick?: () => void
+  onClickCapture?: () => void
   onMouseenter?: () => void
   onMouseleave?: () => void
   onFocusin?: () => void
   onFocusout?: () => void
   onKeydown?: (event: KeyboardEvent) => void
+  onKeydownCapture?: () => void
 }
 
 // Read after the mount: the server renders the hover trigger, the hydration has to match it
@@ -600,10 +605,16 @@ const triggerEvents = computed(() => {
 
   if (effectiveTrigger.value === 'hover') {
     events.onMouseenter = () => {
+      if (!isOpen.value)
+        isOpenedByHover = true
+
       clearCloseTimeout()
       open()
     }
     events.onMouseleave = close
+    events.onKeydownCapture = () => {
+      isOpenedByHover = false
+    }
 
     // A tooltip also shows on keyboard focus (WAI-ARIA tooltip pattern)
     if (role === 'tooltip') {
@@ -613,7 +624,14 @@ const triggerEvents = computed(() => {
   }
 
   if (effectiveTrigger.value === 'click') {
-    events.onClick = toggle
+    events.onClickCapture = () => {
+      wasOpenBeforeClick = isOpen.value
+    }
+    // The slot content can already have handled the click with `toggle`, `open` or `close`
+    events.onClick = () => {
+      if (isOpen.value === wasOpenBeforeClick)
+        toggle()
+    }
 
     if (isWrapperTrigger.value) {
       events.onKeydown = (event: KeyboardEvent) => {
@@ -692,6 +710,7 @@ function open() {
   if (disabled)
     return
 
+  clearOpenTimeout()
   clearCloseTimeout()
 
   if (delay > 0) {
@@ -739,11 +758,21 @@ function toggle() {
   }
 }
 
+function toggleFromTrigger() {
+  if (isOpen.value && isOpenedByHover)
+    return
+
+  toggle()
+}
+
 /** State whose side effects (events, listeners, focus) ran: the model watcher calls `setOpen` again with the same value */
 let appliedOpenState = false
 
 function setOpen(value: boolean) {
   isOpen.value = value
+
+  if (!value)
+    isOpenedByHover = false
 
   if (value === appliedOpenState)
     return
@@ -1015,11 +1044,11 @@ defineExpose({
         @slot Trigger element content
         @binding {function} open Function to open the popover
         @binding {function} close Function to close the popover
-        @binding {function} toggle Function to toggle the popover
+        @binding {function} toggle Function to toggle the popover (a panel opened by the hover stays open)
         @binding {boolean} is-open Current open state of the popover
         @binding {'click' | 'hover' | 'manual'} trigger The trigger type
       -->
-      <slot name="trigger" :open="open" :close="close" :toggle="toggle" :is-open="isOpen" :trigger="effectiveTrigger" />
+      <slot name="trigger" :open="open" :close="close" :toggle="toggleFromTrigger" :is-open="isOpen" :trigger="effectiveTrigger" />
     </div>
   </div>
 
