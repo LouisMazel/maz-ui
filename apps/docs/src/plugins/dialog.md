@@ -396,7 +396,7 @@ type DialogOptions = Partial<Omit<MazDialogConfirmProps, 'modelValue' | 'acceptP
   identifier?: string
   /**
    * Custom buttons to display in the dialog and replace the default confirm and cancel buttons
-   * @default [{ text: 'Confirm', color: 'success', type: 'accept' }, { text: 'Cancel', color: 'neutral', type: 'reject' }]
+   * @default [{ text: 'Cancel', color: 'neutral', type: 'reject' }, { text: 'Confirm', color: 'success', type: 'accept' }]
    */
   buttons?: MazDialogConfirmButton[]
   /**

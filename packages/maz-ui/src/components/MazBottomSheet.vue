@@ -412,7 +412,7 @@ function onClose(value: void) {
 
         <div
           v-if="hasFooter"
-          class="m-bottom-sheet__footer maz:flex maz:items-center maz:justify-end maz:gap-2 maz:border-t maz:border-divider maz:p-4"
+          class="m-bottom-sheet__footer maz:flex maz:flex-wrap maz:items-center maz:justify-end maz:gap-2 maz:border-t maz:border-divider maz:p-4"
         >
           <!--
             @slot Footer slot

@@ -387,7 +387,7 @@ function buttonClick(currentModal: MazDialogConfirmState, button: MazDialogConfi
         :reject="(reason?: unknown) => reject(currentModal, reason)"
         name="footer-button"
       >
-        <div class="maz:flex maz:items-center maz:gap-2">
+        <div class="maz:flex maz:flex-wrap maz:items-center maz:justify-end maz:gap-2">
           <template v-if="currentButtons">
             <MazBtn
               v-for="(button, i) in currentButtons"
@@ -406,6 +406,20 @@ function buttonClick(currentModal: MazDialogConfirmState, button: MazDialogConfi
 
           <template v-else>
             <MazBtn
+              v-if="!currentData.hideRejectButton"
+              v-bind="{
+                ...currentData.rejectProps,
+                type: 'button',
+                onClick: undefined,
+                text: currentData.rejectText ?? currentData.rejectProps?.text,
+              }"
+              @click="
+                isPromiseButton(currentData.rejectProps)
+                  ? reject(currentModal, currentData.rejectProps.response)
+                  : currentData.rejectProps?.onClick?.()
+              "
+            />
+            <MazBtn
               v-if="!currentData.hideAcceptButton"
               v-bind="{
                 ...currentData.acceptProps,
@@ -418,20 +432,6 @@ function buttonClick(currentModal: MazDialogConfirmState, button: MazDialogConfi
                 isPromiseButton(currentData.acceptProps)
                   ? accept(currentModal, currentData.acceptProps.response)
                   : currentData.acceptProps?.onClick?.()
-              "
-            />
-            <MazBtn
-              v-if="!currentData.hideRejectButton"
-              v-bind="{
-                ...currentData.rejectProps,
-                type: 'button',
-                onClick: undefined,
-                text: currentData.rejectText ?? currentData.rejectProps?.text,
-              }"
-              @click="
-                isPromiseButton(currentData.rejectProps)
-                  ? reject(currentModal, currentData.rejectProps.response)
-                  : currentData.rejectProps?.onClick?.()
               "
             />
           </template>

@@ -35,6 +35,13 @@ describe('given a MazDialogConfirm without custom texts', () => {
       expect(texts).toContain('Cancel')
     })
 
+    it('then the accept button comes last', async () => {
+      const wrapper = getWrapper()
+      await vi.dynamicImportSettled()
+
+      expect(wrapper.findAll('button').map(button => button.text()).filter(Boolean)).toEqual(['Cancel', 'Confirm'])
+    })
+
     it('then the reject button is neutral and the accept button is success', async () => {
       const wrapper = getWrapper()
       await vi.dynamicImportSettled()
