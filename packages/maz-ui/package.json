@@ -240,7 +240,7 @@
     "@tanstack/vue-virtual": "^3.14.4",
     "chart.js": "catalog:",
     "dayjs": "catalog:",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.2",
     "libphonenumber-js": "catalog:",
     "marked": "^18.4.2"
   },
