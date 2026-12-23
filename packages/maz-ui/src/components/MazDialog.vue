@@ -274,7 +274,7 @@ if (scrollable) {
       </div>
       <div
         v-if="hasFooter"
-        class="m-dialog-footer maz:flex maz:items-center maz:justify-end maz:px-6 maz:py-4"
+        class="m-dialog-footer maz:flex maz:flex-wrap maz:items-center maz:justify-end maz:gap-2 maz:px-6 maz:py-4"
         :class="{ '--divider maz:border-t maz:border-divider': footerDivider && !scrollable }"
       >
         <!--

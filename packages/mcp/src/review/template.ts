@@ -262,7 +262,13 @@ export function propSuggestions(name: string, component: ComponentApi, { contain
   ].slice(0, 3)
 }
 
+/** Read by Vue itself, on any component: never a typo of a prop (`ref` is close to `href`) */
+const VUE_ATTRIBUTES = new Set(['ref', 'key', 'is'])
+
 function reportUnknownProp(name: string, offset: number, component: ComponentApi, context: ReviewContext): void {
+  if (VUE_ATTRIBUTES.has(name))
+    return
+
   const passthrough = isPassthroughAttribute(name)
   const near = propSuggestions(name, component, { containing: !passthrough })
 
