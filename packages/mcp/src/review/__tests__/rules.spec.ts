@@ -162,6 +162,12 @@ describe('given the unknown-prop rule', () => {
     })
   })
 
+  describe('when attributes are reserved by Vue', () => {
+    it.each(['ref="action"', ':ref="setRef"', 'key="a"', ':key="id"', 'is="vue:MazBtn"'])('then %s is not reported', (attribute) => {
+      expect(rulesOf(template(`<MazBtn ${attribute}>x</MazBtn>`))).toEqual([])
+    })
+  })
+
   describe('when the component forwards its attributes to another component', () => {
     it('then the props of the receiving components are accepted', () => {
       expect(rulesOf(template('<MazDropdown icon="trash" :items="items" variant="outline" /><MazSelectCountry label="l" debounce /><MazDatePicker label="l" hint="h" error /><MazInputPhoneNumber label="l" hint="h" success />'))).toEqual([])
