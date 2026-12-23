@@ -15,6 +15,10 @@ export interface MazListProps {
    */
   title?: string
   /**
+   * Text displayed under the title and its actions, on the full width (use the `description` slot for rich content)
+   */
+  description?: string
+  /**
    * Text displayed under the block: a hint, a summary (use the `footer` slot for rich content)
    */
   footer?: string
@@ -65,6 +69,7 @@ import { ROUNDED_SIZE_CLASS } from './constants.ts'
 
 const {
   title,
+  description,
   footer,
   divider = true,
   bordered = true,
@@ -81,6 +86,8 @@ defineSlots<{
   'header': () => unknown
   /** Content at the end of the title row: a link, a count, an action */
   'header-end': () => unknown
+  /** Replace the description under the title row */
+  'description': () => unknown
   /** Replace the text under the block */
   'footer': () => unknown
 }>()
@@ -91,10 +98,12 @@ const items = useTemplateRef<HTMLElement>('items')
 const { overflowY } = useScrollOverflow(() => scrollable ? items.value : undefined)
 
 const titleId = useInstanceUniqId({ componentName: 'MazList' })
+const descriptionId = computed(() => `${titleId.value}-description`)
 
 const hasHeader = computed(() => !!title || hasSlotContent(slots.header) || hasSlotContent(slots['header-end']))
 const hasItems = computed(() => hasSlotContent(slots.default))
 const hasTitle = computed(() => !!title || hasSlotContent(slots.header))
+const hasDescription = computed(() => !!description || hasSlotContent(slots.description))
 const hasFooter = computed(() => !!footer || hasSlotContent(slots.footer))
 
 provide(mazListKey, {
@@ -122,6 +131,13 @@ const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, sm: 'maz:rounded-sm' }
       </div>
     </div>
 
+    <div v-if="hasDescription" :id="descriptionId" class="m-list__description maz:px-1 maz:text-caption maz:text-muted">
+      <!-- @slot description - Replace the description under the title row -->
+      <slot name="description">
+        {{ description }}
+      </slot>
+    </div>
+
     <div
       v-if="hasItems"
       ref="items"
@@ -136,6 +152,7 @@ const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, sm: 'maz:rounded-sm' }
       role="list"
       :aria-labelledby="hasTitle ? titleId : undefined"
       :aria-label="hasTitle ? undefined : ariaLabel"
+      :aria-describedby="hasDescription ? descriptionId : undefined"
     >
       <!-- @slot default - The items of the list (`MazListItem`) -->
       <slot />

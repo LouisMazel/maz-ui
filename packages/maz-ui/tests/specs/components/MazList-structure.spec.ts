@@ -101,3 +101,41 @@ describe('given MazListItem with a content zone', () => {
     })
   })
 })
+
+describe('given MazList with a description', () => {
+  describe('when the prop is used with a title', () => {
+    it('then it describes the list, out of its accessible name', () => {
+      const wrapper = mount(MazList, {
+        props: { title: 'Secrets', description: 'Available to every run' },
+        slots: { default: () => h(MazListItem, { title: 'A' }) },
+      })
+      const list = wrapper.find('.m-list__items')
+      const description = wrapper.find('.m-list__description')
+
+      expect(description.text()).toBe('Available to every run')
+      expect(wrapper.find('.m-list__header').element.contains(description.element)).toBe(false)
+      expect(wrapper.find(`[id="${list.attributes('aria-labelledby')}"]`).text()).toBe('Secrets')
+      expect(list.attributes('aria-describedby')).toBe(description.attributes('id'))
+    })
+  })
+
+  describe('when the slot is used', () => {
+    it('then it replaces the prop', () => {
+      const wrapper = mount(MazList, {
+        props: { description: 'Text' },
+        slots: { default: () => h(MazListItem, { title: 'A' }), description: () => h('a', 'Learn more') },
+      })
+
+      expect(wrapper.find('.m-list__description').text()).toBe('Learn more')
+    })
+  })
+
+  describe('when there is none', () => {
+    it('then nothing is added to the list', () => {
+      const wrapper = mount(MazList, { props: { title: 'Secrets' }, slots: { default: () => h(MazListItem, { title: 'A' }) } })
+
+      expect(wrapper.find('.m-list__description').exists()).toBe(false)
+      expect(wrapper.find('.m-list__items').attributes('aria-describedby')).toBeUndefined()
+    })
+  })
+})

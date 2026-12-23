@@ -801,16 +801,12 @@ import MazListItem from 'maz-ui/components/MazListItem'
   </template>
 </ComponentDemo>
 
-A title with a description under it keeps the `header-end` content on the line of the title.
+### Description
+
+`description` is a text under the title and its actions, on the full width. It is linked to the list as its accessible description, and stays out of its name. Use the `description` slot for rich content, like a link.
 
 <ComponentDemo>
-  <MazList bordered>
-    <template #header>
-      <div>Secrets</div>
-      <div class="maz:text-caption maz:text-muted maz:whitespace-normal">
-        Available to every run of the project as environment variables.
-      </div>
-    </template>
+  <MazList title="Secrets" description="Available to every run of the project as environment variables. The values are encrypted and never shown again.">
     <template #header-end>
       <MazBtn size="xs" color="neutral" :start-icon="MazPlus">
         Add
@@ -831,14 +827,10 @@ import MazListItem from 'maz-ui/components/MazListItem'
 </script>
 
 <template>
-  <MazList bordered>
-    <template #header>
-      <div>Secrets</div>
-      <div class="text-caption text-muted whitespace-normal">
-        Available to every run of the project as environment variables.
-      </div>
-    </template>
-
+  <MazList
+    title="Secrets"
+    description="Available to every run of the project as environment variables. The values are encrypted and never shown again."
+  >
     <template #header-end>
       <MazBtn size="xs" color="neutral" :start-icon="MazPlus">
         Add
@@ -853,6 +845,8 @@ import MazListItem from 'maz-ui/components/MazListItem'
 
   </template>
 </ComponentDemo>
+
+### Actions on a row
 
 Put buttons in the `actions` slot of a row. The whole row stays clickable and highlighted on hover, a click on a button only triggers the button, and a chevron at the end comes after the actions.
 
