@@ -167,6 +167,13 @@ export interface MazUiNuxtOptions {
      * @default false
      */
     componentsLayer?: boolean
+    /**
+     * Put the CSS of each page in its HTML, instead of links that block the first render: only the files the page
+     * already links, prerendered or rendered by the server (build only). For public sites, where the first visit
+     * counts: the HTML of every page is heavier, and its CSS is no longer cached between two full page loads.
+     * @default false
+     */
+    inline?: boolean
   }
 
   /**

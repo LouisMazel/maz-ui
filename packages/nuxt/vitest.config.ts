@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { coverageConfigDefaults, defaultExclude, defineConfig } from 'vitest/config'
 
 const resolveAliases = {
+  '#maz-ui/inline-css.mjs': resolve(import.meta.dirname, 'src/runtime/server/plugins/__tests__/fixtures/inline-css.mjs'),
   '#build/maz-ui-translations.mjs': resolve(import.meta.dirname, 'src/runtime/plugins/__tests__/fixtures/maz-ui-translations.mjs'),
   '#build/maz-ui-flags.mjs': resolve(import.meta.dirname, 'src/runtime/plugins/__tests__/fixtures/maz-ui-flags.mjs'),
   '#build/maz-ui-open-external.mjs': resolve(import.meta.dirname, 'src/runtime/plugins/__tests__/fixtures/maz-ui-open-external.mjs'),

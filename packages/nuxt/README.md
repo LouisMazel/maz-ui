@@ -25,7 +25,7 @@ Transform your Nuxt application with **Maz-UI** - a comprehensive Vue.js compone
 - **Zero Configuration** - Works instantly with sensible defaults
 - **Beautiful by Default** - Professional design with dark mode included
 - **Everything Auto-Imported** - No more import statements needed
-- **Super Fast** - Optimized for performance with tree-shaking
+- **Super Fast** - Tree-shaking, and the CSS of each page in its HTML with `css: { inline: true }`
 - **Developer Friendly** - TypeScript support and great DevTools
 - **Production Ready** - Perfect SSR/SSG support
 

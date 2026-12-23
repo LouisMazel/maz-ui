@@ -20,7 +20,7 @@ Check out the documentation of [@maz-ui/mcp](./mcp.md)
 - **Zero Configuration** - Works out of the box with sensible defaults
 - **Advanced Theming** - Built-in dark mode, custom themes, and CSS variables
 - **Auto-Import Everything** - Components, composables, and directives automatically available
-- **Performance Optimized** - Tree-shaking, lazy loading, and SSR-friendly CSS injection
+- **Performance Optimized** - Tree-shaking, lazy loading, SSR-friendly CSS injection, and [the CSS in the HTML](#css-in-the-html) for a faster first visit
 - **Developer Experience** - TypeScript support, DevTools integration, and IntelliSense
 - **Production Ready** - SSR/SSG support with client-side hydration
 
@@ -121,6 +121,7 @@ export default defineNuxtConfig({
     // CSS & Styling
     css: {
       injectCss: true, // Auto-inject Maz-UI styles
+      inline: true, // CSS of each page in its HTML: faster first visit of a public site
     },
 
     // Theming System
@@ -240,6 +241,9 @@ const css = {
 
   // Put the styles of the components in the `components` cascade layer: your Tailwind classes win over them without `!`
   componentsLayer: false,
+
+  // Put the CSS of each page in its HTML, for a faster first visit of a public site (build only), see below
+  inline: false,
 }
 ```
 
@@ -253,6 +257,27 @@ css: {
   },
 }
 ```
+
+#### CSS in the HTML
+
+By default, a page links one small CSS file per component it uses, and the browser waits for all of them before it shows anything. With `css.inline`, the page contains this CSS and shows up as soon as its HTML is there:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@maz-ui/nuxt'],
+  mazUi: {
+    css: { inline: true },
+  },
+})
+```
+
+On the home page of a public site (12 CSS files, simulated slow mobile), the first render goes from 1328 ms to 572 ms.
+
+- **Use it for** a public site (landing page, docs, blog), where the first visit counts. An app behind a login gains little.
+- **The cost**: the HTML of every page is heavier (about 25 kB compressed on that site), and its CSS is downloaded again with each full page load. The navigation inside the app does not download it again.
+- **What is inlined**: the CSS files the page already links, those of your app included. Never the whole library.
+- **Where**: the pages prerendered (`nuxi generate`) or rendered by the server. It brings nothing to a page with `ssr: false`, and it does nothing in dev.
+- **With a strict Content Security Policy**: allow inline styles, with a nonce or `'unsafe-inline'` in `style-src`. The theme of maz-ui and Nuxt already need it. The module inlines the CSS before the server plugins of your app, so the ones that add a nonce to the `<style>` tags cover it.
 
 ### Icons
 

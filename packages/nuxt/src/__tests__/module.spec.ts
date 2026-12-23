@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import moduleConfig from '../module'
 
-const { addComponent, addPlugin, addVitePlugin, MazUiComponentsLayer, MazUiPurgeCss, MazUiThemePresets, MazUiIcons, generateIconTypes, loadIconNames, resolveIconTypesModule, addImports, addTemplate, addTypeTemplate, updateTemplates, resolvePath, createResolver, defineNuxtModule, onDevtoolsReady, register, useLogger, logger, setupAgents, readPackageVersion, createRequire } = vi.hoisted(() => {
+const { setupInlineCss, addComponent, addPlugin, addVitePlugin, MazUiComponentsLayer, MazUiPurgeCss, MazUiThemePresets, MazUiIcons, generateIconTypes, loadIconNames, resolveIconTypesModule, addImports, addTemplate, addTypeTemplate, updateTemplates, resolvePath, createResolver, defineNuxtModule, onDevtoolsReady, register, useLogger, logger, setupAgents, readPackageVersion, createRequire } = vi.hoisted(() => {
   const logger = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -19,6 +19,7 @@ const { addComponent, addPlugin, addVitePlugin, MazUiComponentsLayer, MazUiPurge
       localMcpServer: true,
     })),
     readPackageVersion: vi.fn((): string | undefined => undefined),
+    setupInlineCss: vi.fn(),
     addComponent: vi.fn(),
     addPlugin: vi.fn(),
     addVitePlugin: vi.fn(),
@@ -69,6 +70,8 @@ vi.mock('@nuxt/kit', () => ({
   defineNuxtModule,
   useLogger,
 }))
+
+vi.mock('../inline-css', () => ({ setupInlineCss }))
 
 vi.mock('@maz-ui/vite-plugin', () => ({
   MazUiPurgeCss,
@@ -135,6 +138,7 @@ describe('nuxt module', () => {
         injectUtilities: false,
         purge: true,
         componentsLayer: false,
+        inline: false,
       })
     })
 
@@ -651,6 +655,32 @@ describe('nuxt module', () => {
             callSetup({ css: { componentsLayer: true } })
 
             expect(addVitePlugin).toHaveBeenCalledWith({ name: 'maz-ui:components-layer' })
+          })
+        })
+      })
+
+      describe('given the inline option', () => {
+        describe('when it is not set', () => {
+          it('then the pages keep the links of their CSS', () => {
+            callSetup({})
+
+            expect(setupInlineCss).not.toHaveBeenCalled()
+          })
+        })
+
+        describe('when it is true', () => {
+          it('then the server puts the CSS in the pages', () => {
+            const { nuxt } = callSetup({ css: { inline: true } })
+
+            expect(setupInlineCss).toHaveBeenCalledWith(nuxt, expect.stringContaining('runtime/server/plugins/inline-css'))
+          })
+        })
+
+        describe('when it is true in dev', () => {
+          it('then the pages keep the styles of Vite', () => {
+            callSetup({ css: { inline: true } }, {}, { dev: true })
+
+            expect(setupInlineCss).not.toHaveBeenCalled()
           })
         })
       })

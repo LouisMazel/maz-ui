@@ -25,6 +25,7 @@ import {
   useLogger,
 } from '@nuxt/kit'
 import { defu } from 'defu'
+import { setupInlineCss } from './inline-css'
 import { renderTranslationsMessages, TRANSLATIONS_MESSAGES_TEMPLATE } from './translations-messages'
 
 type MazUiComposables = keyof typeof import('maz-ui/composables')
@@ -83,6 +84,7 @@ const defaults = {
     injectUtilities: false,
     purge: true,
     componentsLayer: false,
+    inline: false,
   },
   theme: {
     preset: 'maz-ui',
@@ -439,6 +441,10 @@ export default defineNuxtModule<MazUiNuxtOptions>({
           ...(purgeOptions.entries ?? []),
         ],
       }))
+    }
+
+    if (moduleOptions.css.inline && !nuxt.options.dev) {
+      setupInlineCss(nuxt, resolve(_dirname, './runtime/server/plugins/inline-css'))
     }
 
     // Icons by name: each file registers the icons it uses, in its chunk
