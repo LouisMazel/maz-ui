@@ -62,5 +62,9 @@ jobs:
       - name: Check the published types
         run: pnpm exec nx ${{ steps.setup.outputs.nx-scope }} -t check:published-types
 
+      # The reactivity and the slots of the built files: the unit tests only see the sources
+      - name: Test the built package
+        run: pnpm exec nx ${{ steps.setup.outputs.nx-scope }} -t test:dist
+
       - name: Typecheck
         run: pnpm exec nx ${{ steps.setup.outputs.nx-scope }} -t typecheck

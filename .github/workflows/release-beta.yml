@@ -31,6 +31,11 @@ jobs:
       - name: Build the ESLint config
         run: pnpm -F @maz-ui/eslint-config build
 
+      # A direct push on develop does not run the checks of the pull requests: a broken build stops the release here,
+      # before the bump
+      - name: Test the built package
+        run: pnpm exec nx run maz-ui:test:dist
+
       # The project is set up above: the action runs `relizy release --yes` and installs the claude CLI. The packages
       # are built by the `before:publish` hook of relizy.config.ts: the published ones only, after the bump
       - name: Version Packages (Beta)

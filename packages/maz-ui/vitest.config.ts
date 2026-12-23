@@ -74,6 +74,8 @@ export default defineConfig({
       ...defaultExclude,
       '**/node_modules/**',
       '**/dist/**',
+      // Run by `test:dist`, once the package is built
+      'tests/built-package/**',
       '**/cypress/**',
       '**/.{idea,git,cache,output,temp}/**',
       '**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*',
