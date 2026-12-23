@@ -1,5 +1,43 @@
 # Change Log
 
+## v5.9.0-beta.14 (2026-12-23)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.13...v5.9.0-beta.14)
+
+### 🚀 Features
+
+- **maz-ui:** Add a description to MazList ([cb2ed8683](https://github.com/LouisMazel/maz-ui/commit/cb2ed8683))
+
+  `<MazList title="Secrets" description="Available to every run of the project.">` shows a text under the title and its actions, on the full width. Use the `description` slot for rich content, like a link.
+
+  It is linked to the list as its accessible description, and stays out of its name.
+
+- **nuxt:** Put the CSS of each page in its HTML with `css.inline` ([9a68e67f3](https://github.com/LouisMazel/maz-ui/commit/9a68e67f3))
+
+  A page shows up as soon as its HTML is there, without waiting for its CSS files: useful for the first visit of a public site. Only the CSS the page already links is inlined, on the prerendered and server rendered pages. The option is off by default:
+
+  ```ts
+  export default defineNuxtConfig({
+    modules: ['@maz-ui/nuxt'],
+    mazUi: {
+      css: { inline: true },
+    },
+  })
+  ```
+
+  The HTML gets heavier: see [when to use it](https://maz-ui.com/ecosystem/nuxt#css-in-the-html).
+
+### 🩹 Fixes
+
+- **maz-ui:** Refresh the relative times and show the slots added after the first render ([3dd65b635](https://github.com/LouisMazel/maz-ui/commit/3dd65b635))
+
+  - The text of `useRelativeTime` is refreshed as time passes: it kept its first value in the published package.
+  - A slot added after the first render of a component (a `v-if` on its `<template #footer>`) is now displayed.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.13 (2026-12-23)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.12...v5.9.0-beta.13)
