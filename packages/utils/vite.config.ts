@@ -74,7 +74,6 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: false,
-          propertyReadSideEffects: false,
           unknownGlobalSideEffects: false,
           manualPureFunctions: isProduction
             ? ['console.log', 'console.debug']

@@ -110,7 +110,6 @@ export default defineConfig({
       preserveEntrySignatures: 'allow-extension',
       treeshake: {
         moduleSideEffects: false,
-        propertyReadSideEffects: false,
         unknownGlobalSideEffects: false,
         manualPureFunctions: ['console.log', 'console.debug'],
       },
