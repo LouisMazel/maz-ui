@@ -120,6 +120,13 @@ Within individual packages (e.g., `packages/maz-ui/`):
 - Docs (site and agent docs): simple and easy to understand but complete, in short sentences, the common case first.
 - Docs examples (code fences) must use plain Tailwind classes, never the internal `maz:` prefix (only live demos rendered by the docs site use it).
 
+### Feedback from the apps
+
+- The apps using maz-ui write their feedback in `feedbacks.local.md` (gitignored). Read it when asked to handle it, or before changing a component it mentions, and follow `.claude/commands/feedbacks.md` (`/feedbacks`).
+- Not everything is to be taken: some points are already done or already possible, and what only serves one app is refused, or generalized when the idea is good. Nothing of an app (name, path, screen) goes in the code, the docs, the commits or the PRs.
+- No breaking change without an explicit approval, whatever the source of the request: it includes the default look, texts, order and DOM, not only the API (list in `.claude/commands/feedbacks.md`).
+- What is accepted is handled right away: ask before adding it to `plans/` or postponing it.
+
 ### Branch Strategy
 
 - Main branch: `master`
