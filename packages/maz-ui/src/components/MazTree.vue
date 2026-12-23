@@ -179,12 +179,14 @@ const filtered = computed(() => {
 
   const kept = new Set<string>()
   const opened = new Set<string>()
+  const matched = new Map<string, boolean>()
 
   function walk(list: MazTreeItem[], ancestorMatches: boolean): boolean {
     let found = false
 
     for (const item of list) {
       const self = matches(item)
+      matched.set(item.id, self)
       const below = walk(getChildren(item), ancestorMatches || self)
 
       if (self || below || ancestorMatches)
@@ -201,7 +203,7 @@ const filtered = computed(() => {
 
   walk(items, false)
 
-  return { kept, opened }
+  return { kept, opened, matched }
 })
 
 function isKept(item: MazTreeItem) {
@@ -223,9 +225,20 @@ function getSegments(item: MazTreeItem): FuzzySearchSegment[] | undefined {
 /** Folders opened or closed by the user during a search: they are not written to `v-model:expanded` */
 const searchExpanded = ref(new Map<string, boolean>())
 
-/** A new search opens its own folders. A function filter is not compared: an inline one changes at each render */
-watch(() => typeof filter === 'function' || query.value, () => {
-  searchExpanded.value = new Map()
+/** An inline function filter changes at each render: only its results tell a new search. The items added since are ignored */
+function hasOtherMatches(current: Map<string, boolean>, previous: Map<string, boolean>) {
+  return [...current].some(([id, isMatch]) => previous.has(id) && previous.get(id) !== isMatch)
+}
+
+/** A new search opens its own folders */
+watch([query, filtered], ([newQuery, current], [oldQuery, previous]) => {
+  const isNewSearch = newQuery !== oldQuery
+    || !current
+    || !previous
+    || (typeof filter === 'function' && hasOtherMatches(current.matched, previous.matched))
+
+  if (isNewSearch)
+    searchExpanded.value = new Map()
 })
 
 interface IndexEntry {

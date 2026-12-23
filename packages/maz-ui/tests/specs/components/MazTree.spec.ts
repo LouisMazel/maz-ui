@@ -327,6 +327,29 @@ describe('given a MazTree', () => {
     })
   })
 
+  describe('when a function filter finds other items', () => {
+    const matching = (...ids: string[]) => (entry: MazTreeItem) => ids.includes(entry.id)
+
+    it('then the folder closed by the user opens again', async () => {
+      const wrapper = mountTree({ filter: matching('a', 'b') })
+      await press(wrapper, 'src', 'ArrowLeft')
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('false')
+
+      await wrapper.setProps({ filter: matching('b') })
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('true')
+    })
+
+    it('then an item added to the tree keeps the folder closed', async () => {
+      const wrapper = mountTree({ filter: matching('b', 'new') })
+      await press(wrapper, 'src', 'ArrowLeft')
+
+      await wrapper.setProps({ items: [...items, { id: 'new', label: 'new.ts' }], filter: matching('b', 'new') })
+
+      expect(item(wrapper, 'src').attributes('aria-expanded')).toBe('false')
+    })
+  })
+
   describe('when a function filter is set', () => {
     it('then the items it accepts are shown', () => {
       const wrapper = mountTree({ filter: (entry: MazTreeItem) => entry.status === 'added' })

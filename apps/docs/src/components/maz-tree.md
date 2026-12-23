@@ -61,6 +61,7 @@ const items: MazTreeItem[] = [
   const checked = ref(['app'])
   const leaves = ref(['app'])
   const search = ref('')
+  const statusSearch = ref('')
   const lastAction = ref('')
 
   const team = [
@@ -133,9 +134,9 @@ const leaves = ref(['app'])
 
 ## Filter
 
-`filter` shows only the items that match, with their folders. A text matches the labels, case and accents ignored, and the matched letters are underlined. A function receives each item and returns `true` to keep it.
+`filter` shows only the items that match, with their folders. A text matches the labels, case and accents ignored, and the matched letters are underlined. A function receives each item and returns `true` to keep it: use it to search in something else than the label (a path, an alias, a status).
 
-During the search, the folders that hold a match are open; opening or closing one does not change `v-model:expanded`, so clearing the filter gives back the folders opened before. A folder that matches keeps all its items. The checked items hidden by the filter stay checked: checking a folder only checks the items shown. A lazy folder is searched once loaded: before, only its own label can match.
+During the search, the folders that hold a match are open; opening or closing one does not change `v-model:expanded`, so clearing the filter gives back the folders opened before. A new search opens the folders again: another text, or a function whose results change (also when the data changes). A folder that matches keeps all its items. The checked items hidden by the filter stay checked: checking a folder only checks the items shown. A lazy folder is searched once loaded: before, only its own label can match.
 
 <ComponentDemo>
   <div class="maz:flex maz:w-72 maz:flex-col maz:gap-2">
@@ -153,6 +154,34 @@ const search = ref('')
 <template>
   <MazInput v-model="search" label="Search a file" />
   <MazTree v-model="checked" :items="items" :filter="search" multiple label="Files" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
+With a function:
+
+<ComponentDemo>
+  <div class="maz:flex maz:w-72 maz:flex-col maz:gap-2">
+    <MazInput v-model="statusSearch" label="Search a status" />
+    <MazTree :items="items" :filter="statusSearch ? item => !!item.status?.includes(statusSearch.toLowerCase()) : undefined" label="Files by status" />
+  </div>
+
+<template #code>
+
+```vue
+<script lang="ts" setup>
+const search = ref('')
+
+function matchesStatus(item: MazTreeItem) {
+  return !!item.status?.includes(search.value.toLowerCase())
+}
+</script>
+
+<template>
+  <MazInput v-model="search" label="Search a status" />
+  <MazTree :items="items" :filter="search ? matchesStatus : undefined" label="Files by status" />
 </template>
 ```
 
