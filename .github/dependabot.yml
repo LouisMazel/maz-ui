@@ -7,12 +7,10 @@ version: 2
 updates:
   - package-ecosystem: npm # See documentation for possible values
     open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: '*'
     directory: / # Location of package manifests
-    target-branch: develop
     schedule:
       interval: weekly # Check for updates every week
     commit-message:
       prefix: chore(deps)
-    ignore:
-      - dependency-name: '*'
-        update-types: ['version-update:semver-patch']
