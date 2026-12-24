@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.15 (2026-12-24)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.14...v5.9.0-beta.15)
+
+### 🚀 Features
+
+- **maz-ui:** Add the `title` slot to MazList, deprecate `header` ([79e4a8428](https://github.com/LouisMazel/maz-ui/commit/79e4a8428))
+
+  The `title` slot replaces the `title` prop, like in the other components. The `header` slot still works, use `title` instead.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.14 (2026-12-23)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.13...v5.9.0-beta.14)
