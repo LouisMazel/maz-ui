@@ -489,8 +489,30 @@ const WRAPPER_INPUT_SIZE_CLASS = {
   mini: 'maz:h-[calc(var(--maz-control-height-mini,1.5rem)-(var(--maz-border-width)*2))]',
 } as const
 
-const LABEL_STATE_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[1em] maz:peer-not-placeholder-shown:text-xs maz:peer-[:-webkit-autofill]:-translate-y-[1em] maz:peer-[:-webkit-autofill]:text-xs'
-const LABEL_UP_CLASS = 'maz:-translate-y-[1em] maz:text-xs'
+/** The small sizes are lower than an icon or a button and its padding: they overflow evenly instead of growing the field */
+const SIDE_SIZE_CLASS: Partial<Record<MazSize, string>> = { mini: 'maz:-my-2', xs: 'maz:-my-2' }
+
+const LABEL_STATE_CLASS = 'maz:peer-not-placeholder-shown:text-xs maz:peer-[:-webkit-autofill]:text-xs'
+const LABEL_RISE_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[1em] maz:peer-[:-webkit-autofill]:-translate-y-[1em]'
+const LABEL_RISE_XS_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[0.75em] maz:peer-[:-webkit-autofill]:-translate-y-[0.75em]'
+
+/** `mini` has no room for a label above the value: the label gives way to it */
+const LABEL_MINI_CLASS = 'maz:peer-not-placeholder-shown:invisible maz:peer-[:-webkit-autofill]:invisible'
+
+const labelClass = computed(() => {
+  const isUp = alwaysUp.value || !!placeholder
+
+  if (size.value === 'mini')
+    return [LABEL_MINI_CLASS, isUp && 'maz:invisible']
+
+  const isXs = size.value === 'xs'
+
+  return [
+    LABEL_STATE_CLASS,
+    isXs ? LABEL_RISE_XS_CLASS : LABEL_RISE_CLASS,
+    isUp && ['maz:text-xs', isXs ? 'maz:-translate-y-[0.75em]' : 'maz:-translate-y-[1em]'],
+  ]
+})
 
 const INPUT_LABEL_PADDING_CLASS = 'maz:not-placeholder-shown:pt-4 maz:[&:-webkit-autofill]:pt-4'
 
@@ -501,10 +523,12 @@ const wrapperZClass = computed(() => {
   return hasState.value ? 'maz:z-2' : 'maz:z-1'
 })
 
-const inputPaddingTopClass = computed(() => [
-  alwaysUp.value || (!!placeholder && hasLabel.value) ? 'maz:pt-4' : 'maz:pt-0',
-  hasLabel.value && INPUT_LABEL_PADDING_CLASS,
-])
+const inputPaddingTopClass = computed(() => size.value === 'mini'
+  ? 'maz:pt-0'
+  : [
+      alwaysUp.value || (!!placeholder && hasLabel.value) ? 'maz:pt-4' : 'maz:pt-0',
+      hasLabel.value && INPUT_LABEL_PADDING_CLASS,
+    ])
 </script>
 
 <template>
@@ -549,7 +573,7 @@ const inputPaddingTopClass = computed(() => [
         { '--block': block, '--border': hasBorder, 'maz:w-full': block, 'maz:border maz:border-solid maz:field-focus': hasBorder, 'maz:field-focused': borderActive && hasBorder, 'maz:focus-within-ring maz:field-transition': !hasBorder, 'maz:text-muted': !hasState },
       ]"
     >
-      <div v-if="hasStartPart()" class="m-input-wrapper-start maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:ps-2">
+      <div v-if="hasStartPart()" class="m-input-wrapper-start maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:ps-2" :class="SIDE_SIZE_CLASS[size]">
         <!--
           @slot Custom content for the inline-start edge of the input field (left in LTR, right in RTL).
           Typically used for icons, buttons, or text. Overrides the startIcon prop when used
@@ -598,13 +622,13 @@ const inputPaddingTopClass = computed(() => [
         >
 
         <span
-          v-if="floatingText" class="m-input-label maz:pointer-events-none maz:absolute maz:inset-s-(--maz-control-padding-x-md,1rem) maz:w-full maz:origin-top-left maz:items-center maz:truncate maz:overflow-hidden maz:text-start maz:leading-6 maz:whitespace-nowrap" :class="[stateColor, LABEL_STATE_CLASS, { [LABEL_UP_CLASS]: alwaysUp || !!placeholder, 'maz:inset-s-2!': hasStartPart(), 'maz:pe-3!': hasLabel }]"
+          v-if="floatingText" class="m-input-label maz:pointer-events-none maz:absolute maz:inset-s-(--maz-control-padding-x-md,1rem) maz:w-full maz:origin-top-left maz:items-center maz:truncate maz:overflow-hidden maz:text-start maz:leading-6 maz:whitespace-nowrap" :class="[stateColor, labelClass, { 'maz:inset-s-2!': hasStartPart(), 'maz:pe-3!': hasLabel }]"
         >
           {{ floatingText }}
         </span>
       </div>
 
-      <div v-if="hasEndPart()" class="m-input-wrapper-end maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:pe-2">
+      <div v-if="hasEndPart()" class="m-input-wrapper-end maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:pe-2" :class="SIDE_SIZE_CLASS[size]">
         <!--
           @slot Custom content for the inline-end edge of the input field (right in LTR, left in RTL).
           Typically used for icons, buttons, or action elements. Overrides the endIcon prop when used.
@@ -618,7 +642,8 @@ const inputPaddingTopClass = computed(() => [
           <button
             v-if="canClear"
             type="button"
-            class="m-input-clear maz:flex maz:cursor-pointer maz:rounded-full maz:border-none maz:bg-transparent maz:p-0.5 maz:text-muted maz:focus-ring maz:hover:text-foreground"
+            class="m-input-clear maz:flex maz:cursor-pointer maz:rounded-full maz:border-none maz:bg-transparent maz:text-muted maz:focus-ring maz:hover:text-foreground"
+            :class="[size === 'mini' ? 'maz:p-0' : 'maz:p-0.5', { 'maz:-outline-offset-2!': SIDE_SIZE_CLASS[size] }]"
             :aria-label="clearLabel || t('input.clear')"
             @click.stop="clear"
           >

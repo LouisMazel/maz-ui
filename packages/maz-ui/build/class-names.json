@@ -1447,5 +1447,12 @@
   "maz:[&.--off:is(.--grow,.--variant-bottom-sheet,.--variant-drawer)]:backdrop-blur-[0rem]": "maz:pi0",
   "maz:[&.--off:is(.--grow,.--variant-bottom-sheet,.--variant-drawer)]:bg-transparent": "maz:qi0",
   "maz:[&.--off:is(.--grow,.--slide)]:backdrop-blur-[0rem]": "maz:ri0",
-  "maz:[&.--off:is(.--grow,.--slide)]:bg-transparent": "maz:si0"
+  "maz:[&.--off:is(.--grow,.--slide)]:bg-transparent": "maz:si0",
+  "maz:-my-2": "maz:ti0",
+  "maz:-outline-offset-2!": "maz:ui0",
+  "maz:peer-[:-webkit-autofill]:invisible": "maz:vi0",
+  "maz:peer-not-placeholder-shown:invisible": "maz:wi0",
+  "maz:-translate-y-[0.75em]": "maz:xi0",
+  "maz:peer-[:-webkit-autofill]:-translate-y-[0.75em]": "maz:yi0",
+  "maz:peer-not-placeholder-shown:-translate-y-[0.75em]": "maz:zi0"
 }

@@ -123,3 +123,31 @@ describe('given a MazInput', () => {
     })
   })
 })
+
+describe('given a MazInput with an icon on each side', () => {
+  describe.each([
+    ['mini', true],
+    ['xs', true],
+    ['sm', false],
+    ['md', false],
+  ] as const)('when its size is %s', (size, compact) => {
+    it(`then its sides ${compact ? 'do not grow' : 'keep the height of'} the field`, () => {
+      const wrapper = mount(MazInput, { props: { size, startIcon: '<svg />', endIcon: '<svg />' } })
+
+      expect(wrapper.find('.m-input-wrapper-start').classes('maz:-my-2')).toBe(compact)
+      expect(wrapper.find('.m-input-wrapper-end').classes('maz:-my-2')).toBe(compact)
+    })
+  })
+})
+
+describe('given a MazInput with a label and a value', () => {
+  describe('when its size is mini', () => {
+    it('then the label leaves its place to the value and still names the input', () => {
+      const wrapper = mount(MazInput, { props: { size: 'mini', label: 'Name', modelValue: 'Ada' } })
+
+      expect(wrapper.find('.m-input-label').classes()).toContain('maz:peer-not-placeholder-shown:invisible')
+      expect(wrapper.find('input').classes()).toContain('maz:pt-0')
+      expect(wrapper.find('input').attributes('aria-label')).toBe('Name')
+    })
+  })
+})
