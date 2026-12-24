@@ -11,7 +11,7 @@ export const mazListKey: InjectionKey<MazListContext> = Symbol('MazList')
 
 export interface MazListProps {
   /**
-   * Title displayed above the block (use the `header` slot for rich content)
+   * Title displayed above the block (use the `title` slot for rich content)
    */
   title?: string
   /**
@@ -83,6 +83,11 @@ defineSlots<{
   /** The items of the list (`MazListItem`, `MazListSeparator` to group them under a title) */
   'default': () => unknown
   /** Replace the title above the block */
+  'title': () => unknown
+  /**
+   * Deprecated, use the `title` slot instead
+   * @deprecated Use the `title` slot instead
+   */
   'header': () => unknown
   /** Content at the end of the title row: a link, a count, an action */
   'header-end': () => unknown
@@ -100,9 +105,9 @@ const { overflowY } = useScrollOverflow(() => scrollable ? items.value : undefin
 const titleId = useInstanceUniqId({ componentName: 'MazList' })
 const descriptionId = computed(() => `${titleId.value}-description`)
 
-const hasHeader = computed(() => !!title || hasSlotContent(slots.header) || hasSlotContent(slots['header-end']))
 const hasItems = computed(() => hasSlotContent(slots.default))
-const hasTitle = computed(() => !!title || hasSlotContent(slots.header))
+const hasTitle = computed(() => !!title || hasSlotContent(slots.title) || hasSlotContent(slots.header))
+const hasHeader = computed(() => hasTitle.value || hasSlotContent(slots['header-end']))
 const hasDescription = computed(() => !!description || hasSlotContent(slots.description))
 const hasFooter = computed(() => !!footer || hasSlotContent(slots.footer))
 
@@ -120,9 +125,12 @@ const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, sm: 'maz:rounded-sm' }
       class="m-list__header maz:flex maz:items-baseline maz:gap-3 maz:px-1 maz:pt-1"
     >
       <div v-if="hasTitle" :id="titleId" class="m-list__title maz:min-w-0 maz:flex-1 maz:truncate maz:text-title-4 maz:text-foreground">
-        <!-- @slot header - Replace the title above the block -->
-        <slot name="header">
-          {{ title }}
+        <!-- @slot title - Replace the title above the block -->
+        <slot name="title">
+          <!-- @slot header - Deprecated, use the `title` slot instead -->
+          <slot name="header">
+            {{ title }}
+          </slot>
         </slot>
       </div>
       <div v-if="hasSlotContent($slots['header-end'])" class="m-list__header-end maz:ms-auto maz:flex maz:flex-none maz:items-center maz:gap-2 maz:text-caption">

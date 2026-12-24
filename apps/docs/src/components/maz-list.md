@@ -728,11 +728,11 @@ const team = [
 
 ## Header, footer and actions
 
-`title` and `footer` accept plain text. For richer content use the `header` and `footer` slots, and `header-end` for something at the end of the title row, like a "See all" link or a count.
+`title` and `footer` accept plain text. For richer content use the `title` and `footer` slots, and `header-end` for something at the end of the title row, like a "See all" link or a count.
 
 <ComponentDemo>
   <MazList>
-    <template #header>Recent activity</template>
+    <template #title>Recent activity</template>
     <template #header-end>
       <MazLink href="#header-footer-and-actions" class="maz:text-xs">See all</MazLink>
     </template>
@@ -763,7 +763,7 @@ import MazListItem from 'maz-ui/components/MazListItem'
 
 <template>
   <MazList>
-    <template #header>
+    <template #title>
       Recent activity
     </template>
 
@@ -1019,7 +1019,7 @@ const clicked = ref('none')
 ## Accessibility
 
 - The list is rendered with `role="list"` and each row with `role="listitem"`, so screen readers announce the count of rows.
-- When the list has a title (the `title` prop or the `header` slot), it names the list through `aria-labelledby`. Without a title, set `aria-label` on `MazList`.
+- When the list has a title (the `title` prop or the `title` slot), it names the list through `aria-labelledby`. Without a title, set `aria-label` on `MazList`.
 - A collapsible row is a `<button>` with `aria-expanded` and `aria-controls` pointing at the expanded content. The chevron is decorative (`aria-hidden`).
 - A clickable row is a `<button type="button">`, a row with `to` or `href` is a link, a static row is a plain `div`. Disabled rows use `disabled` (buttons) or `aria-disabled` (links).
 - The `start-actions` and `actions` slots are rendered **next to** the clickable area, not inside it, so a checkbox, a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.

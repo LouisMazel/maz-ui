@@ -45,6 +45,67 @@ describe('given MazList component', () => {
     })
   })
 
+  describe('when rendered with the title slot', () => {
+    it('then it replaces the title prop and names the list', () => {
+      const wrapper = mountList({ title: 'Prop' }, { title: () => h('b', 'Rich') })
+      const title = wrapper.find('.m-list__title')
+
+      expect(title.html()).toContain('<b>Rich</b>')
+      expect(title.text()).toBe('Rich')
+      expect(wrapper.find('.m-list__items').attributes('aria-labelledby')).toBe(title.attributes('id'))
+    })
+  })
+
+  describe('when rendered with the title slot only', () => {
+    it('then the title is displayed without the prop', () => {
+      const wrapper = mountList({}, { title: () => 'Rich' })
+
+      expect(wrapper.find('.m-list__header .m-list__title').text()).toBe('Rich')
+    })
+  })
+
+  describe('when the title slot renders nothing', () => {
+    it('then the title prop is displayed', () => {
+      const wrapper = mountList({ title: 'Prop' }, { title: () => [] })
+
+      expect(wrapper.find('.m-list__title').text()).toBe('Prop')
+    })
+  })
+
+  describe('when rendered with the deprecated header slot', () => {
+    it('then it still replaces the title and names the list', () => {
+      const wrapper = mountList({ title: 'Prop' }, { header: () => 'Legacy' })
+      const title = wrapper.find('.m-list__title')
+
+      expect(title.text()).toBe('Legacy')
+      expect(wrapper.find('.m-list__items').attributes('aria-labelledby')).toBe(title.attributes('id'))
+    })
+  })
+
+  describe('when rendered with the deprecated header slot only', () => {
+    it('then the title is displayed without the prop', () => {
+      const wrapper = mountList({}, { header: () => 'Legacy' })
+
+      expect(wrapper.find('.m-list__header .m-list__title').text()).toBe('Legacy')
+    })
+  })
+
+  describe('when the title slot renders nothing next to the header slot', () => {
+    it('then the header slot is displayed', () => {
+      const wrapper = mountList({ title: 'Prop' }, { title: () => [], header: () => 'Legacy' })
+
+      expect(wrapper.find('.m-list__title').text()).toBe('Legacy')
+    })
+  })
+
+  describe('when rendered with the title and the header slots', () => {
+    it('then the title slot wins', () => {
+      const wrapper = mountList({}, { title: () => 'Rich', header: () => 'Legacy' })
+
+      expect(wrapper.find('.m-list__title').text()).toBe('Rich')
+    })
+  })
+
   describe('when rendered with the header-end slot', () => {
     it('then the slot is displayed next to the title', () => {
       const wrapper = mountList({ title: 'Packages' }, {
