@@ -45,6 +45,10 @@ export interface MazSliderProps {
   animated?: boolean
 }
 
+defineOptions({
+  inheritAttrs: false,
+})
+
 const {
   modelValue,
   labels,
@@ -421,6 +425,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
 <template>
   <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
   <div
+    v-bind="{ ...$attrs, 'aria-label': undefined, 'aria-labelledby': undefined }"
     :style="[wrapperStyle, sliderStyle, { fontSize: size }]"
     class="m-slider m-reset-css maz:px-6 maz:py-[1em]"
     :class="[`m-slider--${color}`, { 'm-slider--labels': labels, 'm-slider--static': !animated }]"
@@ -459,7 +464,8 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
         :key="`cursor-${i}`"
         type="button"
         role="slider"
-        :aria-label="t('aria.value')"
+        :aria-label="($attrs['aria-label'] as string | undefined) ?? t('aria.value')"
+        :aria-labelledby="($attrs['aria-labelledby'] as string | undefined)"
         :aria-valuenow="Number(tmpValues?.[i])"
         :aria-valuemin="min"
         :aria-valuemax="max"

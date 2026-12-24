@@ -383,6 +383,8 @@ const borderColorState = computed(() => {
     class="m-input-code m-reset-css maz:inline-flex maz:flex-col maz:gap-[0.5em] maz:align-top"
     :class="[size ? `--${size}` : undefined, SIZE_TEXT_CLASS[size], classProp, { '--complete': isComplete, '--static': !animated, 'maz:leading-4': (size as string) === 'mini' }]"
     :disabled
+    :aria-label="($attrs['aria-label'] as string | undefined)"
+    :aria-labelledby="($attrs['aria-labelledby'] as string | undefined)"
     :style="[style, { '--input-border-color': getFieldFocusColor(color), '--m-field-color': getFieldFocusColor(color) }]"
   >
     <div ref="codeWrapper" class="m-input-code__wrapper maz:inline-flex maz:gap-[1em]">
@@ -398,7 +400,6 @@ const borderColorState = computed(() => {
           class="maz:size-full maz:bg-transparent maz:text-center maz:font-mono maz:text-[1.5em] maz:outline-hidden"
           :class="{ 'maz:disabled-cursor maz:text-muted': disabled }"
           :name="`m-input-code-${item}`"
-          :aria-label="`${t('aria.character')} ${item}`"
           minlength="1"
           :maxlength="item === 1 ? undefined : 1"
           :inputmode="acceptAlpha ? 'text' : 'numeric'"
@@ -408,6 +409,8 @@ const borderColorState = computed(() => {
           :aria-describedby="hint ? `${instanceId}-hint` : undefined"
           :required="required"
           v-bind="$attrs"
+          :aria-label="`${t('aria.character')} ${item}`"
+          :aria-labelledby="undefined"
           :value="inputValues.get(item)"
           @input="handleNewValue($event, item)"
           @keydown="handleKeydown($event, item)"

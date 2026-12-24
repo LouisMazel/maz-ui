@@ -411,7 +411,7 @@ const stateColor = computed(() => {
         <MazIcon :icon="MazMinus" class="m-input-number__button__icon maz:text-base" />
       </MazBtn>
       <MazInput
-        v-bind="{ ...$attrs, ...inputProps }"
+        v-bind="{ 'aria-label': fieldLabel || topLabel, ...$attrs, ...inputProps }"
         :id="instanceId"
         :label="labelOnTop ? undefined : fieldLabel"
         :model-value="currentValue"

@@ -578,7 +578,7 @@ const inputPaddingTopClass = computed(() => [
           :aria-invalid="error || undefined"
           :aria-describedby="getDescribedBy()"
           :placeholder="placeholder || ' '"
-          :aria-label="label || placeholder"
+          :aria-label="($attrs['aria-label'] as string | undefined) ?? (label || (topLabelText ? undefined : placeholder))"
           :type="inputType"
           :inputmode
           :name

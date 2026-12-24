@@ -558,4 +558,26 @@ Set `:animated="false"` to turn the check and these transitions off. Reduced mot
   </template>
 </ComponentDemo>
 
+## Accessibility
+
+The name read by screen readers is the first one set: `aria-labelledby`, `aria-label`, `label`, `top-label`, then `placeholder`. When the title of the field is already displayed next to it, set `aria-label` or `aria-labelledby`:
+
+<ComponentDemo>
+  <div class="maz:flex maz:items-center maz:justify-between maz:gap-4">
+    <span id="input-project-name">Project name</span>
+    <MazInput v-model="inputValue" aria-labelledby="input-project-name" autocomplete="off" />
+  </div>
+
+<template #code>
+
+```html
+<span id="project-name">Project name</span>
+<MazInput v-model="inputValue" aria-labelledby="project-name" />
+
+<MazInput v-model="search" aria-label="Search a project" />
+```
+
+  </template>
+</ComponentDemo>
+
 <!--@include: ./../../.vitepress/generated-docs/maz-input.doc.md-->

@@ -841,7 +841,7 @@ defineExpose({
         :id="listboxId"
         ref="listbox"
         :options="listOptions"
-        :label="label || topLabel || placeholder || messages.results.replace('{count}', String(listOptions.length))"
+        :label="($attrs['aria-label'] as string | undefined) || label || topLabel || placeholder || messages.results.replace('{count}', String(listOptions.length))"
         :get-option-id="getOptionId"
         :is-selected="isSelectedOption"
         :color

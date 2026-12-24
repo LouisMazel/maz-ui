@@ -805,7 +805,7 @@ provide<MazInputPhoneNumberInjectedData>('mazInputPhoneNumberData', {
         ref="phoneInput"
         class="m-input-phone-number__phone-input"
         :model-value="phoneNumber"
-        v-bind="{ ...$attrs, ...phoneInputAttributes }"
+        v-bind="{ 'aria-label': label || topLabel, ...$attrs, ...phoneInputAttributes }"
         :color
         :size
         :auto-format

@@ -225,8 +225,8 @@ defineExpose({
     :class="[classProp, { '--block': block, 'maz:w-full': block, '--disabled': disabled }]"
     :style
     role="group"
-    :aria-label="topLabelText ? undefined : label"
-    :aria-labelledby="topLabelText ? labelId : undefined"
+    :aria-label="($attrs['aria-label'] as string | undefined) ?? (topLabelText ? undefined : label)"
+    :aria-labelledby="($attrs['aria-labelledby'] as string | undefined) ?? (topLabelText && !$attrs['aria-label'] ? labelId : undefined)"
     :aria-describedby="assistiveText ? assistiveTextId : undefined"
   >
     <span

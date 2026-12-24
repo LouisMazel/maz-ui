@@ -84,4 +84,8 @@ Set `:animated="false"` to turn them off. Reduced motion is respected.
   </template>
 </ComponentDemo>
 
+## Accessibility
+
+Set `aria-label` (or `aria-labelledby`) to name the group of inputs: `<MazInputCode v-model="code" aria-label="Security code" />`. Each input keeps its own name ("Character 1", "Character 2"...).
+
 <!--@include: ./../../.vitepress/generated-docs/maz-input-code.doc.md-->

@@ -324,7 +324,7 @@ function focusInput() {
         class="m-input-tags__input maz:m-0 maz:h-(--m-input-tags-line) maz:min-w-16 maz:grow maz:basis-24 maz:appearance-none maz:border-none maz:bg-transparent maz:px-1 maz:py-0 maz:text-foreground maz:shadow-none maz:outline-hidden maz:placeholder:text-muted maz:disabled:disabled-cursor maz:disabled:text-muted"
         type="text"
         :placeholder="inputPlaceholder"
-        :aria-label="label || placeholder"
+        :aria-label="($attrs['aria-label'] as string | undefined) ?? (label || (topLabelText ? undefined : placeholder))"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="assistiveText ? `${instanceId}-assistive-text` : undefined"
         :disabled

@@ -893,7 +893,7 @@ defineExpose({
           :id="listboxId"
           ref="listbox"
           :options="optionList ?? []"
-          :label="listboxLabel"
+          :label="($attrs['aria-label'] as string | undefined) || listboxLabel"
           :get-option-id="getOptionId"
           :is-selected="isSelectedOption"
           :is-empty-value="option => isNullOrUndefined(option[optionValueKey])"

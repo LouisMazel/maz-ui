@@ -228,7 +228,7 @@ In right-to-left languages the fill starts from the right and <kbd>←</kbd> inc
 
 ## Accessibility
 
-Each cursor is a `slider` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext` when `labels` are set.
+Each cursor is a `slider` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext` when `labels` are set. Set `aria-label` (or `aria-labelledby`) on `MazSlider` to name its cursors: `<MazSlider v-model="volume" aria-label="Volume" />`.
 
 **Keyboard**: <kbd>←</kbd> / <kbd>↓</kbd> and <kbd>→</kbd> / <kbd>↑</kbd> move by one `step`, <kbd>Page Down</kbd> / <kbd>Page Up</kbd> by ten steps, <kbd>Home</kbd> / <kbd>End</kbd> to the lowest / highest value allowed for the cursor (a cursor never passes its neighbours).
 
