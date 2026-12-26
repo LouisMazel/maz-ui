@@ -440,7 +440,7 @@ const panelStyles = computed(() => {
 })
 
 interface TriggerEventHandlers {
-  onClick?: () => void
+  onClick?: (event: MouseEvent) => void
   onClickCapture?: () => void
   onMouseenter?: () => void
   onMouseleave?: () => void
@@ -597,6 +597,16 @@ const wrapperTriggerAttributes = computed(() => {
   }
 })
 
+/** The browser sends a second click to the field of a clicked label: only that one toggles the panel */
+function isLabelOfTriggerField(event: MouseEvent) {
+  const element = (event.target as Element).closest('label, a, button, input, select, textarea')
+  return element instanceof HTMLLabelElement
+    && !event.defaultPrevented
+    && !!element.control
+    && !element.control.matches(':disabled')
+    && (event.currentTarget as Element).contains(element.control)
+}
+
 const triggerEvents = computed(() => {
   if (disabled || effectiveTrigger.value === 'manual')
     return {}
@@ -628,8 +638,8 @@ const triggerEvents = computed(() => {
       wasOpenBeforeClick = isOpen.value
     }
     // The slot content can already have handled the click with `toggle`, `open` or `close`
-    events.onClick = () => {
-      if (isOpen.value === wasOpenBeforeClick)
+    events.onClick = (event: MouseEvent) => {
+      if (isOpen.value === wasOpenBeforeClick && !isLabelOfTriggerField(event))
         toggle()
     }
 
