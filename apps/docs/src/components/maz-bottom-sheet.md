@@ -169,29 +169,34 @@ The scaled element is transformed, so its `position: fixed` children (a fixed he
 
 ## Scrollable content
 
-A long content scrolls inside the sheet. The swipe never fights the scroll: scroll the content, and drag the sheet down once the content is back at the top.
+The sheet is as tall as its content, and stops just under the top of the screen. A longer content scrolls inside the sheet, with the header and the footer in place. With [snap points](#snap-points), the content scrolls and the footer is visible once the sheet is fully open. The swipe never fights the scroll: scroll the content, and drag the sheet down once the content is back at the top.
 
 <ComponentDemo>
   <MazBtn @click="scrollOpened = true">Open with a long content</MazBtn>
 
   <MazBottomSheet v-model="scrollOpened" title="Long content">
-    <div class="maz:max-h-64 maz:overflow-y-auto">
-      <p v-for="line in 30" :key="line" class="maz:my-2">Line {{ line }}</p>
-    </div>
+    <p v-for="line in 50" :key="line" class="maz:my-2">Line {{ line }}</p>
+    <template #footer="{ close }">
+      <MazBtn @click="close">Done</MazBtn>
+    </template>
   </MazBottomSheet>
 
 <template #code>
 
 ```html
 <MazBottomSheet v-model="isOpen" title="Long content">
-  <div class="max-h-64 overflow-y-auto">
-    <p v-for="line in 30" :key="line">Line {{ line }}</p>
-  </div>
+  <p v-for="line in 50" :key="line">Line {{ line }}</p>
+
+  <template #footer="{ close }">
+    <MazBtn @click="close">Done</MazBtn>
+  </template>
 </MazBottomSheet>
 ```
 
   </template>
 </ComponentDemo>
+
+The content is clipped at the edges of its area. To let an element stick out of the sheet (an image above its top edge, a menu that is not teleported), set `:scrollable="false"`: the sheet then has no maximum height, so keep its content short.
 
 ## Header with an icon
 
@@ -270,7 +275,7 @@ Everything in the header is replaceable: use `#icon` and `#title` to customize p
 
 ## Max width
 
-On mobile the sheet is always **full-width**. From the tablet breakpoint and up, it is **constrained** to `max-width` and centered horizontally. The default `max-width` is `35rem`; pass the `max-width` prop (a [`MazSizeUnit`](#props)) to override it.
+On mobile the sheet is always **full-width**. From the tablet breakpoint and up, it is **constrained** to `max-width` and centered horizontally. The default `max-width` is `40rem`; pass the `max-width` prop (a [`MazSizeUnit`](#props)) to override it.
 
 <ComponentDemo>
   <MazBtn @click="wideOpened = true">Open wide sheet</MazBtn>

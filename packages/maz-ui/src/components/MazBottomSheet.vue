@@ -41,6 +41,12 @@ export interface BottomSheetProps {
   hideHeader?: boolean
   /** Add the padding on the content area */
   padding?: boolean
+  /**
+   * The sheet never gets taller than the screen: a long content scrolls inside it.
+   * Set to `false` to let the content overflow the sheet
+   * @default true
+   */
+  scrollable?: boolean
   /** Persistent bottom sheet (not closable by clicking outside and remove close button) */
   persistent?: boolean
   /**
@@ -90,6 +96,7 @@ const {
   hideCloseButton = false,
   hideHeader = false,
   padding = true,
+  scrollable = true,
   persistent,
   swipeToClose = true,
   snapPoints,
@@ -323,7 +330,10 @@ function onClose(value: void) {
       <div
         ref="sheetEl"
         class="m-bottom-sheet maz:relative maz:flex maz:w-full maz:flex-col maz:rounded-t-md maz:border-x maz:border-t maz:border-divider maz:bg-container maz:text-foreground maz:shadow-elevation maz:drop-shadow-md maz:after:absolute maz:after:inset-x-0 maz:after:top-full maz:after:h-16 maz:after:bg-inherit maz:after:content-['']"
-        :class="{ '--dragging maz:will-change-transform maz:select-none': isDragging }"
+        :class="{
+          '--dragging maz:will-change-transform maz:select-none': isDragging,
+          'maz:max-h-[calc(100dvh-1rem-env(safe-area-inset-top))]': scrollable && !snapPoints?.length,
+        }"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="backdropProps.ariaLabelledby ?? (hasTitle ? titleId : undefined)"
@@ -401,6 +411,7 @@ function onClose(value: void) {
           class="m-bottom-sheet__content maz:flex-1"
           :class="{
             'maz:p-4': padding,
+            'maz:min-h-0 maz:scrollbar-themed maz:overflow-y-auto maz:overscroll-contain': scrollable,
           }"
         >
           <!--

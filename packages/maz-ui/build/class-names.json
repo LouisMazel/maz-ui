@@ -1459,5 +1459,6 @@
   "maz:focus:placeholder:opacity-100": "maz:bj0",
   "maz:outline-offset-0!": "maz:cj0",
   "maz:peer-focus:invisible": "maz:dj0",
-  "maz:placeholder:opacity-0": "maz:ej0"
+  "maz:placeholder:opacity-0": "maz:ej0",
+  "maz:max-h-[calc(100dvh-1rem-env(safe-area-inset-top))]": "maz:fj0"
 }

@@ -313,3 +313,44 @@ describe('given MazBottomSheet component', () => {
     })
   })
 })
+
+describe('given a MazBottomSheet with a content of any height', () => {
+  const MAX_HEIGHT_CLASS = 'maz:max-h-[calc(100dvh-1rem-env(safe-area-inset-top))]'
+
+  function mountSheet(props: Record<string, unknown> = {}) {
+    const wrapper = mount(MazBottomSheet, { props: { modelValue: true, ...props } })
+
+    return {
+      sheet: wrapper.find('.m-bottom-sheet').classes(),
+      content: wrapper.find('.m-bottom-sheet__content').classes(),
+    }
+  }
+
+  describe('when it has no snap points', () => {
+    it('then the sheet stops under the top of the screen and its content scrolls', () => {
+      const { sheet, content } = mountSheet()
+
+      expect(sheet).toContain(MAX_HEIGHT_CLASS)
+      expect(content).toEqual(expect.arrayContaining(['maz:min-h-0', 'maz:overflow-y-auto']))
+    })
+  })
+
+  describe('when it has snap points', () => {
+    it('then the snap points give its height and its content scrolls', () => {
+      const { sheet, content } = mountSheet({ snapPoints: [1] })
+
+      expect(sheet).not.toContain(MAX_HEIGHT_CLASS)
+      expect(content).toContain('maz:overflow-y-auto')
+    })
+  })
+
+  describe('when scrollable is false', () => {
+    it('then nothing limits nor clips the content', () => {
+      const { sheet, content } = mountSheet({ scrollable: false })
+
+      expect(sheet).not.toContain(MAX_HEIGHT_CLASS)
+      expect(content).not.toContain('maz:min-h-0')
+      expect(content).not.toContain('maz:overflow-y-auto')
+    })
+  })
+})

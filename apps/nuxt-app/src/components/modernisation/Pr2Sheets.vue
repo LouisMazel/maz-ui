@@ -63,11 +63,9 @@ function openDrawer(side: Side) {
         Ouvrir avec une longue liste
       </MazBtn>
       <MazBottomSheet v-model="scrollOpened" title="Longue liste">
-        <div class="max-h-64 overflow-y-auto rounded-lg border border-divider p-3">
-          <p v-for="line in 40" :key="line" class="my-2">
-            Élément {{ line }}
-          </p>
-        </div>
+        <p v-for="line in 40" :key="line" class="my-2">
+          Élément {{ line }}
+        </p>
       </MazBottomSheet>
     </ModernisationDemo>
 
