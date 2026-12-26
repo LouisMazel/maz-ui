@@ -1,5 +1,19 @@
 # Change Log
 
+## v5.9.0-beta.18 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.17...v5.9.0-beta.18)
+
+### 🚀 Features
+
+- **nuxt:** Auto-import `useWakeLock` ([058e89436](https://github.com/LouisMazel/maz-ui/commit/058e89436))
+
+  Turn it off with `composables: { useWakeLock: false }` in the `mazUi` options.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.17 (2026-12-26)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)

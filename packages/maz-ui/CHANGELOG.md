@@ -1,5 +1,42 @@
 # Change Log
 
+## v5.9.0-beta.18 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.17...v5.9.0-beta.18)
+
+### 🚀 Features
+
+- **maz-ui:** Add `topLabel` to MazTimePicker ([a3214b103](https://github.com/LouisMazel/maz-ui/commit/a3214b103))
+
+  `<MazTimePicker top-label="Departure time" />` shows a label above the field, like the other fields. The default floating "Time" is then not shown, a `label` you set still is.
+
+- **maz-ui:** Add `useWakeLock` to keep the screen on ([ec24b21de](https://github.com/LouisMazel/maz-ui/commit/ec24b21de))
+
+  `useWakeLock()` keeps the screen on while the page is visible: a recipe, a timer, a presentation, a TV screen. The lock is taken again when the user comes back to the page, and released when the component is unmounted.
+
+  `useWakeLock({ enabled })` follows a boolean, a ref or a getter. It returns `isActive`, `isSupported` and `error`, the reason when the browser refuses.
+
+  See the [useWakeLock documentation](https://maz-ui.com/composables/use-wake-lock).
+
+### 🩹 Fixes
+
+- **maz-ui:** A click on the label above a field opens its panel and keeps it open ([e0cc05f96](https://github.com/LouisMazel/maz-ui/commit/e0cc05f96))
+
+  The panel of `MazSelect`, `MazDatePicker`, `MazTimePicker` and of a `MazPopover` with a labelled field in its trigger closed right after it opened.
+
+- **maz-ui:** The collapsed content of MazExpandAnimation can no longer be focused ([26c9ff0c4](https://github.com/LouisMazel/maz-ui/commit/26c9ff0c4))
+
+  The Tab key skips it, also in `MazListItem`, `MazAccordion`, `MazStepper`, `MazCard` and `MazSidebarMenuSub`. To focus a field right after opening, wait for `nextTick()` first.
+
+- **maz-ui:** MazListItem - name the button of the row and keep its actions off the edges ([6c760ed9b](https://github.com/LouisMazel/maz-ui/commit/6c760ed9b))
+
+  - The `aria-label` and `aria-labelledby` of a clickable, link or collapsible row go on its button or its link, no longer on the `listitem`. Update a test that finds the row by this name.
+  - The `actions` and `start-actions` slots keep a space above and below, scaled with the size and the density: a row with a large control can be a few pixels taller.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.17 (2026-12-26)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)

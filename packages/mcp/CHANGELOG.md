@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.9.0-beta.18 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.17...v5.9.0-beta.18)
+
+### 🚀 Features
+
+- **mcp:** The review suggests `useWakeLock` instead of a hand-written screen lock ([eb1fb31c7](https://github.com/LouisMazel/maz-ui/commit/eb1fb31c7))
+
+  It flags `navigator.wakeLock.request()`, `nosleep.js` and the `useWakeLock` of VueUse.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.17 (2026-12-26)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)
