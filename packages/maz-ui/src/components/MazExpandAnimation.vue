@@ -67,6 +67,7 @@ onUnmounted(() => {
     class="m-expand-animation m-reset-css maz:grid maz:max-w-full maz:scrollbar-themed maz:overflow-x-auto"
     :class="isOpen ? 'm-expand-animation--expanded maz:grid-rows-[1fr]' : 'maz:grid-rows-[0fr]'"
     :aria-hidden="!isOpen"
+    :inert="!isOpen || undefined"
     role="region"
     :style="{ '--expand-animation-duration': duration, '--expand-animation-timing-function': timingFunction }"
   >
