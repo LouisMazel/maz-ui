@@ -453,6 +453,8 @@ const time12 = ref('02:30 pm')
 </template>
 </ComponentDemo>
 
+Without a value, the wheels of `only-time` open on the current time. Nothing is chosen until the user picks a time.
+
 ### Custom Minute Intervals
 
 <ComponentDemo>

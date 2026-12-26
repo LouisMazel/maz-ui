@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { MazColor } from '../types.ts'
 import type { MazTimePickerWheelItem } from './MazTimePickerWheel.vue'
+import type { ParsedTime } from './utils.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useInstanceUniqId } from '../../composables/useInstanceUniqId.ts'
 import MazTimePickerWheel from './MazTimePickerWheel.vue'
 import { buildSlots, formatTime, getPeriodLabels, normalizeTime, pad, parseTime, toMinutes, toTime } from './utils.ts'
@@ -21,6 +22,7 @@ const {
   color = 'primary',
   disabled = false,
   name,
+  startNow = true,
 } = defineProps<{
   modelValue?: string | null
   variant: 'wheel' | 'slots'
@@ -35,6 +37,8 @@ const {
   color?: MazColor
   disabled?: boolean
   name?: string
+  /** Without a value, the wheels show the current time instead of the first one */
+  startNow?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -69,7 +73,39 @@ function nearestMinute(minutes: number) {
   return minuteValues.value.reduce((best, item) => (Math.abs(item - minutes) < Math.abs(best - minutes) ? item : best), 0)
 }
 
-const isPm = computed(() => (current.value ? current.value.hours >= 12 : false))
+// Read once mounted: the time of the server is not the one of the browser
+const now = ref<number>()
+
+onMounted(() => {
+  const date = new Date()
+  now.value = date.getHours() * 60 + date.getMinutes()
+})
+
+/** The allowed time closest to now, on which the wheels open without a value */
+const start = computed(() => {
+  if (current.value || !startNow || now.value === undefined)
+    return undefined
+
+  let best: ParsedTime | undefined
+  let bestDistance = Infinity
+
+  for (let hours = 0; hours < 24; hours++) {
+    for (const minutes of minuteValues.value) {
+      const distance = Math.abs(hours * 60 + minutes - now.value)
+      if (distance < bestDistance && isAllowed(hours, minutes)) {
+        best = { hours, minutes }
+        bestDistance = distance
+      }
+    }
+  }
+
+  return best
+})
+
+/** What the wheels show: the value, else the time they open on */
+const shown = computed(() => current.value ?? start.value)
+
+const isPm = computed(() => (shown.value ? shown.value.hours >= 12 : false))
 const periodLabels = computed(() => getPeriodLabels(locale))
 
 function toHours24(hourKey: number, pm: boolean) {
@@ -91,7 +127,7 @@ const hourItems = computed<MazTimePickerWheelItem[]>(() => {
 const minuteItems = computed<MazTimePickerWheelItem[]>(() => minuteValues.value.map(minutes => ({
   key: minutes,
   label: pad(minutes),
-  disabled: current.value ? !isAllowed(current.value.hours, minutes) : false,
+  disabled: shown.value ? !isAllowed(shown.value.hours, minutes) : false,
 })))
 
 const periodItems = computed<MazTimePickerWheelItem[]>(() => [
@@ -100,13 +136,18 @@ const periodItems = computed<MazTimePickerWheelItem[]>(() => [
 ])
 
 const hourKey = computed(() => {
-  if (!current.value)
+  if (!shown.value)
     return undefined
 
-  return hour12 ? (current.value.hours % 12 || 12) : current.value.hours
+  return hour12 ? (shown.value.hours % 12 || 12) : shown.value.hours
 })
 
-const minuteKey = computed(() => (current.value ? nearestMinute(current.value.minutes) : undefined))
+const minuteKey = computed(() => (shown.value ? nearestMinute(shown.value.minutes) : undefined))
+const periodKey = computed(() => (shown.value ? (isPm.value ? 'pm' : 'am') : undefined))
+
+function wheelKeys(key: string | number | undefined) {
+  return current.value ? { modelValue: key } : { startKey: key }
+}
 
 function update(hours: number, minutes: number) {
   emit('update:model-value', toTime(hours, minutes))
@@ -120,19 +161,21 @@ function onHour(key: string | number) {
 }
 
 function onMinute(key: string | number) {
-  update(current.value?.hours ?? toHours24(hourKey.value ?? (hour12 ? 12 : 0), isPm.value), Number(key))
+  update(shown.value?.hours ?? 0, Number(key))
 }
 
 function onPeriod(key: string | number) {
-  const pm = key === 'pm'
-  const base = current.value?.hours ?? 0
-
-  update((base % 12) + (pm ? 12 : 0), minuteKey.value ?? 0)
+  update(((shown.value?.hours ?? 0) % 12) + (key === 'pm' ? 12 : 0), minuteKey.value ?? 0)
 }
 
 function commit() {
-  if (current.value)
-    emit('select', toTime(current.value.hours, current.value.minutes))
+  if (!shown.value)
+    return
+
+  if (!current.value)
+    update(shown.value.hours, shown.value.minutes)
+
+  emit('select', toTime(shown.value.hours, shown.value.minutes))
 }
 
 const slotList = computed(() => (slots
@@ -173,13 +216,13 @@ const labels = computed(() => ({
   <div class="m-time-picker-panel maz:p-2" :class="[`--${variant}`, `--${color}`, { 'maz:min-w-[min(17rem,80vw)]': variant === 'slots' }]" :style="{ '--m-time-color': `var(--maz-${color})`, '--m-time-foreground': `var(--maz-${color}-foreground)` }">
     <div v-if="variant === 'wheel'" class="m-time-picker-panel__wheels maz:relative maz:flex maz:flex-center maz:gap-1 maz:[direction:ltr]">
       <span class="m-time-picker-panel__band maz:pointer-events-none maz:absolute maz:inset-x-0 maz:top-1/2 maz:h-[calc(2.25rem*var(--maz-density-ratio,1))] maz:-translate-y-1/2 maz:rounded-[0.5rem] maz:bg-[color-mix(in_oklab,var(--m-time-color)_14%,transparent)]" aria-hidden="true" />
-      <MazTimePickerWheel :items="hourItems" :model-value="hourKey" :label="labels.hours" :disabled @update:model-value="onHour" @commit="commit" />
+      <MazTimePickerWheel :items="hourItems" v-bind="wheelKeys(hourKey)" :label="labels.hours" :disabled @update:model-value="onHour" @commit="commit" />
       <span class="m-time-picker-panel__colon maz:relative maz:font-semibold" aria-hidden="true">:</span>
-      <MazTimePickerWheel :items="minuteItems" :model-value="minuteKey" :label="labels.minutes" :disabled @update:model-value="onMinute" @commit="commit" />
+      <MazTimePickerWheel :items="minuteItems" v-bind="wheelKeys(minuteKey)" :label="labels.minutes" :disabled @update:model-value="onMinute" @commit="commit" />
       <MazTimePickerWheel
         v-if="hour12"
         :items="periodItems"
-        :model-value="current ? (isPm ? 'pm' : 'am') : undefined"
+        v-bind="wheelKeys(periodKey)"
         :label="labels.period"
         :disabled
         @update:model-value="onPeriod"

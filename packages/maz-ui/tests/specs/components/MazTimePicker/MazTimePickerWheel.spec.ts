@@ -211,6 +211,63 @@ describe('given a MazTimePickerWheel', () => {
     })
   })
 
+  describe('when it opens on an item without a value', () => {
+    it('then the item is centered but not chosen, even once the scroll settles', async () => {
+      const wrapper = mountWheel({ modelValue: undefined, startKey: 7 })
+      const list = wrapper.find('[role="listbox"]')
+
+      expect((list.element as HTMLElement).scrollTop).toBe(7 * 36)
+      await list.trigger('scroll')
+      await list.trigger('scrollend')
+
+      expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(0)
+      expect(wrapper.emitted('update:model-value')).toBeUndefined()
+    })
+
+    it('then the centered item is announced without being selected', () => {
+      const wrapper = mountWheel({ modelValue: undefined, startKey: 7 })
+
+      expect(wrapper.find('[role="listbox"]').attributes('aria-activedescendant')).toBe(wrapper.findAll('[role="option"]')[7]!.attributes('id'))
+    })
+
+    it('then new items of the same length do not move the wheel during a scroll', async () => {
+      const wrapper = mountWheel({ modelValue: undefined, startKey: 7 })
+      const list = wrapper.find('[role="listbox"]').element as HTMLElement
+
+      list.scrollTop = 2 * 36
+      await wrapper.setProps({ items: items.map(item => ({ ...item })) })
+      await flushPromises()
+
+      expect(list.scrollTop).toBe(2 * 36)
+    })
+
+    it('then a start that comes later moves the wheel at once', async () => {
+      const wrapper = mountWheel({ modelValue: undefined })
+
+      await wrapper.setProps({ startKey: 7 })
+      await flushPromises()
+
+      expect(Element.prototype.scrollTo).toHaveBeenLastCalledWith({ top: 7 * 36, behavior: 'instant' })
+    })
+
+    it('then a click on the centered item chooses it', async () => {
+      const wrapper = mountWheel({ modelValue: undefined, startKey: 7 })
+
+      await wrapper.findAll('[role="option"]')[7]!.trigger('click')
+
+      expect(wrapper.emitted('update:model-value')).toEqual([[7]])
+    })
+
+    it('then a cleared value sends the wheel back to the start', async () => {
+      const wrapper = mountWheel({ modelValue: 2 })
+
+      await wrapper.setProps({ modelValue: undefined, startKey: 7 })
+      await flushPromises()
+
+      expect((wrapper.find('[role="listbox"]').element as HTMLElement).scrollTop).toBe(7 * 36)
+    })
+  })
+
   describe('when the value changes from the outside', () => {
     it('then the wheel scrolls to it', async () => {
       const wrapper = mountWheel()

@@ -155,6 +155,7 @@ const currentCalendarDate = computed({
           :hour12="isHour12"
           :locale="locale || undefined"
           :step="minuteInterval"
+          :start-now="!hasDate"
           :min="minTime"
           :max="maxTime"
           :disabled-hours
