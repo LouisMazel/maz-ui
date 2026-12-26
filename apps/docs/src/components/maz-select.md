@@ -75,6 +75,23 @@ selectedValues: {{ selectedValues }}
 
 </ComponentDemo>
 
+## Clearable
+
+Add `clearable` to show a button that empties the selection. The value becomes `undefined`, or `[]` with `multiple`.
+
+<ComponentDemo>
+  <MazSelect v-model="clearableValue" :options="colors" label="Color (optional)" clearable />
+
+<template #code>
+
+```html
+<MazSelect v-model="value" :options="colors" label="Color (optional)" clearable />
+```
+
+</template>
+
+</ComponentDemo>
+
 ## Search
 
 Use `search` property to add a search input in the options list.
@@ -384,6 +401,7 @@ const customOptions = [
   import { ref } from 'vue'
 
   const optGroupValue = ref()
+  const clearableValue = ref('info')
   const selectedValue = ref()
   const selectedValueCustom = ref('destructive')
   const selectedUser = ref()

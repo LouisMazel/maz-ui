@@ -182,6 +182,7 @@ const {
   block,
   autocomplete,
   disabled,
+  clearable,
   displayCode,
   error,
   warning,
@@ -363,6 +364,7 @@ const flagUrl = computed(() => {
       :max-list-width
       :min-list-width
       :disabled
+      :clearable
       :color
       :placeholder
       :label

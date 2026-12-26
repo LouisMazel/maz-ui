@@ -29,6 +29,7 @@ import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import { SIZE_TEXT_CLASS } from './constants.ts'
+import MazFieldClear from './MazField/MazFieldClear.vue'
 import MazIcon from './MazIcon.vue'
 import MazInput from './MazInput.vue'
 import MazPopover from './MazPopover.vue'
@@ -160,6 +161,11 @@ export interface MazSelectProps<Value extends MazInputValue, Option extends MazS
   required?: boolean
   /** Disable the component */
   disabled?: boolean
+  /**
+   * Shows a button that clears the value, once there is one. The value becomes `undefined` (`[]` with `multiple`)
+   * @default false
+   */
+  clearable?: boolean
   /** The input will be displayed in full width */
   block?: boolean
   /**
@@ -220,6 +226,8 @@ const {
   translations,
   searchFunction,
   search,
+  disabled = false,
+  clearable = false,
   options,
   label,
   topLabel,
@@ -676,6 +684,14 @@ function updateValue(inputOption: MazSelectNormalizedOption, mustCloseList = tru
   focusMainInput()
 }
 
+const canClear = computed(() => clearable && !disabled && selectedOptions.value.length > 0)
+
+function clear() {
+  emits('update:model-value', (multiple ? [] : undefined) as Multiple extends true ? Value[] : Value)
+  emitInputMainInput()
+  focusMainInput()
+}
+
 function focusEdgeOption(event: KeyboardEvent) {
   const itemsElements = document.querySelectorAll<HTMLElement>(`#${instanceId.value}-option-list .m-select-list-item`)
 
@@ -836,6 +852,7 @@ defineExpose({
         </template>
 
         <template #end-icon>
+          <MazFieldClear :visible="canClear" @clear="clear" />
           <!--
             @slot Add and replace a custom inline-end icon (right in LTR, left in RTL)
             @binding {boolean} is-open Current open state of the popover

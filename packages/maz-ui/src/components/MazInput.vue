@@ -4,10 +4,8 @@ import type { MazIconLike } from '../composables/useMazIconProps.ts'
 import type { MazColor, MazRoundedSize, MazSize } from './types.ts'
 import { MazEye } from '@maz-ui/icons/lazy/MazEye'
 import { MazEyeSlash } from '@maz-ui/icons/lazy/MazEyeSlash'
-import { MazXMark } from '@maz-ui/icons/lazy/MazXMark'
-import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { debounce as debounceFn } from '@maz-ui/utils/helpers/debounce'
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, useAttrs } from 'vue'
 import { useFieldTopLabel, useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
@@ -18,6 +16,8 @@ import { useReactiveSlots } from '../utils/reactiveSlots.ts'
 import { ROUNDED_SIZE_CLASS, SIZE_TEXT_CLASS } from './constants.ts'
 import MazBtn from './MazBtn.vue'
 import MazDrawnIcon from './MazDrawnIcon.vue'
+import { FIELD_CLEAR_CONTEXT } from './MazField/fieldClear.ts'
+import MazFieldClear from './MazField/MazFieldClear.vue'
 import MazFieldMessage from './MazField/MazFieldMessage.vue'
 import { getFieldFocusColor, useFieldState } from './MazField/useFieldState.ts'
 import MazIcon from './MazIcon.vue'
@@ -344,7 +344,6 @@ const { size, roundedSize } = useGlobalConfig<{ size: MazSize, roundedSize: MazR
 
 const attrs = useAttrs()
 const { shouldReduceMotion } = useReducedMotion()
-const { t } = useTranslations()
 
 const MazSpinner = defineAsyncComponent(() => import('./MazSpinner.vue'))
 
@@ -493,6 +492,8 @@ const WRAPPER_INPUT_SIZE_CLASS = {
 /** The small sizes have no room for a padding around an icon or a button */
 const isSmall = computed(() => size.value === 'mini' || size.value === 'xs')
 
+provide(FIELD_CLEAR_CONTEXT, { size, animated: computed(() => animated && !shouldReduceMotion.value) })
+
 const LABEL_STATE_CLASS = 'maz:peer-not-placeholder-shown:text-xs maz:peer-[:-webkit-autofill]:text-xs'
 const LABEL_RISE_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[1em] maz:peer-[:-webkit-autofill]:-translate-y-[1em]'
 const LABEL_RISE_XS_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[0.75em] maz:peer-[:-webkit-autofill]:-translate-y-[0.75em]'
@@ -639,18 +640,7 @@ const inputTextClass = computed(() => size.value === 'mini'
           <MazIcon v-if="endIconProps" v-bind="endIconProps" class="maz:text-xl" :class="stateColor || 'maz:text-muted'" />
         </slot>
 
-        <Transition name="m-input-end-action" :css="animated && !shouldReduceMotion">
-          <button
-            v-if="canClear"
-            type="button"
-            class="m-input-clear maz:flex maz:cursor-pointer maz:rounded-full maz:border-none maz:bg-transparent maz:text-muted maz:focus-ring maz:hover:text-foreground"
-            :class="[size === 'mini' ? 'maz:p-0' : 'maz:p-0.5', { 'maz:-outline-offset-2!': isSmall }]"
-            :aria-label="clearLabel || t('input.clear')"
-            @click.stop="clear"
-          >
-            <MazXMark class="maz:text-xl" />
-          </button>
-        </Transition>
+        <MazFieldClear :visible="canClear" :label="clearLabel" @clear="clear" />
 
         <MazDrawnIcon v-if="showValidCheck" name="check" class="m-input-valid maz:text-xl maz:text-success-600" />
 
@@ -711,23 +701,5 @@ const inputTextClass = computed(() => size.value === 'mini'
       background-color 0s 600000s,
       color 0s 600000s;
   }
-}
-
-.m-input-end-action-enter-active {
-  transition:
-    opacity calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
-    transform calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-spring, ease-out);
-}
-
-.m-input-end-action-leave-active {
-  transition:
-    opacity calc(var(--maz-motion-normal, 200ms) * 0.7 * var(--maz-motion-scale, 1)) var(--maz-easing-in, ease-in),
-    transform calc(var(--maz-motion-normal, 200ms) * 0.7 * var(--maz-motion-scale, 1)) var(--maz-easing-in, ease-in);
-}
-
-.m-input-end-action-enter-from,
-.m-input-end-action-leave-to {
-  opacity: 0;
-  transform: scale(0.6);
 }
 </style>

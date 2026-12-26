@@ -60,8 +60,10 @@ Scroll a wheel, click a value, or use the arrows. Page up and Page down move by 
 
 When nothing is chosen yet, the wheels open on the current time, rounded to the `step` and moved to the closest allowed time (`min`, `max`, `disabled-hours`...). Nothing is chosen for the user: the value stays empty until they scroll, click a time or press Enter.
 
+Add `clearable` to show a button that empties the field: the value becomes an empty string.
+
 <ComponentDemo>
-  <MazTimePicker v-model="reminder" label="Reminder (optional)" :step="5" />
+  <MazTimePicker v-model="reminder" label="Reminder (optional)" clearable :step="5" />
 
   <p class="maz:mt-4">Value: {{ reminder || 'none' }}</p>
 
@@ -76,7 +78,7 @@ const reminder = ref('')
 </script>
 
 <template>
-  <MazTimePicker v-model="reminder" label="Reminder (optional)" :step="5" />
+  <MazTimePicker v-model="reminder" label="Reminder (optional)" clearable :step="5" />
 </template>
 ```
 

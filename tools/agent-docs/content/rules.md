@@ -26,7 +26,7 @@ Never guess an API: only use documented props, events, slots and imports.
 - These composables work without plugin. Their global options go in the MazUi plugin: `app.use(MazUi, { theme, toast: { position: 'top-right' }, dialog: { acceptText: 'Yes' } })` (Nuxt: `mazUi: { toast: {...}, dialog: {...} }`). Outside of a component (store, router guard), `useToast` and `useDialog` need the MazUi plugin, `useWait` works anywhere.
 - Animations on scroll: `v-reveal` (`maz-ui/directives/vReveal`), `MazReveal` or `useReveal` for HTML you do not control; the AOS (`aos`, `useAos`, `data-maz-aos`) is deprecated. The directives are off by default with Nuxt (`mazUi.directives.vReveal`, `vTooltip`, or import the directive).
 - Forms: `useFormValidator` / `useFormField` with your Standard Schema library (Zod, Valibot, ArkType).
-- Fields: `clearable` on `MazInput`, `counter` on `MazTextarea`, `strength` on `MazInputSecret` for a password meter, `variant="cards"` on `MazRadioButtons` / `MazChecklist` for choices in cards, `multiple` on `MazSegmented` for a group of toggles; a dense UI with the `density: 'compact'` option of MazUi (Nuxt: `mazUi.density`), the label above every field with `defaults.global.topLabel`.
+- Fields: `clearable` on `MazInput`, `MazSelect`, `MazDatePicker` and `MazTimePicker`, `counter` on `MazTextarea`, `strength` on `MazInputSecret` for a password meter, `variant="cards"` on `MazRadioButtons` / `MazChecklist` for choices in cards, `multiple` on `MazSegmented` for a group of toggles; a dense UI with the `density: 'compact'` option of MazUi (Nuxt: `mazUi.density`), the label above every field with `defaults.global.topLabel`.
 
 ### Motion
 
