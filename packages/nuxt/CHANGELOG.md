@@ -1,5 +1,23 @@
 # Change Log
 
+## v5.9.0-beta.17 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)
+
+### 📦 Build
+
+- **deps:** Update 10 dependencies ([#1808](https://github.com/LouisMazel/maz-ui/pull/1808))
+
+  - @nuxt/devtools-kit ^4.3.0 -> ^4.4.0
+  - figlet ^1.13.0 -> ^1.13.2
+  - marked ^18.4.2 -> ^18.4.4
+  - shiki ^4.7.0 -> ^4.8.2
+  - stylelint-plugin-tailwindcss ^3.2.8 -> ^3.2.9
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.16 (2026-12-26)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.15...v5.9.0-beta.16)

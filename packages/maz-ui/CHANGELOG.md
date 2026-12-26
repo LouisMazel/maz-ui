@@ -1,5 +1,35 @@
 # Change Log
 
+## v5.9.0-beta.17 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)
+
+### 🚀 Features
+
+- **maz-ui:** Add `clearable` to MazSelect, MazSelectCountry, MazDatePicker and MazTimePicker ([26b74db8b](https://github.com/LouisMazel/maz-ui/commit/26b74db8b))
+
+  A button in the field empties the value without opening the panel. It is off by default. The value becomes `undefined` for the select and the date picker (`[]` with `multiple`, an empty `start` and `end` for a range) and an empty string for the time picker.
+
+### 🩹 Fixes
+
+- **maz-ui:** The empty time wheels open on the current time instead of 00:00 ([8403ae9e9](https://github.com/LouisMazel/maz-ui/commit/8403ae9e9))
+
+  Without a value, the wheels of `MazTimePicker` and of `MazDatePicker` with `only-time` open on the current time, rounded to the step and moved to the closest allowed time. Nothing is emitted until the user scrolls, clicks a time or presses Enter. Choosing an hour first keeps the minutes shown: use `step` (or `minute-interval`) for rounder times.
+
+### 📦 Build
+
+- **deps:** Update 10 dependencies ([#1808](https://github.com/LouisMazel/maz-ui/pull/1808))
+
+  - @nuxt/devtools-kit ^4.3.0 -> ^4.4.0
+  - figlet ^1.13.0 -> ^1.13.2
+  - marked ^18.4.2 -> ^18.4.4
+  - shiki ^4.7.0 -> ^4.8.2
+  - stylelint-plugin-tailwindcss ^3.2.8 -> ^3.2.9
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.16 (2026-12-26)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.15...v5.9.0-beta.16)
