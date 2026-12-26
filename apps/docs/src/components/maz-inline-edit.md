@@ -13,6 +13,8 @@ description: MazInlineEdit is a text that becomes a field when it is clicked. Th
 
 Click the text, or press Enter or F2 when it has the focus. Enter saves, Escape restores the old text, and leaving the field saves.
 
+A pencil shows that the text can be edited: on hover and focus with a mouse, always on a touch screen, where there is no hover.
+
 <ComponentDemo expanded>
   <MazInlineEdit v-model="title" class="maz:text-xl maz:font-semibold" />
 
@@ -98,7 +100,7 @@ With `:submit-on-blur="false"`, leaving the field restores the old text.
 - The text is a real `button`, so it is in the tab sequence. Its name is the text followed by "Edit".
 - The field is named with `label` (default "Edit"). An error is linked with `aria-describedby`, announced as an alert, and sets `aria-invalid`.
 - After Enter or Escape, the focus goes back to the text.
-- The text and the field share one grid cell: there is no layout shift. The error and the hint (pencil, check) are positioned out of the flow.
+- The text and the field share one grid cell: there is no layout shift. The error and the hint (pencil, check) are positioned out of the flow. On a touch screen, the button keeps a space for the hint after the text.
 - The check and the rolling use the motion tokens and are off with reduced motion.
 
 <!--@include: ./../../.vitepress/generated-docs/maz-inline-edit.doc.md-->

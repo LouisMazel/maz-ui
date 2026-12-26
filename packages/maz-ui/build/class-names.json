@@ -1460,5 +1460,11 @@
   "maz:outline-offset-0!": "maz:cj0",
   "maz:peer-focus:invisible": "maz:dj0",
   "maz:placeholder:opacity-0": "maz:ej0",
-  "maz:max-h-[calc(100dvh-1rem-env(safe-area-inset-top))]": "maz:fj0"
+  "maz:max-h-[calc(100dvh-1rem-env(safe-area-inset-top))]": "maz:fj0",
+  "maz:text-[clamp(0.8em,0.75rem,1em)]": "maz:gj0",
+  "maz:[@media(hover:none)]:inset-e-0": "maz:hj0",
+  "maz:[@media(hover:none)]:inset-s-auto": "maz:ij0",
+  "maz:[@media(hover:none)]:not-disabled:pe-[calc(0.25em+clamp(0.8em,0.75rem,1em)*1.2)]": "maz:jj0",
+  "maz:[@media(hover:none)]:opacity-100": "maz:kj0",
+  "maz:max-w-[calc(100%+0.5em)]": "maz:lj0"
 }

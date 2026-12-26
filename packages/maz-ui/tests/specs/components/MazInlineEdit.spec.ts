@@ -41,6 +41,15 @@ describe('given a MazInlineEdit', () => {
       wrapper.unmount()
     })
 
+    it('then the pencil hint is visible without hover on a touch screen only, in a space of the button', () => {
+      const wrapper = mount(MazInlineEdit, { props: { modelValue: 'Title' } })
+      const hintClasses = wrapper.find('.m-inline-edit__hint').classes()
+
+      expect(hintClasses).toContain('maz:opacity-0')
+      expect(hintClasses).toContain('maz:[@media(hover:none)]:opacity-100')
+      expect(wrapper.find('.m-inline-edit__display').classes().join(' ')).toContain('maz:[@media(hover:none)]:not-disabled:pe-')
+    })
+
     it('then the pencil hint is present', () => {
       const wrapper = mountEdit()
 

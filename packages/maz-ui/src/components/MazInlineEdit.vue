@@ -83,6 +83,10 @@ const DISPLAY_CLASSES = [
   'maz:hover:not-disabled:bg-foreground/7',
 ]
 
+/** No hover on a touch screen: the hint is always visible, in a space of its own inside the button (a tap on it edits) */
+const TOUCH_SPACE_CLASS = 'maz:[@media(hover:none)]:not-disabled:pe-[calc(0.25em+clamp(0.8em,0.75rem,1em)*1.2)]'
+const TOUCH_HINT_CLASS = 'maz:[@media(hover:none)]:inset-s-auto maz:[@media(hover:none)]:inset-e-0'
+
 const INPUT_CLASSES = [
   'maz:w-0 maz:min-w-full maz:bg-(--maz-input-bg,var(--maz-container,transparent)) maz:text-inherit',
   'maz:placeholder:text-muted',
@@ -220,12 +224,12 @@ function onInput() {
 
 <template>
   <component :is="tag" class="m-inline-edit m-reset-css maz:group/inline-edit maz:relative maz:inline-block maz:max-w-full maz:align-bottom" :class="{ '--editing': editing, '--disabled': disabled }">
-    <span class="m-inline-edit__grid maz:mx-[-0.25em] maz:inline-grid maz:max-w-full maz:*:col-start-1 maz:*:row-start-1">
+    <span class="m-inline-edit__grid maz:mx-[-0.25em] maz:inline-grid maz:max-w-[calc(100%+0.5em)] maz:*:col-start-1 maz:*:row-start-1">
       <button
         ref="display"
         type="button"
         class="m-inline-edit__display"
-        :class="[FIELD_CLASSES, DISPLAY_CLASSES, shown ? 'maz:text-inherit' : 'maz:text-muted', { '--empty': !shown, '--hidden': editing, 'maz:invisible': editing }]"
+        :class="[FIELD_CLASSES, DISPLAY_CLASSES, TOUCH_SPACE_CLASS, shown ? 'maz:text-inherit' : 'maz:text-muted', { '--empty': !shown, '--hidden': editing, 'maz:invisible': editing }]"
         :disabled
         :tabindex="editing ? -1 : undefined"
         :aria-hidden="editing || undefined"
@@ -255,8 +259,8 @@ function onInput() {
       </template>
     </span>
 
-    <MazIcon v-if="!editing && !saved && !disabled" :icon="MazPencil" class="m-inline-edit__hint maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[max(0.8em,1.125rem)] maz:text-foreground/65 maz:opacity-0 maz:group-focus-within/inline-edit:opacity-100 maz:group-hover/inline-edit:opacity-100" aria-hidden="true" />
-    <MazDrawnIcon v-if="saved && !editing" name="check" class="m-inline-edit__saved maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[max(0.8em,1.125rem)] maz:text-success" />
+    <MazIcon v-if="!editing && !saved && !disabled" :icon="MazPencil" class="m-inline-edit__hint maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[clamp(0.8em,0.75rem,1em)] maz:text-foreground/65 maz:opacity-0 maz:group-focus-within/inline-edit:opacity-100 maz:group-hover/inline-edit:opacity-100 maz:[@media(hover:none)]:opacity-100" :class="TOUCH_HINT_CLASS" aria-hidden="true" />
+    <MazDrawnIcon v-if="saved && !editing" name="check" class="m-inline-edit__saved maz:pointer-events-none maz:absolute maz:inset-s-full maz:top-1/2 maz:ms-[0.2em] maz:-translate-y-1/2 maz:text-[clamp(0.8em,0.75rem,1em)] maz:text-success" :class="TOUCH_HINT_CLASS" />
 
     <span v-if="error" :id="errorId" class="m-inline-edit__error maz:absolute maz:inset-s-[-0.25em] maz:top-full maz:mt-1.5 maz:px-[0.25em] maz:text-xs/tight maz:font-normal maz:whitespace-nowrap maz:text-destructive" role="alert">{{ error }}</span>
   </component>
