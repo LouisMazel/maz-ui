@@ -1,5 +1,49 @@
 # Change Log
 
+## v5.9.0-beta.16 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.15...v5.9.0-beta.16)
+
+### 🩹 Fixes
+
+- **maz-ui:** The `aria-label` given to a field names it ([91ad29537](https://github.com/LouisMazel/maz-ui/commit/91ad29537))
+
+  `<MazSelect aria-label="Severity" />` was announced without a name: the `aria-label` now comes before `label` and `placeholder` on every field.
+
+  With a `top-label`, the placeholder no longer names the field. If a test finds the field by its placeholder name, use the `top-label`.
+
+  On `MazInputCode` the `aria-label` names the group, on `MazSlider` it names the cursors.
+
+- **maz-ui:** The `mini` and `xs` fields keep their height and show their whole label ([afb0146c8](https://github.com/LouisMazel/maz-ui/commit/afb0146c8))
+
+  An icon, a button or a loader made `MazInput`, `MazSelect` and the other fields higher than their size, with the text too high. By default `mini` is now always 24px high and `xs` 32px, so these fields can be a bit lower than before.
+
+  In `xs`, the top of the floating label is no longer cut. In `mini`, the label is only shown while the field is empty: there is no room for it above the value.
+
+- **maz-ui:** MazList - center the `header-end` content on the title ([e900e6012](https://github.com/LouisMazel/maz-ui/commit/e900e6012))
+
+  A select, a switch, a button or a text in `header-end` is vertically centered with the title, whatever its size. For a text under the title, use `description`.
+
+- **maz-ui:** The `mini` and `xs` fields no longer crop their content ([074cd9da9](https://github.com/LouisMazel/maz-ui/commit/074cd9da9))
+
+  A slot content taller than a `mini` or `xs` field (a button in `end-icon`) is no longer cut: the field grows around it, with the text centered. The swatch of `MazColorPicker` is smaller in `mini`, and its focus ring is whole.
+
+  In `mini`, a field with a `label` and a `placeholder` now shows its label while it is empty, and its placeholder on focus.
+
+- **maz-ui:** The content of MazBottomSheet scrolls instead of going off the screen ([d06b147ab](https://github.com/LouisMazel/maz-ui/commit/d06b147ab))
+
+  A sheet with a long content went over the top of the screen, with its title and its close button out of reach, and with `snap-points` the end of the content could not be reached. The sheet now stops under the top of the screen and its content scrolls, with the header and the footer in place.
+
+  An element that sticks out of the content on purpose is now clipped, and a sheet made full height with your own class stops 1rem under the top of the screen: set `:scrollable="false"` to keep the previous behavior.
+
+### 📦 Build
+
+- **deps:** Update 3 dependencies ([#1807](https://github.com/LouisMazel/maz-ui/pull/1807))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.9.0-beta.15 (2026-12-24)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.14...v5.9.0-beta.15)
