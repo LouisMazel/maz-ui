@@ -44,7 +44,7 @@ allowBuilds:
 catalog:
   '@arethetypeswrong/cli': ^0.18.5
   '@codecov/vite-plugin': ^2.0.1
-  '@nuxt/devtools': ^4.3.0
+  '@nuxt/devtools': ^4.4.0
   '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
   '@types/node': ^26.6.12
@@ -56,14 +56,14 @@ catalog:
   cross-env: ^10.1.0
   dayjs: ^1.11.23
   eslint: ^10.17.0
-  figlet: ^1.13.0
+  figlet: ^1.13.2
   glob: ^14.0.6
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35
   postcss-nested: ^9.0.1
-  shiki: ^4.7.0
-  stylelint: ^18.2.0
+  shiki: ^4.8.2
+  stylelint: ^18.3.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
   tsx: ^4.23.16
