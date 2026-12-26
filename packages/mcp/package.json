@@ -94,7 +94,7 @@
     "agent-docs": "workspace:^",
     "cross-env": "catalog:",
     "eslint": "catalog:",
-    "minisearch": "^7.2.0",
+    "minisearch": "^7.3.0",
     "tinyglobby": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
