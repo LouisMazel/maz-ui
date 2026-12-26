@@ -8,6 +8,7 @@ import MazInputSecret from '@components/MazInputSecret.vue'
 import MazInputTags from '@components/MazInputTags.vue'
 import MazSelect from '@components/MazSelect.vue'
 import MazSelectCountry from '@components/MazSelectCountry.vue'
+import MazTimePicker from '@components/MazTimePicker.vue'
 import { GLOBAL_CONFIG_INJECTION_KEY } from '@composables/useGlobalConfig.ts'
 import { flushPromises, mount } from '@vue/test-utils'
 
@@ -21,6 +22,7 @@ describe('given the global topLabel default on a field built on MazInput', () =>
     { name: 'MazInputPrice', component: MazInputPrice, props: { label: 'Field' } },
     { name: 'MazInputSecret', component: MazInputSecret, props: { label: 'Field' } },
     { name: 'MazDatePicker', component: MazDatePicker, props: { label: 'Field' } },
+    { name: 'MazTimePicker', component: MazTimePicker, props: { label: 'Field' } },
   ] as const
 
   describe.each(cases)('when $name has a label', ({ component, props }) => {

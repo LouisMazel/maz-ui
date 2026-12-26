@@ -43,6 +43,36 @@ describe('given a MazTimePicker', () => {
     })
   })
 
+  describe('when it has a label above the field', () => {
+    it.each([
+      { name: 'topLabel', props: { topLabel: 'Departure' } },
+      { name: 'inputProps.topLabel', props: { inputProps: { topLabel: 'Departure' } } },
+    ])('then $name replaces the default floating label', ({ props }) => {
+      const wrapper = mountPicker(props)
+
+      expect(wrapper.find('.m-input-top-label').text()).toBe('Departure')
+      expect(wrapper.find('.m-input-top-label').attributes('for')).toBe(wrapper.find('input').attributes('id'))
+      expect(wrapper.find('.m-input-label').exists()).toBe(false)
+      expect(wrapper.find('input').attributes('aria-label')).toBeUndefined()
+    })
+
+    it('then an explicit label still floats in the field', () => {
+      const wrapper = mountPicker({ topLabel: 'Departure', label: 'Hour' })
+
+      expect(wrapper.find('.m-input-top-label').text()).toBe('Departure')
+      expect(wrapper.find('.m-input-label').text()).toBe('Hour')
+    })
+  })
+
+  describe('when it has no label', () => {
+    it('then the default label floats in the field', () => {
+      const wrapper = mountPicker()
+
+      expect(wrapper.find('.m-input-top-label').exists()).toBe(false)
+      expect(wrapper.find('.m-input-label').exists()).toBe(true)
+    })
+  })
+
   describe('when the panel updates', () => {
     it('then it emits the value', () => {
       const wrapper = mountPicker({ modelValue: '14:30' })

@@ -36,6 +36,22 @@ const time = ref('09:30')
 
 Scroll a wheel, click a value, or use the arrows. Page up and Page down move by 5, Home and End go to the first and the last value.
 
+## Label above the field
+
+`top-label` shows a label above the field, instead of the default floating "Time". A `label` you set still floats inside the field.
+
+<ComponentDemo>
+  <MazTimePicker v-model="time" top-label="Departure time" />
+
+<template #code>
+
+```vue
+<MazTimePicker v-model="time" top-label="Departure time" />
+```
+
+  </template>
+</ComponentDemo>
+
 ## format and step
 
 `format` is `12h` or `24h`: by default it follows the locale. `step` is the number of minutes between two choices.

@@ -71,9 +71,13 @@ export interface MazTimePickerProps {
    */
   locale?: string
   /**
-   * Label of the field
+   * Label of the field. Defaults to a translated "Time", unless there is a `topLabel`
    */
   label?: string
+  /**
+   * Static label displayed above the field (not with `inline`)
+   */
+  topLabel?: string
   /**
    * Placeholder of the field
    */
@@ -138,6 +142,7 @@ const {
   inline = false,
   locale: localeProp,
   label,
+  topLabel,
   placeholder,
   color = 'primary',
   disabled = false,
@@ -159,7 +164,8 @@ const hour12 = computed(() => (format ? format === '12h' : uses12Hours(locale.va
 const effectiveStep = computed(() => step ?? (variant === 'wheel' ? 1 : 30))
 const normalized = computed(() => normalizeTime(modelValue))
 const displayValue = computed(() => (normalized.value ? formatTime(normalized.value, locale.value, hour12.value) : ''))
-const fieldLabel = computed(() => label || t('timePicker.label'))
+const fieldTopLabel = computed(() => topLabel || inputProps?.topLabel)
+const fieldLabel = computed(() => label || (fieldTopLabel.value ? undefined : t('timePicker.label')))
 
 function onUpdate(value: string) {
   emit('update:model-value', value)
@@ -230,6 +236,7 @@ function onSelect(value: string, close: () => void) {
         autocomplete="off"
         class="m-time-picker__input maz:w-full"
         :label="fieldLabel"
+        :top-label="fieldTopLabel"
         :placeholder
         :disabled
         :color
