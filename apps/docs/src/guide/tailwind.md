@@ -170,7 +170,7 @@ The `MazNeutralColor` type (`'surface' | 'container'`, exported by `maz-ui`) is 
 
 ### Light and dark modes
 
-Theme colors are resolved with `light-dark()`: the same class gives the right color in both modes. **Do not add `dark:` overrides for theme colors**: `bg-surface dark:bg-gray-900` is wrong, `bg-surface` is enough. Keep the `dark:` variant for real differences (an illustration, a different layout).
+Theme colors are resolved with `light-dark()`: the same class gives the right color in both modes. **Do not add `dark:` overrides for theme colors**: `bg-surface dark:bg-gray-900` is wrong, `bg-surface` is enough. Keep the `dark:` variant for real differences (an illustration, a different layout). For a block that stays dark on a light page (a video, a camera view), see [A block that stays dark](./../ecosystem/themes.md#a-block-that-stays-dark).
 
 ::: warning Avoid the default Tailwind palette
 `bg-blue-500`, `text-gray-600`, `bg-white`, `text-black` or `bg-[#1d90ff]` ignore the preset and dark mode. Pick the theme color with the same role: `bg-primary`, `text-muted`, `bg-surface`, `text-foreground`. For a brand color missing from the theme, [add your own token](#add-your-own-colors).
@@ -193,6 +193,32 @@ The `rounded-*` scale follows the `scales.rounded` of the preset:
 | --- | --- |
 | `shadow-xs`, `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-xl` | Standard scale, from the preset `scales.shadow` |
 | `shadow-elevation` | Raised surfaces: cards, popovers, menus |
+
+### Glows
+
+For a glow in a theme color (a status dot, a highlighted card), give the size of the shadow, then its color. Use `drop-shadow` to follow the shape of an icon or a transparent image.
+
+<ComponentDemo>
+  <div class="maz:flex maz:items-center maz:gap-8 maz:p-4">
+    <span class="maz:size-4 maz:rounded-full maz:bg-success maz:shadow-[0_0_1rem] maz:shadow-success"></span>
+    <div class="maz:rounded-md maz:bg-surface maz:p-4 maz:shadow-[0_0_1.5rem] maz:shadow-primary/50">Highlighted</div>
+    <MazIcon icon="/user.svg" class="maz:text-3xl maz:text-warning maz:drop-shadow-lg maz:drop-shadow-warning/50" />
+  </div>
+
+<template #code>
+
+```html
+<span class="size-4 rounded-full bg-success shadow-[0_0_1rem] shadow-success"></span>
+
+<div class="rounded-md bg-surface p-4 shadow-[0_0_1.5rem] shadow-primary/50">Highlighted</div>
+
+<MazIcon icon="user" class="text-3xl text-warning drop-shadow-lg drop-shadow-warning/50" />
+```
+
+  </template>
+</ComponentDemo>
+
+`shadow-sm` to `shadow-xl` and `shadow-elevation` keep the color of the preset: `shadow-lg shadow-primary/50` is not colored.
 
 ## Spacing
 

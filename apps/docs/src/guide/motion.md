@@ -93,7 +93,7 @@ Reuse the building blocks of Maz-UI instead of writing the animations by hand:
 | An active item in a group | [useSlidingIndicator](./../composables/use-sliding-indicator.md) and [useRovingFocus](./../composables/use-roving-focus.md) for the keyboard |
 | A check or a status icon | [MazDrawnIcon](./../components/maz-drawn-icon.md) |
 | A button with two states | [MazMorphIcon](./../components/maz-morph-icon.md) |
-| A block that appears while scrolling | [vReveal](./../directives/reveal.md), [MazReveal](./../components/maz-reveal.md), and [useReveal](./../directives/reveal.md#html-you-do-not-control) for markdown or a CMS |
+| A block that appears when it enters the screen (fade, slide, scale, curtain) | [vReveal](./../directives/reveal.md), [MazReveal](./../components/maz-reveal.md), and [useReveal](./../directives/reveal.md#html-you-do-not-control) for markdown or a CMS |
 | A list that changes | `<TransitionGroup name="maz-list">` |
 | A height that opens | [MazExpandAnimation](./../components/maz-expand-animation.md) |
 | A focus ring, a press, a border that draws itself | the [`focus-ring`, `press` and `border-draw` utilities](./tailwind.md#focus-and-press) |

@@ -149,6 +149,32 @@ A host that toggles the classes itself (VitePress, a Tailwind toggle, a blocking
 - The browser always follows `prefers-color-scheme` via `color-scheme: light dark`.
 - `setColorMode()` still updates the persisted cookie but does **not** force a visual override.
 
+### A block that stays dark
+
+A video player, a camera view or an image viewer often stays dark, even on a light page. Put the `dark` class on the block: every theme color and every component inside uses its dark version.
+
+<ComponentDemo>
+  <div class="dark maz:flex maz:items-center maz:justify-between maz:gap-4 maz:rounded-md maz:bg-surface maz:p-4 maz:text-foreground">
+    <span>Always dark</span>
+    <MazBtn color="surface" variant="outline">Settings</MazBtn>
+  </div>
+
+<template #code>
+
+```html
+<div class="dark flex items-center justify-between gap-4 rounded-md bg-surface p-4 text-foreground">
+  <span>Always dark</span>
+  <MazBtn color="surface" variant="outline">Settings</MazBtn>
+</div>
+```
+
+  </template>
+</ComponentDemo>
+
+- Set the background and the text color on the block too (`bg-surface text-foreground`), otherwise it keeps the ones of the page.
+- What opens from the block but is rendered elsewhere in the page (dialog, popover, select list) follows the mode of the page.
+- It needs `darkModeStrategy: 'class'` and `mode: 'both'`, the default values. With your own `darkClass`, use its name.
+
 ## Server rendering (SSR and SSG)
 
 `@maz-ui/nuxt` does it for you. With another server, render the theme of the user in the `<head>` so the first paint has it, then install the plugin as usual:
