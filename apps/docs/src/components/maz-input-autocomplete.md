@@ -167,7 +167,7 @@ When the `source` throws, the `error` slot (with a `retry` function) is displaye
 
 ## Open on focus
 
-`open-on-focus` opens the suggestions on focus. With `min-chars` at `0`, every item is listed before typing (or the `source` is called with an empty query).
+`open-on-focus` opens the suggestions on focus, and on a click when the field already has the focus (after a choice, or after Escape). With `min-chars` at `0`, every item is listed before typing (or the `source` is called with an empty query).
 
 <ComponentDemo>
   <MazInputAutocomplete

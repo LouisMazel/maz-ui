@@ -98,7 +98,7 @@ export interface MazInputAutocompleteProps<T> {
    */
   highlight?: boolean
   /**
-   * Open the suggestions on focus, with `min-chars` at `0` it lists every item
+   * Open the suggestions on focus, or on a click in the field that already has the focus, with `min-chars` at `0` it lists every item
    * @default false
    */
   openOnFocus?: boolean
@@ -718,16 +718,26 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+function openWithoutTyping() {
+  if (!openOnFocus)
+    return
+
+  if (source && !sourceItems.value.length && !isLoading.value) {
+    searchSource(query.value)
+  }
+
+  openList()
+}
+
 function onFocus(event: Event) {
   emits('focus', event)
+  openWithoutTyping()
+}
 
-  if (openOnFocus) {
-    if (source && !sourceItems.value.length && !isLoading.value) {
-      searchSource(query.value)
-    }
-
-    openList()
-  }
+/** The field keeps the focus after a choice or Escape: a click opens the list again */
+function onClick() {
+  if (!isOpen.value)
+    openWithoutTyping()
 }
 
 function onBlur(event: Event) {
@@ -798,6 +808,7 @@ defineExpose({
         :aria-controls="isPanelVisible && hasItems ? listboxId : undefined"
         :aria-activedescendant="isPanelVisible && activeIndex !== -1 ? getOptionId(activeIndex) : undefined"
         @focus="onFocus"
+        @click="onClick"
         @blur="onBlur"
         @keydown="onKeydown"
       >

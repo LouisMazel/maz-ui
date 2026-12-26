@@ -356,6 +356,45 @@ describe('given a MazInputAutocomplete with items', () => {
     })
   })
 
+  describe('when the field that already has the focus is clicked', () => {
+    async function selectFirst(wrapper: Wrapper) {
+      await wrapper.find('input').trigger('focus')
+      await flushPromises()
+      await wrapper.find('[role="option"]').trigger('click')
+      await flushPromises()
+    }
+
+    it('then the list opens again after a choice with open-on-focus', async () => {
+      const wrapper = mountAutocomplete({ openOnFocus: true, minChars: 0 })
+      await selectFirst(wrapper)
+      expect(wrapper.find('input').attributes('aria-expanded')).toBe('false')
+
+      await wrapper.find('input').trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('input').attributes('aria-expanded')).toBe('true')
+      expect(wrapper.emitted('open')).toHaveLength(2)
+    })
+
+    it('then a click on an open list keeps it open', async () => {
+      const wrapper = mountAutocomplete({ openOnFocus: true, minChars: 0 })
+      await wrapper.find('input').trigger('focus')
+      await wrapper.find('input').trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('input').attributes('aria-expanded')).toBe('true')
+      expect(wrapper.emitted('open')).toHaveLength(1)
+    })
+
+    it('then nothing opens without open-on-focus', async () => {
+      const wrapper = mountAutocomplete({ minChars: 0 })
+      await wrapper.find('input').trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('input').attributes('aria-expanded')).toBe('false')
+    })
+  })
+
   describe('when the component is disabled', () => {
     it('then the list does not open', async () => {
       const wrapper = mountAutocomplete({ openOnFocus: true, minChars: 0, disabled: true })
@@ -609,6 +648,21 @@ describe('given a MazInputAutocomplete with a source', () => {
       expect(source).toHaveBeenCalledWith('', {
         signal: expect.any(AbortSignal),
       })
+      expect(getLabels(wrapper)).toHaveLength(4)
+    })
+
+    it('then the source is called on focus when the list was opened by the `open` method', async () => {
+      const source = vi.fn(() => countries)
+      const wrapper = mountAutocomplete({ items: undefined, source, minChars: 0, openOnFocus: true, debounce: 0 })
+      const { open } = wrapper.vm as unknown as { open: () => void }
+
+      open()
+      await flushPromises()
+      await wrapper.find('input').trigger('focus')
+      await wrapper.find('input').trigger('click')
+      await flushPromises()
+
+      expect(source).toHaveBeenCalledTimes(1)
       expect(getLabels(wrapper)).toHaveLength(4)
     })
   })
