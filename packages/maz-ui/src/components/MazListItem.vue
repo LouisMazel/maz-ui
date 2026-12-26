@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'vue'
 import type { MazListSize } from './MazList.vue'
 import { MazChevronRight } from '@maz-ui/icons/lazy/MazChevronRight'
-import { computed, defineAsyncComponent, inject } from 'vue'
+import { computed, defineAsyncComponent, inject, useAttrs } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { useExternalLinks } from '../utils/externalLinks.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
@@ -85,6 +85,10 @@ export interface MazListItemProps {
    */
   wrap?: boolean
 }
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const {
   title,
@@ -173,6 +177,22 @@ const linkAttrs = computed(() => {
       }
 })
 
+const attrs = useAttrs()
+
+// Functions, not computed: the attributes are not reactive
+/** The accessible name of an interactive row goes on its button or its link */
+function getNameAttrs() {
+  return isInteractive.value
+    ? { 'aria-label': attrs['aria-label'] as string | undefined, 'aria-labelledby': attrs['aria-labelledby'] as string | undefined }
+    : {}
+}
+
+function getRootAttrs() {
+  return isInteractive.value
+    ? { ...attrs, 'aria-label': undefined, 'aria-labelledby': undefined }
+    : attrs
+}
+
 const { onLinkClick } = useExternalLinks()
 
 function onClick(event: MouseEvent) {
@@ -220,6 +240,11 @@ const sizeStyle = computed(() => {
   }
 })
 
+/** Half of the padding of the text: the controls never touch the edges of the row */
+const actionsStyle = computed(() => ({
+  paddingBlock: `calc(var(--maz-space, 0.25rem) * ${SIZE_UNITS[resolvedSize.value].paddingBlock / 2} * var(--maz-density-ratio, 1))`,
+}))
+
 const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.title) || hasSlotContent(slots.subtitle))
 </script>
 
@@ -232,10 +257,11 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
       '--disabled': disabled,
     }"
     role="listitem"
+    v-bind="getRootAttrs()"
   >
     <div class="m-list-item__row maz:group/list-row maz:relative maz:flex maz:items-center" :class="{ 'maz:bg-foreground/3': active || (collapsible && openModel) }">
       <!-- Above the stretched area of the main element, which comes after it -->
-      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="EDGE_MARGIN[resolvedSize].start">
+      <div v-if="hasSlotContent($slots['start-actions'])" class="m-list-item__start-actions maz:relative maz:z-1 maz:flex maz:flex-none maz:items-center maz:gap-2" :class="EDGE_MARGIN[resolvedSize].start" :style="actionsStyle">
         <!-- @slot start-actions - Interactive leading content (a checkbox, a favorite button), outside of the clickable area, before the chevron and the `start` slot -->
         <slot name="start-actions" />
       </div>
@@ -243,7 +269,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
       <!-- Its `before` stretches the clickable area, the hover and the focus ring over the whole row, actions and chevron included -->
       <component
         :is="tag"
-        v-bind="linkAttrs"
+        v-bind="{ ...linkAttrs, ...getNameAttrs() }"
         class="m-list-item__main maz:flex maz:min-w-0 maz:flex-1 maz:items-center maz:text-start maz:text-foreground"
         :class="[
           SIZE_CLASS[resolvedSize],
@@ -293,7 +319,7 @@ const hasText = computed(() => !!title || !!subtitle || hasSlotContent(slots.tit
         </span>
       </component>
 
-      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:relative maz:me-3 maz:flex maz:flex-none maz:items-center maz:gap-2">
+      <div v-if="hasSlotContent($slots.actions)" class="m-list-item__actions maz:relative maz:me-3 maz:flex maz:flex-none maz:items-center maz:gap-2" :style="actionsStyle">
         <!-- @slot actions - Interactive trailing content (buttons, switches, menus), outside of the clickable area -->
         <slot name="actions" />
       </div>

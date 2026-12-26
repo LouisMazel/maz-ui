@@ -1022,9 +1022,10 @@ const clicked = ref('none')
 - When the list has a title (the `title` prop or the `title` slot), it names the list through `aria-labelledby`. Without a title, set `aria-label` on `MazList`.
 - A collapsible row is a `<button>` with `aria-expanded` and `aria-controls` pointing at the expanded content. The chevron is decorative (`aria-hidden`).
 - A clickable row is a `<button type="button">`, a row with `to` or `href` is a link, a static row is a plain `div`. Disabled rows use `disabled` (buttons) or `aria-disabled` (links).
+- The `aria-label` of a clickable, link or collapsible row names its button or its link: use it when several rows have the same title.
 - The `start-actions` and `actions` slots are rendered **next to** the clickable area, not inside it, so a checkbox, a switch, a button or a menu never ends up nested in another interactive element. Give each of them an accessible name (`aria-label="Wi-Fi"`), the name of the row is not enough on its own.
 - The `start` and `end` slots are inside the clickable area: put only text, badges and icons there, never a checkbox, a button or a link.
-- Everything stays reachable with the keyboard (`Tab`, `Enter` and `Space`), and the chevron rotation respects `prefers-reduced-motion`.
+- Everything stays reachable with the keyboard (`Tab`, `Enter` and `Space`), and the chevron rotation respects `prefers-reduced-motion`. The collapsed content cannot be focused.
 - The `active` row is not shown by its color alone: a button or a static row gets `aria-current="true"`, an `href` link `aria-current="page"`. A `to` link gets the `aria-current` of its router.
 
 <script lang="ts" setup>
