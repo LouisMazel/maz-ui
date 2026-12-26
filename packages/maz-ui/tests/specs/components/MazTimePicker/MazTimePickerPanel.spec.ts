@@ -1,6 +1,7 @@
 import MazTimePickerPanel from '@components/MazTimePicker/MazTimePickerPanel.vue'
 import MazTimePickerWheel from '@components/MazTimePicker/MazTimePickerWheel.vue'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 
 function mountPanel(props: Record<string, unknown> = {}) {
   return mount(MazTimePickerPanel, { props: { variant: 'wheel', hour12: false, step: 1, locale: 'en-US', ...props } })
@@ -58,22 +59,6 @@ describe('given a MazTimePickerPanel', () => {
       expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['09:30'])
     })
 
-    it('then choosing an hour without a value starts at 00 minutes', () => {
-      const wrapper = mountPanel()
-
-      wheels(wrapper)[0]!.vm.$emit('update:model-value', 9)
-
-      expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['09:00'])
-    })
-
-    it('then choosing minutes without a value starts at midnight', () => {
-      const wrapper = mountPanel()
-
-      wheels(wrapper)[1]!.vm.$emit('update:model-value', 20)
-
-      expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['00:20'])
-    })
-
     it('then choosing minutes keeps the hour', () => {
       const wrapper = mountPanel({ modelValue: '14:30' })
 
@@ -88,14 +73,6 @@ describe('given a MazTimePickerPanel', () => {
       wheels(wrapper)[0]!.vm.$emit('commit')
 
       expect(wrapper.emitted('select')?.[0]).toEqual(['14:30'])
-    })
-
-    it('then commit without a value emits nothing', () => {
-      const wrapper = mountPanel()
-
-      wheels(wrapper)[0]!.vm.$emit('commit')
-
-      expect(wrapper.emitted('select')).toBeUndefined()
     })
 
     it('then the hours without an allowed time are disabled', () => {
@@ -163,21 +140,87 @@ describe('given a MazTimePickerPanel', () => {
 
       expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['21:10'])
     })
+  })
 
-    it('then choosing the period without a value starts at 12', () => {
-      const wrapper = mountPanel({ hour12: true })
-
-      wheels(wrapper)[2]!.vm.$emit('update:model-value', 'pm')
-
-      expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['12:00'])
+  describe('when there is no value', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 0, 15, 17, 42))
     })
 
-    it('then choosing minutes without a value uses 12 AM', () => {
-      const wrapper = mountPanel({ hour12: true })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
 
+    async function mountEmpty(props: Record<string, unknown> = {}) {
+      const wrapper = mountPanel(props)
+      await nextTick()
+
+      return wrapper
+    }
+
+    function startKeys(wrapper: ReturnType<typeof mount>) {
+      return wheels(wrapper).map(wheel => wheel.props('startKey'))
+    }
+
+    it('then the wheels open on the current time and nothing is chosen', async () => {
+      const wrapper = await mountEmpty()
+
+      expect(startKeys(wrapper)).toEqual([17, 42])
+      expect(wheels(wrapper).map(wheel => wheel.props('modelValue'))).toEqual([undefined, undefined])
+      expect(wrapper.emitted('update:model-value')).toBeUndefined()
+    })
+
+    it('then the current time is rounded to the step, on the next hour when it is closer', async () => {
+      expect(startKeys(await mountEmpty({ step: 15 }))).toEqual([17, 45])
+
+      vi.setSystemTime(new Date(2026, 0, 15, 17, 55))
+      expect(startKeys(await mountEmpty({ step: 15 }))).toEqual([18, 0])
+    })
+
+    it('then the wheels open on the closest allowed time', async () => {
+      expect(startKeys(await mountEmpty({ max: '12:30' }))).toEqual([12, 30])
+      expect(startKeys(await mountEmpty({ min: '19:15' }))).toEqual([19, 15])
+      expect(startKeys(await mountEmpty({ disabledHours: [17] }))).toEqual([18, 0])
+    })
+
+    it('then the wheels stay on the first items when no time is allowed', async () => {
+      expect(startKeys(await mountEmpty({ min: '12:00', max: '10:00' }))).toEqual([undefined, undefined])
+    })
+
+    it('then the wheels open in the period of the current time in 12 hours', async () => {
+      expect(startKeys(await mountEmpty({ hour12: true }))).toEqual([5, 42, 'pm'])
+    })
+
+    it('then a choice in a wheel keeps what the other ones show', async () => {
+      const wrapper = await mountEmpty({ hour12: true })
+
+      wheels(wrapper)[0]!.vm.$emit('update:model-value', 9)
       wheels(wrapper)[1]!.vm.$emit('update:model-value', 10)
+      wheels(wrapper)[2]!.vm.$emit('update:model-value', 'am')
 
-      expect(wrapper.emitted('update:model-value')?.[0]).toEqual(['00:10'])
+      expect(wrapper.emitted('update:model-value')).toEqual([['21:42'], ['17:10'], ['05:42']])
+    })
+
+    it('then commit chooses the time shown', async () => {
+      const wrapper = await mountEmpty()
+
+      wheels(wrapper)[0]!.vm.$emit('commit')
+
+      expect(wrapper.emitted('update:model-value')).toEqual([['17:42']])
+      expect(wrapper.emitted('select')).toEqual([['17:42']])
+    })
+
+    it('then without startNow the wheels start at midnight', async () => {
+      const wrapper = await mountEmpty({ startNow: false })
+
+      wheels(wrapper)[0]!.vm.$emit('commit')
+      wheels(wrapper)[0]!.vm.$emit('update:model-value', 9)
+      wheels(wrapper)[1]!.vm.$emit('update:model-value', 20)
+
+      expect(startKeys(wrapper)).toEqual([undefined, undefined])
+      expect(wrapper.emitted('select')).toBeUndefined()
+      expect(wrapper.emitted('update:model-value')).toEqual([['09:00'], ['00:20']])
     })
   })
 

@@ -56,6 +56,35 @@ Scroll a wheel, click a value, or use the arrows. Page up and Page down move by 
   </template>
 </ComponentDemo>
 
+## Without a value
+
+When nothing is chosen yet, the wheels open on the current time, rounded to the `step` and moved to the closest allowed time (`min`, `max`, `disabled-hours`...). Nothing is chosen for the user: the value stays empty until they scroll, click a time or press Enter.
+
+Add `clearable` to show a button that empties the field: the value becomes an empty string.
+
+<ComponentDemo>
+  <MazTimePicker v-model="reminder" label="Reminder (optional)" clearable :step="5" />
+
+  <p class="maz:mt-4">Value: {{ reminder || 'none' }}</p>
+
+<template #code>
+
+```vue
+<script lang="ts" setup>
+import MazTimePicker from 'maz-ui/components/MazTimePicker'
+import { ref } from 'vue'
+
+const reminder = ref('')
+</script>
+
+<template>
+  <MazTimePicker v-model="reminder" label="Reminder (optional)" clearable :step="5" />
+</template>
+```
+
+  </template>
+</ComponentDemo>
+
 ## Slots
 
 `variant="slots"` lists the times of a day as a grid. Set `min`, `max` and `step` (30 minutes by default), and `disabled-times` for the taken ones. A click chooses a slot and closes the popover.
@@ -110,6 +139,7 @@ For irregular times, give the exact list in `slots`: `:slots="['09:00', '09:45',
   import { ref } from 'vue'
 
   const time = ref('09:30')
+  const reminder = ref('')
   const slot = ref<string | null>(null)
 </script>
 

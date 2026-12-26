@@ -9,9 +9,11 @@ export interface MazTimePickerWheelItem {
   disabled?: boolean
 }
 
-const { items, modelValue, label, disabled = false } = defineProps<{
+const { items, modelValue, startKey, label, disabled = false } = defineProps<{
   items: MazTimePickerWheelItem[]
   modelValue?: string | number
+  /** The item shown in the center while nothing is selected */
+  startKey?: string | number
   label: string
   disabled?: boolean
 }>()
@@ -30,7 +32,8 @@ const { shouldReduceMotion } = useReducedMotion()
 const instanceId = useInstanceUniqId({ componentName: 'MazTimePickerWheel' })
 
 const selectedIndex = computed(() => items.findIndex(item => item.key === modelValue))
-const centeredIndex = ref(Math.max(0, selectedIndex.value))
+const restIndex = computed(() => Math.max(0, selectedIndex.value >= 0 ? selectedIndex.value : items.findIndex(item => item.key === startKey)))
+const centeredIndex = ref(restIndex.value)
 let timer: ReturnType<typeof setTimeout> | undefined
 let programmatic = false
 
@@ -77,9 +80,13 @@ function settle() {
     return
   }
 
+  // The wheel is where it was placed: showing a time is not choosing it
+  if (index === restIndex.value)
+    return
+
   const item = items[index]
   if (!item || item.disabled) {
-    scrollToIndex(Math.max(0, selectedIndex.value), true)
+    scrollToIndex(restIndex.value, true)
     return
   }
 
@@ -147,16 +154,15 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  scrollToIndex(Math.max(0, selectedIndex.value), false)
-  centeredIndex.value = Math.max(0, selectedIndex.value)
+  scrollToIndex(restIndex.value, false)
+  centeredIndex.value = restIndex.value
 })
 
 onBeforeUnmount(() => clearTimeout(timer))
 
-watch(() => [modelValue, items.length], async () => {
+watch([() => modelValue, () => startKey, () => items.length], async ([value], [oldValue]) => {
   await nextTick()
-  if (selectedIndex.value >= 0)
-    scrollToIndex(selectedIndex.value, true)
+  scrollToIndex(restIndex.value, value !== oldValue)
 })
 </script>
 
@@ -170,7 +176,7 @@ watch(() => [modelValue, items.length], async () => {
       :tabindex="disabled ? -1 : 0"
       :aria-label="label"
       :aria-disabled="disabled || undefined"
-      :aria-activedescendant="selectedIndex >= 0 ? optionId(selectedIndex) : undefined"
+      :aria-activedescendant="selectedIndex >= 0 || startKey !== undefined ? optionId(restIndex) : undefined"
       @scroll.passive="onScroll"
       @scrollend="settle"
       @keydown="onKeydown"

@@ -73,6 +73,13 @@ function emitDateValue(value: string) {
   }
 }
 
+defineExpose({
+  /** Forgets the last chosen time, which the next chosen date would take */
+  resetTime: () => {
+    lastTimeValue.value = '00:00'
+  },
+})
+
 const selectedDate = computed(() => typeof modelValue === 'string' && modelValue ? dayjs(modelValue) : undefined)
 const timeValue = computed(() => selectedDate.value?.format('HH:mm'))
 const minTime = computed(() => selectedDate.value && minDate && dayjs(minDate).isSame(selectedDate.value, 'day')
@@ -155,6 +162,7 @@ const currentCalendarDate = computed({
           :hour12="isHour12"
           :locale="locale || undefined"
           :step="minuteInterval"
+          :start-now="!hasDate"
           :min="minTime"
           :max="maxTime"
           :disabled-hours

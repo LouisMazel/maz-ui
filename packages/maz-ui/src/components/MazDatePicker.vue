@@ -35,6 +35,7 @@ import {
   isValueDisabledDate,
   isValueDisabledWeekly,
 } from './MazDatePicker/utils.ts'
+import MazFieldClear from './MazField/MazFieldClear.vue'
 import MazIcon from './MazIcon.vue'
 import MazInput from './MazInput.vue'
 import MazPopover from './MazPopover.vue'
@@ -57,6 +58,7 @@ const {
   locale: localeProp,
   hideHeader = false,
   disabled = false,
+  clearable = false,
   firstDayOfWeek = 0,
   autoClose = false,
   customElementSelector,
@@ -199,6 +201,12 @@ export interface MazDatePickerProps {
    * @default false
    */
   disabled?: boolean
+
+  /**
+   * Shows a button in the field that clears the value, once there is one (not with `inline`). The value becomes `undefined` (`{ start: undefined, end: undefined }` for a range)
+   * @default false
+   */
+  clearable?: boolean
 
   /**
    * The first day of the week in the calendar
@@ -532,6 +540,16 @@ const inputValue = computed(() => {
     : formattedDate
 })
 
+const input = useTemplateRef<{ $el: HTMLElement }>('input')
+const container = useTemplateRef('container')
+const canClear = computed(() => (clearable || !!inputProps?.clearable) && !disabled && !!inputValue.value)
+
+function clear() {
+  emitValue(undefined)
+  container.value?.resetTime()
+  input.value?.$el.querySelector('input')?.focus()
+}
+
 const hasPickerOpen = defineModel('open', { default: false })
 
 function closeCalendar() {
@@ -722,6 +740,7 @@ watch(
         <MazInput
           v-show="!customElementSelector && !inline"
           :id="instanceId"
+          ref="input"
           :model-value="inputValue"
           readonly
           role="combobox"
@@ -743,6 +762,7 @@ watch(
             <MazClock v-else-if="hasTime" class="maz:text-xl" aria-hidden="true" />
           </template>
           <template #end-icon>
+            <MazFieldClear :visible="canClear" :label="inputProps?.clearLabel" @clear="clear" />
             <MazIcon :icon="MazChevronDown" class="m-date-picker__button__chevron maz:text-lg maz:text-foreground maz:transition-transform maz:duration-200" :class="{ 'maz:rotate-180': hasPickerOpen }" aria-hidden="true" />
           </template>
         </MazInput>
@@ -751,6 +771,7 @@ watch(
 
     <MazPickerContainer
       :id="containerUniqueId"
+      ref="container"
       v-model="currentValue"
       v-model:calendar-date="calendarDate"
       :color

@@ -5,8 +5,9 @@ import type { MazColor } from './types.ts'
 import { MazChevronDown } from '@maz-ui/icons/raw/MazChevronDown'
 import { MazClock } from '@maz-ui/icons/static/MazClock'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import MazFieldClear from './MazField/MazFieldClear.vue'
 import MazIcon from './MazIcon.vue'
 import MazInput from './MazInput.vue'
 import MazPopover from './MazPopover.vue'
@@ -89,6 +90,11 @@ export interface MazTimePickerProps {
    */
   disabled?: boolean
   /**
+   * Shows a button in the field that clears the value, once there is one (not with `inline`). The value becomes an empty string
+   * @default false
+   */
+  clearable?: boolean
+  /**
    * The field takes the whole width
    * @default false
    */
@@ -110,7 +116,7 @@ export interface MazTimePickerProps {
 
 export interface MazTimePickerEmits {
   /**
-   * Emitted when the time changes (`HH:mm`)
+   * Emitted when the time changes (`HH:mm`, or an empty string when it is cleared)
    */
   (event: 'update:model-value', value: string): void
   /**
@@ -135,6 +141,7 @@ const {
   placeholder,
   color = 'primary',
   disabled = false,
+  clearable = false,
   block = false,
   name,
   inputProps,
@@ -156,6 +163,14 @@ const fieldLabel = computed(() => label || t('timePicker.label'))
 
 function onUpdate(value: string) {
   emit('update:model-value', value)
+}
+
+const input = useTemplateRef<{ $el: HTMLElement }>('input')
+const canClear = computed(() => (clearable || !!inputProps?.clearable) && !disabled && !!displayValue.value)
+
+function clear() {
+  emit('update:model-value', '')
+  input.value?.$el.querySelector('input')?.focus()
 }
 
 function onSelect(value: string, close: () => void) {
@@ -203,6 +218,7 @@ function onSelect(value: string, close: () => void) {
     <template #trigger>
       <MazInput
         :id="instanceId"
+        ref="input"
         :model-value="displayValue"
         readonly
         role="combobox"
@@ -223,6 +239,7 @@ function onSelect(value: string, close: () => void) {
           <MazIcon :icon="MazClock" class="maz:text-xl" aria-hidden="true" />
         </template>
         <template #end-icon>
+          <MazFieldClear :visible="canClear" :label="inputProps?.clearLabel" @clear="clear" />
           <MazIcon :icon="MazChevronDown" class="maz:text-lg" aria-hidden="true" />
         </template>
       </MazInput>

@@ -209,6 +209,30 @@ const date = ref()
 </template>
 </ComponentDemo>
 
+### Clearable
+
+Add `clearable` to show a button that empties the field once it has a value. The value becomes `undefined`, or `{ start: undefined, end: undefined }` for a range. With `shortcut`, also empty this prop: it is applied again each time the picker opens.
+
+<ComponentDemo>
+  <MazDatePicker v-model="clearableDate" label="Due date (optional)" clearable />
+
+<template #code>
+
+```vue
+<template>
+  <MazDatePicker v-model="date" label="Due date (optional)" clearable />
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+const date = ref('2026-01-15')
+</script>
+```
+
+</template>
+</ComponentDemo>
+
 ### Inline Date Picker
 
 Perfect for dashboards or when you want the calendar always visible:
@@ -452,6 +476,8 @@ const time12 = ref('02:30 pm')
 
 </template>
 </ComponentDemo>
+
+Without a value, the wheels of `only-time` open on the current time. Nothing is chosen until the user picks a time.
 
 ### Custom Minute Intervals
 
@@ -1124,6 +1150,7 @@ const doubleDate = ref()
 // Time selection
 const dateTime24 = ref()
 const dateTime12 = ref()
+const clearableDate = ref('2026-01-15')
 const timeOnly24 = ref('14:30')
 const timeOnly12 = ref('02:30 pm')
 const timeInterval1 = ref()
