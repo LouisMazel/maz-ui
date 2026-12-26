@@ -728,7 +728,7 @@ const team = [
 
 ## Header, footer and actions
 
-`title` and `footer` accept plain text. For richer content use the `title` and `footer` slots, and `header-end` for something at the end of the title row, like a "See all" link or a count.
+`title` and `footer` accept plain text. For richer content use the `title` and `footer` slots, and `header-end` for something at the end of the title row, like a "See all" link, a count or a select. It is vertically centered with the title.
 
 <ComponentDemo>
   <MazList>
