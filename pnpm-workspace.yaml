@@ -56,7 +56,7 @@ catalog:
   cross-env: ^10.1.0
   dayjs: ^1.11.23
   eslint: ^10.17.0
-  figlet: ^1.13.0
+  figlet: ^1.13.2
   glob: ^14.0.6
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
