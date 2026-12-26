@@ -69,6 +69,12 @@ const THIRD_PARTY_RULES: ThirdPartyRule[] = [
     rule: 'prefer-utils',
   },
   {
+    packages: ['nosleep.js'],
+    replacement: '`useWakeLock` from `maz-ui/composables/useWakeLock`',
+    severity: 'warning',
+    rule: 'prefer-ecosystem',
+  },
+  {
     packages: ['@vueuse/core'],
     names: {
       useWindowSize: '`useWindowSize` from `maz-ui/composables/useWindowSize`',
@@ -103,6 +109,7 @@ const THIRD_PARTY_RULES: ThirdPartyRule[] = [
       usePreferredReducedMotion: '`useReducedMotion` from `maz-ui/composables/useReducedMotion`',
       useEventListener: '`useEventListener` from `maz-ui/composables/useEventListener`',
       useWindowFocus: '`useWindowFocus` from `maz-ui/composables/useWindowFocus`',
+      useWakeLock: '`useWakeLock` from `maz-ui/composables/useWakeLock`',
       onKeyStroke: '`useShortcut` from `maz-ui/composables/useShortcut` (`mod+k`: Cmd on macOS, Ctrl elsewhere)',
       useMagicKeys: '`useShortcut` from `maz-ui/composables/useShortcut` (`mod+k`: Cmd on macOS, Ctrl elsewhere)',
       useNavigatorLanguage: '`getBrowserLocale` from `@maz-ui/utils/helpers/getBrowserLocale`',
@@ -835,6 +842,13 @@ const HANDWRITTEN_PATTERNS: HandwrittenPattern[] = [
     severity: 'warning',
     message: 'Locks the scroll of the page by hand.',
     suggestion: 'Use `useScrollLock()` from `maz-ui/composables/useScrollLock`: `lock()`, `unlock()` or `isLocked`, keeps the width of the scrollbar, handles several locks at once and unlocks on unmount.',
+  },
+  {
+    regex: /\bnavigator\??\.wakeLock\??\.request\(/g,
+    rule: 'prefer-ecosystem',
+    severity: 'warning',
+    message: 'Keeps the screen on by hand.',
+    suggestion: 'Use `useWakeLock({ enabled })` from `maz-ui/composables/useWakeLock`: taken again when the page is back, released on unmount, SSR safe.',
   },
   {
     regex: /\bscrollTo\(\s*\{\s*top:\s*0\b|\bscrollTo\(\s*0\s*,\s*0\s*\)/g,

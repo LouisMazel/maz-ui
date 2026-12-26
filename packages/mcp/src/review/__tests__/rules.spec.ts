@@ -1484,6 +1484,7 @@ describe('given the hand-written helpers', () => {
       ['const observer = new IntersectionObserver(onIntersect)', 'prefer-ecosystem', 'warning', 'useIntersectionObserver'],
       ['window.addEventListener(\'scroll\', onScroll, { passive: true })', 'prefer-ecosystem', 'warning', 'useScroll'],
       ['document.body.style.overflow = \'hidden\'', 'prefer-ecosystem', 'warning', 'useScrollLock'],
+      ['lock = await navigator.wakeLock?.request(\'screen\')', 'prefer-ecosystem', 'warning', 'useWakeLock'],
       ['const visible = ref(false)\nfunction onScroll() { visible.value = window.scrollY > 400 }\nfunction top() { window.scrollTo({ top: 0, behavior: \'smooth\' }) }', 'prefer-ecosystem', 'warning', 'MazBtnScroll'],
       ['const label = name.charAt(0).toUpperCase() + name.slice(1)', 'prefer-utils', 'warning', 'upperFirst'],
       ['const label = name[0].toUpperCase() + name.slice(1)', 'prefer-utils', 'warning', 'upperFirst'],
