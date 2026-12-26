@@ -103,6 +103,7 @@ export const ECOSYSTEM_CATALOG: CatalogGroup[] = [
   {
     title: 'Browser and environment',
     needs: [
+      { need: 'keep the screen on (recipe, timer, presentation, TV screen), instead of `navigator.wakeLock`', docs: ['composables/use-wake-lock'] },
       { need: 'read or write a cookie, instead of `document.cookie`', docs: ['ecosystem/utils/cookie'] },
       { need: 'run only in the browser or on the server, instead of `typeof window`', docs: ['ecosystem/utils/is-client', 'ecosystem/utils/is-server'] },
       { need: 'detect iOS or an installed PWA, instead of `navigator.userAgent` or `display-mode: standalone`', docs: ['ecosystem/utils/is-ios', 'ecosystem/utils/is-standalone-mode'] },

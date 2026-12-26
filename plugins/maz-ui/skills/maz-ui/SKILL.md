@@ -86,6 +86,7 @@ Before writing logic by hand (a state shared between components, a timer, an eve
 
 **Browser and environment**
 
+- keep the screen on (recipe, timer, presentation, TV screen), instead of `navigator.wakeLock`: `useWakeLock` (`maz-ui/composables/useWakeLock`)
 - read or write a cookie, instead of `document.cookie`: `getCookie`, `setCookie`, `deleteCookie` (`@maz-ui/utils/helpers/cookie`)
 - run only in the browser or on the server, instead of `typeof window`: `isClient`, `isServer` (`@maz-ui/utils/helpers/<name>`)
 - detect iOS or an installed PWA, instead of `navigator.userAgent` or `display-mode: standalone`: `isIos`, `isStandaloneMode` (`@maz-ui/utils/helpers/<name>`)
