@@ -71,6 +71,7 @@ export const composables = {
     { text: 'useToast', link: '/composables/use-toast' },
     { text: 'useUserVisibility', link: '/composables/use-user-visibility' },
     { text: 'useWait', link: '/composables/use-wait' },
+    { text: withNewBadge('useWakeLock'), link: '/composables/use-wake-lock' },
     { text: withNewBadge('useWindow'), link: '/composables/use-window' },
     { text: withNewBadge('useWindowFocus'), link: '/composables/use-window-focus' },
     { text: 'useWindowSize', link: '/composables/use-window-size' },
