@@ -4,8 +4,10 @@ import type { DeepPartial } from '@maz-ui/utils/ts-helpers/DeepPartial'
 import type { Hsva, MazColorPickerFormat, Rgba } from './MazColorPicker/color.ts'
 import type { MazColorPickerPanelLabels } from './MazColorPicker/MazColorPickerPanel.vue'
 import type { MazPopoverPosition } from './MazPopover.vue'
+import type { MazSize } from './types.ts'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
+import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { formatColor, hsvToRgb, resolveCssColor, rgbToHsv } from './MazColorPicker/color.ts'
 import MazColorPickerPanel from './MazColorPicker/MazColorPickerPanel.vue'
@@ -102,6 +104,7 @@ const model = defineModel<string>()
 
 const attrs = useAttrs()
 const { t } = useTranslations()
+const { size: defaultSize } = useGlobalConfig<{ size: MazSize }>('MazInput', { size: 'md' })
 
 const instanceId = useInstanceUniqId({ componentName: 'MazColorPicker', providedId: id })
 
@@ -124,6 +127,16 @@ const labels = computed<MazColorPickerPanelLabels>(() => ({
     ? translations.selectSwatch.replaceAll('{color}', color)
     : t('colorPicker.selectSwatch', { color }),
 }))
+
+/** The swatch and its focus ring fit in the small fields */
+const swatchSizeClass = computed(() => {
+  const size = attrs.size ?? defaultSize.value
+
+  return [
+    size === 'mini' ? 'maz:size-4' : 'maz:size-6',
+    { 'maz:outline-offset-0!': size === 'mini' || size === 'xs' },
+  ]
+})
 
 const openPickerLabel = computed(() => translations?.openPicker ?? t('colorPicker.openPicker'))
 
@@ -300,8 +313,8 @@ onBeforeUnmount(removeListener)
         <template #start-icon>
           <button
             type="button"
-            class="m-color-picker__trigger m-color-picker-checkerboard maz:relative maz:flex maz:size-6 maz:shrink-0 maz:cursor-interactive maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:focus-ring maz:disabled:disabled-cursor"
-            :class="CHECKERBOARD"
+            class="m-color-picker__trigger m-color-picker-checkerboard maz:relative maz:flex maz:shrink-0 maz:cursor-interactive maz:overflow-hidden maz:rounded-sm maz:border maz:border-foreground/20 maz:p-0 maz:focus-ring maz:disabled:disabled-cursor"
+            :class="[CHECKERBOARD, swatchSizeClass]"
             :aria-label="openPickerLabel"
             :aria-expanded="isOpen"
             aria-haspopup="dialog"

@@ -51,6 +51,7 @@ export interface MazInputProps<T = MazInputValue> {
   /**
    * Floating label that appears inside the input and moves up when focused or filled.
    * Provides better UX than traditional placeholders
+   * In the `mini` size, it is only shown while the field is empty: use `topLabel` to always show it
    * @type {string}
    * @example "Email Address"
    */
@@ -489,22 +490,22 @@ const WRAPPER_INPUT_SIZE_CLASS = {
   mini: 'maz:h-[calc(var(--maz-control-height-mini,1.5rem)-(var(--maz-border-width)*2))]',
 } as const
 
-/** The small sizes are lower than an icon or a button and its padding: they overflow evenly instead of growing the field */
-const SIDE_SIZE_CLASS: Partial<Record<MazSize, string>> = { mini: 'maz:-my-2', xs: 'maz:-my-2' }
+/** The small sizes have no room for a padding around an icon or a button */
+const isSmall = computed(() => size.value === 'mini' || size.value === 'xs')
 
 const LABEL_STATE_CLASS = 'maz:peer-not-placeholder-shown:text-xs maz:peer-[:-webkit-autofill]:text-xs'
 const LABEL_RISE_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[1em] maz:peer-[:-webkit-autofill]:-translate-y-[1em]'
 const LABEL_RISE_XS_CLASS = 'maz:peer-not-placeholder-shown:-translate-y-[0.75em] maz:peer-[:-webkit-autofill]:-translate-y-[0.75em]'
 
-/** `mini` has no room for a label above the value: the label gives way to it */
+/** `mini` has no room for a label above the value: the label gives way to it, and to the placeholder on focus */
 const LABEL_MINI_CLASS = 'maz:peer-not-placeholder-shown:invisible maz:peer-[:-webkit-autofill]:invisible'
+const PLACEHOLDER_MINI_CLASS = 'maz:placeholder:opacity-0 maz:focus:placeholder:opacity-100'
 
 const labelClass = computed(() => {
-  const isUp = alwaysUp.value || !!placeholder
-
   if (size.value === 'mini')
-    return [LABEL_MINI_CLASS, isUp && 'maz:invisible']
+    return [LABEL_MINI_CLASS, alwaysUp.value ? 'maz:invisible' : placeholder && 'maz:peer-focus:invisible']
 
+  const isUp = alwaysUp.value || !!placeholder
   const isXs = size.value === 'xs'
 
   return [
@@ -523,8 +524,8 @@ const wrapperZClass = computed(() => {
   return hasState.value ? 'maz:z-2' : 'maz:z-1'
 })
 
-const inputPaddingTopClass = computed(() => size.value === 'mini'
-  ? 'maz:pt-0'
+const inputTextClass = computed(() => size.value === 'mini'
+  ? ['maz:pt-0', !!placeholder && hasLabel.value && !alwaysUp.value && PLACEHOLDER_MINI_CLASS]
   : [
       alwaysUp.value || (!!placeholder && hasLabel.value) ? 'maz:pt-4' : 'maz:pt-0',
       hasLabel.value && INPUT_LABEL_PADDING_CLASS,
@@ -573,7 +574,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
         { '--block': block, '--border': hasBorder, 'maz:w-full': block, 'maz:border maz:border-solid maz:field-focus': hasBorder, 'maz:field-focused': borderActive && hasBorder, 'maz:focus-within-ring maz:field-transition': !hasBorder, 'maz:text-muted': !hasState },
       ]"
     >
-      <div v-if="hasStartPart()" class="m-input-wrapper-start maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:ps-2" :class="SIDE_SIZE_CLASS[size]">
+      <div v-if="hasStartPart()" class="m-input-wrapper-start maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:ps-2" :class="{ 'maz:py-1': !isSmall }">
         <!--
           @slot Custom content for the inline-start edge of the input field (left in LTR, right in RTL).
           Typically used for icons, buttons, or text. Overrides the startIcon prop when used
@@ -584,7 +585,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
       </div>
 
       <div
-        class="m-input-wrapper-input maz:relative maz:flex maz:w-full maz:max-w-full maz:flex-1 maz:items-center"
+        class="m-input-wrapper-input maz:relative maz:flex maz:w-full maz:max-w-full maz:flex-1 maz:items-center maz:self-center"
         :class="[
           `--${size}`,
           WRAPPER_INPUT_SIZE_CLASS[size],
@@ -611,7 +612,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
           :readonly
           :required
           class="m-input-input maz:peer maz:m-0 maz:size-full maz:appearance-none maz:truncate maz:border-none maz:bg-transparent maz:px-(--maz-control-padding-x-md,1rem) maz:pb-0 maz:text-foreground maz:shadow-none maz:outline-hidden maz:placeholder:text-muted maz:disabled:disabled-cursor maz:disabled:text-muted"
-          :class="[{ 'maz:ps-2!': hasStartPart(), 'maz:pe-2!': hasEndPart(), 'maz:cursor-default!': readonly && !disabled }, inputPaddingTopClass]"
+          :class="[{ 'maz:ps-2!': hasStartPart(), 'maz:pe-2!': hasEndPart(), 'maz:cursor-default!': readonly && !disabled }, inputTextClass]"
           v-on="{
             blur,
             focus,
@@ -628,7 +629,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
         </span>
       </div>
 
-      <div v-if="hasEndPart()" class="m-input-wrapper-end maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:py-1 maz:pe-2" :class="SIDE_SIZE_CLASS[size]">
+      <div v-if="hasEndPart()" class="m-input-wrapper-end maz:relative maz:z-1 maz:flex maz:flex-center maz:space-x-1 maz:pe-2" :class="{ 'maz:py-1': !isSmall }">
         <!--
           @slot Custom content for the inline-end edge of the input field (right in LTR, left in RTL).
           Typically used for icons, buttons, or action elements. Overrides the endIcon prop when used.
@@ -643,7 +644,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
             v-if="canClear"
             type="button"
             class="m-input-clear maz:flex maz:cursor-pointer maz:rounded-full maz:border-none maz:bg-transparent maz:text-muted maz:focus-ring maz:hover:text-foreground"
-            :class="[size === 'mini' ? 'maz:p-0' : 'maz:p-0.5', { 'maz:-outline-offset-2!': SIDE_SIZE_CLASS[size] }]"
+            :class="[size === 'mini' ? 'maz:p-0' : 'maz:p-0.5', { 'maz:-outline-offset-2!': isSmall }]"
             :aria-label="clearLabel || t('input.clear')"
             @click.stop="clear"
           >
@@ -654,7 +655,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
         <MazDrawnIcon v-if="showValidCheck" name="check" class="m-input-valid maz:text-xl maz:text-success-600" />
 
         <MazBtn
-          v-if="isPasswordType" color="transparent" tabindex="-1" size="mini"
+          v-if="isPasswordType" color="transparent" tabindex="-1" size="mini" :class="{ 'maz:-my-1': size === 'mini' }"
           @click.stop="hasPasswordVisible = !hasPasswordVisible"
         >
           <MazEyeSlash v-if="hasPasswordVisible" class="maz:text-xl maz:text-muted" />
@@ -668,7 +669,7 @@ const inputPaddingTopClass = computed(() => size.value === 'mini'
             Typically used to show a loading spinner or indicator.
           -->
           <slot name="loader">
-            <MazSpinner :color="color" />
+            <MazSpinner :color="color" :size="size === 'mini' ? '1.5em' : undefined" />
           </slot>
         </template>
       </div>

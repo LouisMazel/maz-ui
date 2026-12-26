@@ -1454,5 +1454,10 @@
   "maz:peer-not-placeholder-shown:invisible": "maz:wi0",
   "maz:-translate-y-[0.75em]": "maz:xi0",
   "maz:peer-[:-webkit-autofill]:-translate-y-[0.75em]": "maz:yi0",
-  "maz:peer-not-placeholder-shown:-translate-y-[0.75em]": "maz:zi0"
+  "maz:peer-not-placeholder-shown:-translate-y-[0.75em]": "maz:zi0",
+  "maz:-my-1": "maz:aj0",
+  "maz:focus:placeholder:opacity-100": "maz:bj0",
+  "maz:outline-offset-0!": "maz:cj0",
+  "maz:peer-focus:invisible": "maz:dj0",
+  "maz:placeholder:opacity-0": "maz:ej0"
 }

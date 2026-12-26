@@ -849,7 +849,7 @@ defineExpose({
               tabindex="-1"
               :disabled
               type="button"
-              class="m-select-input__toggle-button maz-custom maz:flex maz:h-full maz:cursor-interactive maz:appearance-none maz:flex-center maz:border-none maz:bg-transparent maz:py-1 maz:ps-0 maz:pe-2 maz:disabled:disabled-cursor"
+              class="m-select-input__toggle-button maz-custom maz:flex maz:h-full maz:cursor-interactive maz:appearance-none maz:flex-center maz:border-none maz:bg-transparent maz:py-0 maz:ps-0 maz:pe-2 maz:disabled:disabled-cursor"
               :aria-label="isOpen ? t('aria.hideOptions') : t('aria.showOptions')"
             >
               <MazIcon :icon="MazChevronDown" class="m-select-chevron maz:text-[1.2em] maz:text-muted maz:transition-all maz:duration-300 maz:ease-out" :class="{ 'maz:rotate-180': isOpen }" />

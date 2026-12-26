@@ -337,6 +337,26 @@ const inputValue = ref('value')
 
 > Use the attribute `size` with a value in {{ sizes.join(', ') }}
 
+A `mini` field has room for one line only: its `label` (or `hint`) is shown while the field is empty, then the value takes its place. With a `placeholder` too, the placeholder is shown on focus. A date or time field (`date`, `month`, `week`, `time`, `datetime-local`) never shows its `label` in `mini`: the browser always shows a format in it. To always show the label, use `top-label`.
+
+The field grows around a slot content that does not fit inside its border: a `mini` button makes a `mini` field slightly higher.
+
+<ComponentDemo>
+  <div class="maz:flex maz:flex-col maz:gap-2 maz:items-start">
+    <MazInput v-model="miniValue" size="mini" label="First name" placeholder="Ada" clearable autocomplete="off" />
+    <MazInput v-model="miniValue" size="mini" top-label="First name" placeholder="Ada" autocomplete="off" />
+  </div>
+
+<template #code>
+
+```html
+<MazInput v-model="value" size="mini" label="First name" placeholder="Ada" clearable />
+<MazInput v-model="value" size="mini" top-label="First name" placeholder="Ada" />
+```
+
+  </template>
+</ComponentDemo>
+
 <ComponentDemo>
   <div class="maz:flex maz:flex-col maz:gap-2 maz:items-start">
     <MazInput
@@ -497,6 +517,7 @@ With `error`, `warning` or `success`, the border and the assistive text take the
   const passwordValue = ref()
   const defaultInputValue = ref('any value')
 
+  const miniValue = ref('')
   const sizes = ['mini', 'xs', 'sm', 'md', 'lg', 'xl']
 
   const colors = [

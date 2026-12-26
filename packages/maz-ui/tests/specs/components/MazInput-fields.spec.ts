@@ -131,23 +131,80 @@ describe('given a MazInput with an icon on each side', () => {
     ['sm', false],
     ['md', false],
   ] as const)('when its size is %s', (size, compact) => {
-    it(`then its sides ${compact ? 'do not grow' : 'keep the height of'} the field`, () => {
+    it(`then its sides ${compact ? 'have no vertical padding' : 'keep their vertical padding'} and never crop their content`, () => {
       const wrapper = mount(MazInput, { props: { size, startIcon: '<svg />', endIcon: '<svg />' } })
 
-      expect(wrapper.find('.m-input-wrapper-start').classes('maz:-my-2')).toBe(compact)
-      expect(wrapper.find('.m-input-wrapper-end').classes('maz:-my-2')).toBe(compact)
+      for (const side of ['.m-input-wrapper-start', '.m-input-wrapper-end']) {
+        expect(wrapper.find(side).classes('maz:py-1')).toBe(!compact)
+        expect(wrapper.find(side).classes().filter(name => name.includes('-my-'))).toEqual([])
+      }
+      expect(wrapper.find('.m-input-wrapper-input').classes()).toContain('maz:self-center')
     })
   })
 })
 
-describe('given a MazInput with a label and a value', () => {
-  describe('when its size is mini', () => {
+describe('given a mini MazInput with a label', () => {
+  describe('when it has a value', () => {
     it('then the label leaves its place to the value and still names the input', () => {
       const wrapper = mount(MazInput, { props: { size: 'mini', label: 'Name', modelValue: 'Ada' } })
 
       expect(wrapper.find('.m-input-label').classes()).toContain('maz:peer-not-placeholder-shown:invisible')
       expect(wrapper.find('input').classes()).toContain('maz:pt-0')
       expect(wrapper.find('input').attributes('aria-label')).toBe('Name')
+    })
+  })
+
+  describe('when it also has a placeholder', () => {
+    it('then the label is shown until the focus, which shows the placeholder', () => {
+      const wrapper = mount(MazInput, { props: { size: 'mini', label: 'Name', placeholder: 'Ada' } })
+      const label = wrapper.find('.m-input-label').classes()
+
+      expect(label).not.toContain('maz:invisible')
+      expect(label).toContain('maz:peer-focus:invisible')
+      expect(wrapper.find('input').classes()).toEqual(expect.arrayContaining(['maz:placeholder:opacity-0', 'maz:focus:placeholder:opacity-100']))
+    })
+  })
+
+  describe('when it has no placeholder', () => {
+    it('then the label stays shown on focus', () => {
+      const wrapper = mount(MazInput, { props: { size: 'mini', label: 'Name' } })
+
+      expect(wrapper.find('.m-input-label').classes()).not.toContain('maz:peer-focus:invisible')
+    })
+  })
+
+  describe('when the browser always shows a format in it', () => {
+    it('then the label is hidden', () => {
+      const wrapper = mount(MazInput, { props: { size: 'mini', label: 'Birthday', type: 'date', placeholder: 'Day' } })
+
+      expect(wrapper.find('.m-input-label').classes()).toContain('maz:invisible')
+      expect(wrapper.find('input').classes()).not.toContain('maz:placeholder:opacity-0')
+    })
+  })
+})
+
+describe('given a mini MazInput with a placeholder and no label', () => {
+  describe('when it is empty', () => {
+    it('then the placeholder is shown', () => {
+      const wrapper = mount(MazInput, { props: { size: 'mini', placeholder: 'Ada' } })
+
+      expect(wrapper.find('input').classes()).not.toContain('maz:placeholder:opacity-0')
+    })
+  })
+})
+
+describe('given a loading password MazInput', () => {
+  describe.each([
+    ['mini', true, '1.5em'],
+    ['xs', false, '2em'],
+  ] as const)('when its size is %s', (size, tightButton, spinnerSize) => {
+    it('then the password button and the spinner fit in the field', async () => {
+      const wrapper = mount(MazInput, { props: { size, type: 'password', loading: true } })
+      await vi.dynamicImportSettled()
+      await flushPromises()
+
+      expect(wrapper.find('.m-input-wrapper-end .m-btn').classes('maz:-my-1')).toBe(tightButton)
+      expect(wrapper.find('.m-spinner').attributes('height')).toBe(spinnerSize)
     })
   })
 })
