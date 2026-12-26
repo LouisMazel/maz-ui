@@ -50,6 +50,8 @@ export function MazUiPurgeCss(options: MazUiPurgeCssOptions = {}): Plugin {
   const sizes = new Map<string, { before: number, after: number }>()
   let manifestClasses = new Set<string>()
   let manifestUtilities = new Set<string>()
+  /** The names of the classes in the sources of maz-ui, keyed by the short names of its build */
+  let sourceNames = new Map<string, string>()
 
   function isManaged(className: string, inPublicLayer: boolean): boolean {
     if (className.startsWith('maz:'))
@@ -73,6 +75,7 @@ export function MazUiPurgeCss(options: MazUiPurgeCssOptions = {}): Plugin {
 
       manifestClasses = new Set(manifest.classes)
       manifestUtilities = new Set(manifest.utilities)
+      sourceNames = new Map(manifest.sources?.map((source, index) => [manifest!.classes[index]!, source]))
     },
 
     buildStart() {
@@ -128,7 +131,7 @@ export function MazUiPurgeCss(options: MazUiPurgeCssOptions = {}): Plugin {
             : '')
         .join('\n')
 
-      const missing = [...removed].filter(className => containsToken(output, className))
+      const missing = [...removed].filter(className => containsToken(output, className)).map(className => sourceNames.get(className) ?? className)
 
       if (missing.length > 0) {
         config.logger.warn([

@@ -1,4 +1,5 @@
 import type { StylelintConfig, StylelintRules } from '../types.ts'
+import { useLogicalSpec } from './use-logical-spec.ts'
 
 /**
  * Stylelint plugin that flags physical CSS properties (`top`/`right`/`left`/
@@ -6,9 +7,9 @@ import type { StylelintConfig, StylelintRules } from '../types.ts'
  * suggests their logical counterparts (`inset-block`, `margin-inline-start`,
  * …). Critical for any design system that supports RTL.
  *
- * @see https://github.com/Jordan-Hall/stylelint-use-logical-spec
+ * Built in (port of `stylelint-use-logical-spec`), same rule name.
  */
-export const LOGICAL_PLUGIN = ['stylelint-use-logical-spec'] satisfies StylelintConfig['plugins']
+export const LOGICAL_PLUGIN = [useLogicalSpec] satisfies StylelintConfig['plugins']
 
 /**
  * Flag every physical property/value that has a logical equivalent.

@@ -1,5 +1,6 @@
 import MazColorPicker from '@components/MazColorPicker.vue'
 import MazInput from '@components/MazInput.vue'
+import { GLOBAL_CONFIG_INJECTION_KEY } from '@composables/useGlobalConfig.ts'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 
 type Wrapper = ReturnType<typeof mount>
@@ -559,6 +560,41 @@ describe('given MazColorPicker component', () => {
 
       expect(input(wrapper).attributes('disabled')).toBeDefined()
       expect(wrapper.find('.m-color-picker-panel').classes()).toContain('--disabled')
+    })
+  })
+})
+
+describe('given the swatch of a MazColorPicker', () => {
+  describe.each([
+    ['mini', 'maz:size-4', true],
+    ['xs', 'maz:size-6', true],
+    ['sm', 'maz:size-6', false],
+    [undefined, 'maz:size-6', false],
+  ])('when its size is %s', (size, swatchSize, tightRing) => {
+    it('then the swatch and its focus ring fit in the field', async () => {
+      const wrapper = await mountPicker({}, size ? { size } : {})
+      const trigger = wrapper.find('.m-color-picker__trigger').classes()
+
+      expect(trigger).toContain(swatchSize)
+      expect(trigger.includes('maz:outline-offset-0!')).toBe(tightRing)
+    })
+  })
+
+  describe('when its size changes', () => {
+    it('then the swatch follows it', async () => {
+      const wrapper = mount(MazColorPicker, { attrs: { size: 'md' } })
+
+      await wrapper.setProps({ size: 'mini' } as Record<string, unknown>)
+
+      expect(wrapper.find('.m-color-picker__trigger').classes()).toContain('maz:size-4')
+    })
+  })
+
+  describe('when the mini size comes from the global defaults', () => {
+    it('then the swatch is as small as with the attribute', () => {
+      const wrapper = mount(MazColorPicker, { global: { provide: { [GLOBAL_CONFIG_INJECTION_KEY as symbol]: { global: { size: 'mini' } } } } })
+
+      expect(wrapper.find('.m-color-picker__trigger').classes()).toContain('maz:size-4')
     })
   })
 })

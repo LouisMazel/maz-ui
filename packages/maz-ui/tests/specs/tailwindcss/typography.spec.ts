@@ -26,6 +26,13 @@ describe('given the type scale utilities of maz-ui', () => {
           expect(body).toContain(`  ${PROPERTIES[key as keyof typeof PROPERTIES]}: var(--maz-typography-${level}-${key}, ${value});`)
       }
     })
+
+    it('then every level takes the style of the preset, else keeps the style of its element', () => {
+      for (const level of Object.keys(DEFAULT_TYPOGRAPHY)) {
+        expect(utility(`text-${level}`)).toContain(`  font-style: var(--maz-typography-${level}-style, revert-layer);`)
+        expect(utility(`type-${level}`)).toContain(`  font-style: var(--maz-typography-${level}-style, revert-layer);`)
+      }
+    })
   })
 
   describe('when reading the type-<level> utilities', () => {

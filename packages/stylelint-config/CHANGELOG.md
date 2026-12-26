@@ -1,5 +1,90 @@
 # Changelog
 
+## @maz-ui/stylelint-config@6.0.0-beta.3 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@6.0.0-beta.2...@maz-ui/stylelint-config@6.0.0-beta.3)
+
+### 📦 Build
+
+- **deps:** Update 10 dependencies ([#1808](https://github.com/LouisMazel/maz-ui/pull/1808))
+
+  - @nuxt/devtools-kit ^4.3.0 -> ^4.4.0
+  - figlet ^1.13.0 -> ^1.13.2
+  - marked ^18.4.2 -> ^18.4.4
+  - shiki ^4.7.0 -> ^4.8.2
+  - stylelint-plugin-tailwindcss ^3.2.8 -> ^3.2.9
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## @maz-ui/stylelint-config@6.0.0-beta.2 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@6.0.0-beta.1...@maz-ui/stylelint-config@6.0.0-beta.2)
+
+### 📦 Build
+
+- **deps:** Update 16 dependencies ([#1799](https://github.com/LouisMazel/maz-ui/pull/1799))
+
+  - @tanstack/vue-virtual ^3.13.60 -> ^3.14.2
+  - marked ^18.4.1 -> ^18.4.2
+  - stylelint-plugin-tailwindcss ^3.2.7 -> ^3.2.8
+  - vue-component-meta 3.4.1 -> 3.4.2
+  - vue-router ^5.7.1 -> ^5.7.2
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## @maz-ui/stylelint-config@6.0.0-beta.1 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@6.0.0-beta.0...@maz-ui/stylelint-config@6.0.0-beta.1)
+
+### 📦 Build
+
+- **deps:** Update 26 dependencies ([#1787](https://github.com/LouisMazel/maz-ui/pull/1787))
+
+  - @nuxt/devtools-kit ^4.2.0 -> ^4.3.0
+  - @nuxt/kit ^4.6.4 -> ^4.7.1
+  - @tanstack/vue-virtual ^3.13.52 -> ^3.13.58
+  - chart.js ^4.6.1 -> ^4.6.2
+  - eslint-plugin-sonarjs ^4.2.2 -> ^4.2.3
+  - figlet ^1.12.0 -> ^1.13.0
+  - libphonenumber-js ^1.13.17 -> ^1.13.18
+  - marked ^18.2.1 -> ^18.4.0
+  - postcss ^8.5.33 -> ^8.5.34
+  - stylelint-plugin-tailwindcss ^3.2.4 -> ^3.2.7
+  - valibot ^1.5.0 -> ^1.6.0
+  - vue-router ^5.5.1 -> ^5.6.1
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## @maz-ui/stylelint-config@6.0.0-beta.0 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@5.4.1...@maz-ui/stylelint-config@6.0.0-beta.0)
+
+### 🚀 Features
+
+- **stylelint-config:** ⚠️ Support stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  The peer dependency is now `stylelint ^18`: upgrade stylelint to 18 in your project. Projects on stylelint 16 or 17 keep the previous major of `@maz-ui/stylelint-config`.
+
+  The `logical` option keeps the `liberty/use-logical-spec` rule and its options, without the `stylelint-use-logical-spec` dependency.
+
+#### ⚠️ Breaking Changes
+
+- **stylelint-config:** ⚠️ Support stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  The peer dependency is now `stylelint ^18`: upgrade stylelint to 18 in your project. Projects on stylelint 16 or 17 keep the previous major of `@maz-ui/stylelint-config`.
+
+  The `logical` option keeps the `liberty/use-logical-spec` rule and its options, without the `stylelint-use-logical-spec` dependency.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/stylelint-config@5.4.1 (2026-11-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/stylelint-config@5.4.0...@maz-ui/stylelint-config@5.4.1)

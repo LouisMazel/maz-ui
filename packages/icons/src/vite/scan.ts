@@ -10,6 +10,14 @@ const ICON_ASSIGNMENT_PATTERN = /(?:^|[^\w$-])[\w$]*icon[\w$]*(?:\.value)?\s*=(?
 /** A line break ends an assignment, unless the expression goes on (`? 'moon'`, `|| 'x-mark'`) */
 const CONTINUATION_PATTERN = /^\s*(?:[?:]|\|\||&&)/
 const STRING_PATTERN = /'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\$]*)`/g
+/** `status === 'error'` and `'error' === status`: the tested expression, next to a string */
+const TESTED_BEFORE_PATTERN = /(?<![\w$.])([\w$]+(?:\??\.[\w$]+)*)\s*[!=]==?\s*$/
+const TESTED_AFTER_PATTERN = /^\s*[!=]==?\s*([\w$]+(?:\??\.[\w$]+)*)/
+/** The names of the events of a component are not values: `emits: ['error']`, `emit('error')` */
+const EMITS_PATTERN = /\bemits\s*:\s*\[[^\]]*\]/g
+const EMIT_PATTERN = /\bemit\(\s*$/
+/** How far the code around a string is read */
+const AROUND_LENGTH = 100
 /** The longest expression read after a key: a value that does not end is not an icon */
 const MAX_EXPRESSION_LENGTH = 2000
 
@@ -74,6 +82,34 @@ function* readStrings(expression: string): Generator<string> {
     yield match[1] ?? match[2] ?? match[3]!
 }
 
+/** The tested expression is only compared: the string it is compared to is not given (`k === 'home' ? k : 'user'` gives it) */
+function isOnlyCompared(tested: string, expression: string): boolean {
+  if (/icon/i.test(tested))
+    return false
+
+  const uses = expression.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(tested)}(?![\\w$])`, 'g'))
+  return [...uses].every(({ index }) => {
+    const end = index + tested.length
+    return /^\s*[!=]=/.test(expression.slice(end, end + AROUND_LENGTH))
+      || /[!=]=\s*$/.test(expression.slice(Math.max(0, index - AROUND_LENGTH), index))
+  })
+}
+
+/** The strings an expression can give: not the ones it only compares, nor the names of events. In doubt, a string is kept */
+function* readValues(source: string): Generator<string> {
+  const expression = source.replace(EMITS_PATTERN, '')
+
+  for (const match of expression.matchAll(STRING_PATTERN)) {
+    const end = match.index + match[0].length
+    const before = expression.slice(Math.max(0, match.index - AROUND_LENGTH), match.index)
+    const tested = TESTED_BEFORE_PATTERN.exec(before)?.[1]
+      ?? TESTED_AFTER_PATTERN.exec(expression.slice(end, end + AROUND_LENGTH))?.[1]
+    if (EMIT_PATTERN.test(before) || (tested && isOnlyCompared(tested, expression)))
+      continue
+    yield match[1] ?? match[2] ?? match[3]!
+  }
+}
+
 interface ContextPatterns {
   key: RegExp
   assignment: RegExp
@@ -133,18 +169,18 @@ function readIconContexts(code: string, patterns: ContextPatterns, values: strin
 
   for (const match of code.matchAll(patterns.key)) {
     found = true
-    values.push(...readStrings(readExpression(code, match.index + match[0].length)))
+    values.push(...readValues(readExpression(code, match.index + match[0].length)))
   }
 
   for (const match of code.matchAll(patterns.assignment)) {
     found = true
-    values.push(...readStrings(readExpression(code, match.index + match[0].length, true)))
+    values.push(...readValues(readExpression(code, match.index + match[0].length, true)))
   }
 
   for (const match of code.matchAll(patterns.attribute)) {
     found = true
     const value = match[1] ?? match[2]!
-    values.push(value, ...readStrings(value))
+    values.push(value, ...readValues(value))
   }
 
   return found
@@ -154,7 +190,8 @@ function readIconContexts(code: string, patterns: ContextPatterns, values: strin
  * The icon names a file uses. Not every string: only the values of the keys, variables and attributes whose name
  * contains `icon` (`icon: 'x-mark'`, `startIcon: dark ? 'moon' : 'sun'`, `const icon = 'moon'`, `icon="x-mark"`), and
  * every string with one of the `prefixes` (`'app:hero'`, `'~app:hero'`). With `keys` (`['name']`), the values of these exact keys,
- * variables and attributes too. The caller keeps the names it knows.
+ * variables and attributes too. The strings they only test (`status === 'error'`) and the names of events are not names.
+ * The caller keeps the names it knows.
  */
 export function scanIconNames(code: string, prefixes: readonly string[] = [], keys: readonly string[] = []): IconScan {
   const names = new Set<string>()

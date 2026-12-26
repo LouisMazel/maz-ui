@@ -1,8 +1,12 @@
-<script lang="ts" setup>
+<script lang="ts" setup generic="_T">
 import type { VNode } from 'vue'
-import type { MazColor, MazSize } from './types.ts'
+import type { MazIconValue } from './MazIcon.vue'
+import type { MazColor, MazColorOrFree, MazSize } from './types.ts'
 import { computed } from 'vue'
+import { isFreeColor, resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazIcon from './MazIcon.vue'
 import { getColor } from './types.ts'
 
 export type MazIndicatorPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
@@ -14,6 +18,11 @@ export interface MazIndicatorProps {
    */
   content?: number | string
   /**
+   * Icon in the indicator, in place of a content and of the `content` slot (a check for a verified account, a bolt): a
+   * name (`'bolt'`), a component or a raw SVG
+   */
+  icon?: MazIconValue
+  /**
    * Highest number displayed by a counter: above, it shows `{max}+`
    * @default 99
    */
@@ -24,11 +33,12 @@ export interface MazIndicatorProps {
    */
   showZero?: boolean
   /**
-   * Color of the indicator
-   * @values `'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'destructive' | 'contrast'`
+   * Color of the indicator: a theme color, or a free CSS color (`#22c55e`, `oklch(...)`, `var(--status-online)`) for a
+   * business status
+   * @values `'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'destructive' | 'contrast' | 'neutral'`
    * @default 'primary'
    */
-  color?: Exclude<MazColor, 'transparent'>
+  color?: MazColorOrFree<Exclude<MazColor, 'transparent'>>
   /**
    * Corner of the wrapped content where the indicator sits (with a default slot or `attached`)
    * @values `'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'`
@@ -78,6 +88,7 @@ export interface MazIndicatorProps {
 
 const {
   content,
+  icon,
   max = 99,
   showZero = false,
   color = 'primary',
@@ -91,7 +102,7 @@ const {
   label,
 } = defineProps<MazIndicatorProps>()
 
-const slots = defineSlots<{
+const definedSlots = defineSlots<{
   /** Content on a corner of which the indicator sits (an avatar, a button, an icon) */
   default?: () => VNode[]
   /** Replace the text of a counter */
@@ -101,13 +112,15 @@ const slots = defineSlots<{
   }) => VNode[]
 }>()
 
+const slots = useReactiveSlots(definedSlots)
+
 const isWrapper = computed(() => hasSlotContent(slots.default))
 
 const isPlaced = computed(() => isWrapper.value || attached)
 
-const isDot = computed(() => content === undefined || content === null || content === '')
+const isDot = computed(() => !icon && (content === undefined || content === null || content === ''))
 
-const isVisible = computed(() => !invisible && (showZero || content !== 0))
+const isVisible = computed(() => !invisible && (!!icon || showZero || content !== 0))
 
 const text = computed(() => {
   if (typeof content === 'number') {
@@ -118,7 +131,7 @@ const text = computed(() => {
   return content ?? ''
 })
 
-const resolvedColor = computed(() => getColor(color))
+const resolvedColor = computed(() => isFreeColor(color) ? 'free' : getColor(color))
 
 const SIZE_CLASS = {
   mini: 'maz:text-[0.5rem]',
@@ -150,17 +163,19 @@ const indicatorClass = computed(() => [
   size ? SIZE_CLASS[size] : 'maz:text-[0.75em]',
   isDot.value
     ? '--dot maz:size-[0.8em]'
-    : 'maz:h-[1.6em] maz:min-w-[1.6em] maz:px-[0.45em]',
+    : icon
+      ? '--icon maz:size-[1.6em]'
+      : 'maz:h-[1.6em] maz:min-w-[1.6em] maz:px-[0.45em]',
   isPlaced.value
     ? ['maz:pointer-events-none maz:absolute maz:z-1', POSITION_CLASS[overlap][position]]
     : 'maz:relative maz:align-middle',
-  { '--bordered': bordered ?? isPlaced.value },
+  { '--bordered maz:[box-shadow:0_0_0_0.15em_var(--m-indicator-ring,var(--maz-container-bg,var(--maz-surface)))]': bordered ?? isPlaced.value },
 ])
 
-const indicatorStyle = computed(() => ({
-  backgroundColor: `var(--maz-${resolvedColor.value})`,
-  color: `var(--maz-${resolvedColor.value}-foreground)`,
-}))
+/** A light grey dot would disappear: neutral uses its foreground as the mark, and its grey for what sits on it */
+const indicatorStyle = computed(() => color === 'neutral'
+  ? { backgroundColor: 'var(--maz-neutral-foreground)', color: 'var(--maz-neutral)' }
+  : { backgroundColor: resolveColor(color), color: resolveColorForeground(color) })
 </script>
 
 <template>
@@ -178,7 +193,8 @@ const indicatorStyle = computed(() => ({
     >
       <span v-if="pulse" class="maz:absolute maz:inset-0 maz:-z-1 maz:animate-ping maz:rounded-full maz:bg-inherit maz:opacity-60 maz:motion-reduce:animate-none" />
       <!-- @slot content - Replace the text of a counter -->
-      <slot v-if="!isDot" name="content" :text="text">{{ text }}</slot>
+      <MazIcon v-if="icon" :icon="icon" />
+      <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
     </span>
   </span>
 
@@ -192,13 +208,7 @@ const indicatorStyle = computed(() => ({
     :aria-hidden="label ? undefined : 'true'"
   >
     <span v-if="pulse" class="maz:absolute maz:inset-0 maz:-z-1 maz:animate-ping maz:rounded-full maz:bg-inherit maz:opacity-60 maz:motion-reduce:animate-none" />
-    <slot v-if="!isDot" name="content" :text="text">{{ text }}</slot>
+    <MazIcon v-if="icon" :icon="icon" />
+    <slot v-else-if="!isDot" name="content" :text="text">{{ text }}</slot>
   </span>
 </template>
-
-<style scoped>
-/* The ring takes the color of the background behind the indicator: override `--m-indicator-ring` on another surface. */
-.m-indicator__badge.--bordered {
-  box-shadow: 0 0 0 0.15em var(--m-indicator-ring, var(--maz-container-bg, var(--maz-surface)));
-}
-</style>

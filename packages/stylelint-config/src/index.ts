@@ -254,9 +254,9 @@ function applyTailwind(resolved: Resolution, ctx: BuildContext): void {
 function applyLogical(resolved: Resolution, ctx: BuildContext): void {
   if (!resolved.logical)
     return
-  ctx.plugins.push(...LOGICAL_PLUGIN.map(name => resolveInternal(name)))
+  ctx.plugins.push(...LOGICAL_PLUGIN)
   Object.assign(ctx.rules, logicalRules)
-  ctx.log.debug(`${TAG} Logical: loaded stylelint-use-logical-spec`)
+  ctx.log.debug(`${TAG} Logical: loaded built-in liberty/use-logical-spec`)
 }
 
 function applyUserOverrides(options: MazStylelintOptions, ctx: BuildContext): void {

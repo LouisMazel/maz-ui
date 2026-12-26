@@ -16,6 +16,7 @@ vi.mock('@components/MazDialogConfirm/useMazDialogConfirm.ts', () => ({
           // wait for test to call resolveFn or rejectFn manually
         }
       }),
+    removeDialogFromState: vi.fn(),
   }),
 }))
 

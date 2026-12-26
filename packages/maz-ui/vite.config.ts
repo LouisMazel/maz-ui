@@ -91,6 +91,7 @@ export default defineConfig(({ mode }) => {
           ...moduleEntries,
           'index': resolver('src/index.ts'),
           'components/index': resolver('src/components/index.ts'),
+          'components/types': resolver('src/components/types.ts'),
           'composables/index': resolver('src/composables/index.ts'),
           'plugins/index': resolver('src/plugins/index.ts'),
           'directives/index': resolver('src/directives/index.ts'),
@@ -105,7 +106,6 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: false,
-          propertyReadSideEffects: false,
           unknownGlobalSideEffects: false,
           manualPureFunctions: isProduction
             ? ['console.log', 'console.debug']

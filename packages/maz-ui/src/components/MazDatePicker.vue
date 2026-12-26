@@ -15,7 +15,7 @@ import customParseFormat from 'dayjs/esm/plugin/customParseFormat/index.js'
 import isBetween from 'dayjs/esm/plugin/isBetween/index.js'
 import {
   computed,
-  defineAsyncComponent,
+
   onBeforeMount,
   ref,
   useTemplateRef,
@@ -35,7 +35,9 @@ import {
   isValueDisabledDate,
   isValueDisabledWeekly,
 } from './MazDatePicker/utils.ts'
+import MazFieldClear from './MazField/MazFieldClear.vue'
 import MazIcon from './MazIcon.vue'
+import MazInput from './MazInput.vue'
 import MazPopover from './MazPopover.vue'
 
 defineOptions({
@@ -56,6 +58,7 @@ const {
   locale: localeProp,
   hideHeader = false,
   disabled = false,
+  clearable = false,
   firstDayOfWeek = 0,
   autoClose = false,
   customElementSelector,
@@ -200,6 +203,12 @@ export interface MazDatePickerProps {
   disabled?: boolean
 
   /**
+   * Shows a button in the field that clears the value, once there is one (not with `inline`). The value becomes `undefined` (`{ start: undefined, end: undefined }` for a range)
+   * @default false
+   */
+  clearable?: boolean
+
+  /**
    * The first day of the week in the calendar
    * @values 0, 1, 2, 3, 4, 5, 6
    * @default 0
@@ -234,7 +243,7 @@ export interface MazDatePickerProps {
   /**
    * The color theme of the component
    * @type {MazColor}
-   * @values primary, secondary, success, destructive, warning, info, accent, contrast
+   * @values primary, secondary, success, destructive, warning, info, accent, contrast, neutral
    * @default 'primary'
    */
   color?: MazColor
@@ -365,8 +374,6 @@ export interface MazDatePickerProps {
    */
   transition?: MazPopoverProps['transition']
 }
-
-const MazInput = defineAsyncComponent(() => import('./MazInput.vue'))
 
 const instanceId = useInstanceUniqId({ componentName: 'MazDatePicker', providedId: id })
 
@@ -532,6 +539,16 @@ const inputValue = computed(() => {
     ? inputDateTransformer({ formattedDate, value: modelValue, locale: localeModel.value })
     : formattedDate
 })
+
+const input = useTemplateRef<{ $el: HTMLElement }>('input')
+const container = useTemplateRef('container')
+const canClear = computed(() => (clearable || !!inputProps?.clearable) && !disabled && !!inputValue.value)
+
+function clear() {
+  emitValue(undefined)
+  container.value?.resetTime()
+  input.value?.$el.querySelector('input')?.focus()
+}
 
 const hasPickerOpen = defineModel('open', { default: false })
 
@@ -723,6 +740,7 @@ watch(
         <MazInput
           v-show="!customElementSelector && !inline"
           :id="instanceId"
+          ref="input"
           :model-value="inputValue"
           readonly
           role="combobox"
@@ -733,6 +751,7 @@ watch(
           block
           autocomplete="off"
           class="m-date-picker__input maz:w-full"
+          :class="{ 'maz:[&_input]:cursor-interactive!': !disabled }"
           :label
           :disabled
           :placeholder
@@ -743,7 +762,8 @@ watch(
             <MazClock v-else-if="hasTime" class="maz:text-xl" aria-hidden="true" />
           </template>
           <template #end-icon>
-            <MazIcon :icon="MazChevronDown" class="m-date-picker__button__chevron maz:text-lg" aria-hidden="true" />
+            <MazFieldClear :visible="canClear" :label="inputProps?.clearLabel" @clear="clear" />
+            <MazIcon :icon="MazChevronDown" class="m-date-picker__button__chevron maz:text-lg maz:text-foreground maz:transition-transform maz:duration-200" :class="{ 'maz:rotate-180': hasPickerOpen }" aria-hidden="true" />
           </template>
         </MazInput>
       </slot>
@@ -751,6 +771,7 @@ watch(
 
     <MazPickerContainer
       :id="containerUniqueId"
+      ref="container"
       v-model="currentValue"
       v-model:calendar-date="calendarDate"
       :color
@@ -816,23 +837,9 @@ watch(
     @apply maz:flex maz:h-full maz:disabled-cursor maz:bg-transparent maz:pe-1 maz:flex-center;
   }
 
-  & .m-date-picker__button__chevron {
-    @apply maz:text-foreground maz:transition-transform maz:duration-200;
-  }
-
-  &.--is-open {
-    & .m-date-picker__button__chevron {
-      transform: rotate(180deg);
-    }
-  }
-
   &:not(.--is-disabled) {
     & .m-date-picker__button {
       @apply maz:cursor-interactive;
-    }
-
-    & .m-date-picker__input:deep(input) {
-      @apply maz:cursor-interactive!;
     }
   }
 }

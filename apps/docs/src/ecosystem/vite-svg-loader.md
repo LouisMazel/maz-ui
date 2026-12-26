@@ -103,7 +103,8 @@ svgLoader({
 It is made not to alter icons: every SVG of [@maz-ui/icons](./icons/index.md) (icons, flags, logos) is rendered before and after optimization in the tests, and compared pixel by pixel.
 
 - `preset-default` with `multipass`, plus `convertStyleToAttrs`, `cleanupListOfValues`, `convertOneStopGradients`, `removeXlink`, `removeDeprecatedAttrs` and `removeScripts`. They clean the exports of Illustrator, Figma or Inkscape.
-- **Ids prefixed by the path of the file**: two inline SVGs with the same `id` would point to each other's `url(#id)`.
+- **Ids prefixed by the path of the file**: two inline SVGs with the same `id` would point to each other's `url(#id)`. For an SVG of `node_modules`, it is the path in the package and a hash of the SVG: the ids only change with the SVG, not with the version of the package.
+- **Classes kept as they are**, unless the SVG has a `<style>`: they are then prefixed like the ids, so its rules do not apply to another SVG.
 - **Decimals from the size of the SVG**: 3 below a viewBox of 480 (icons), 2 up to 4800, 1 beyond.
 - `mergePaths` is off: merging overlapping paths changes how they are filled.
 - The `viewBox`, the `width`/`height` and the `<title>` are kept.

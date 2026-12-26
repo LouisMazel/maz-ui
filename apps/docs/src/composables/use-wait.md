@@ -1,21 +1,19 @@
 ---
 title: useWait
-description: Vue composable to manage loading states (start, stop, check) in your components, through the wait plugin and the MazFullscreenLoader
+description: Vue composable to manage loading states (start, stop, check) anywhere in your app (components, stores, modules) without plugin, with the MazFullscreenLoader
 ---
 
 # {{ $frontmatter.title }}
 
 {{ $frontmatter.description }}
 
-::: warning
-You must install the [wait plugin](./../plugins/wait.md#install) before using it
-:::
-
 ::: tip
-More info about the [wait plugin](./../plugins/wait.md) in its documentation
+No plugin to install: every call of `useWait()` shares the same loaders, even outside of a component. More info in the [wait documentation](./../plugins/wait.md)
 :::
 
 ## Usage
+
+`wait.run(id, task)` starts the loader, runs the task and stops the loader when it ends, errors included. Each `start` counts: the loader stays on until each task has called its `stop`. More in [Run a task](./../plugins/wait.md#run-a-task).
 
 <div class="vp-raw">
 <MazFullscreenLoader v-if="wait.isLoading('MAIN_LOADER')">

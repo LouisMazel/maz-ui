@@ -1,3 +1,4 @@
+export { MazUiComponentsLayer, wrapComponentsLayer } from './components-layer/index.ts'
 export { MazUi } from './maz-ui.ts'
 export type { MazUiOptions } from './maz-ui.ts'
 export { MazUiPurgeCss } from './purge-css/index.ts'

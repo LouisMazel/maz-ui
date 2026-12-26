@@ -58,14 +58,14 @@ const { ariaHidden, role, ariaLabel, primitiveAttributes } = useSvgAccessibility
 })
 
 const fluidClass = computed(() => (height === undefined
-  ? 'm-svg--fluid'
+  ? 'm-svg--fluid maz:h-auto maz:[&>svg]:h-auto'
   : undefined))
 </script>
 
 <template>
   <span
     v-if="registeredName"
-    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle"
+    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle maz:[&>svg]:block maz:[&>svg]:max-w-full"
     :class="fluidClass"
     :aria-hidden="ariaHidden"
     :aria-label="ariaLabel"
@@ -75,7 +75,7 @@ const fluidClass = computed(() => (height === undefined
   </span>
   <span
     v-else-if="rawSvgContent"
-    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle"
+    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle maz:[&>svg]:block maz:[&>svg]:max-w-full"
     :class="fluidClass"
     :aria-hidden="ariaHidden"
     :aria-label="ariaLabel"
@@ -84,7 +84,7 @@ const fluidClass = computed(() => (height === undefined
   />
   <span
     v-else-if="isPendingUrl"
-    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle"
+    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle maz:[&>svg]:block maz:[&>svg]:max-w-full"
     :class="fluidClass"
     :aria-hidden="ariaHidden"
     :aria-label="ariaLabel"
@@ -93,7 +93,7 @@ const fluidClass = computed(() => (height === undefined
   <component
     :is="componentIcon"
     v-else-if="componentIcon"
-    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle"
+    class="m-svg m-reset-css maz:inline-block maz:max-w-full maz:align-middle maz:[&>svg]:block maz:[&>svg]:max-w-full"
     :class="fluidClass"
     :width="width"
     :height="height"
@@ -102,19 +102,3 @@ const fluidClass = computed(() => (height === undefined
     :role="role"
   />
 </template>
-
-<style scoped>
-.m-svg {
-  &:deep(> svg) {
-    display: block;
-    max-inline-size: 100%;
-  }
-
-  &.m-svg--fluid {
-    &,
-    &:deep(> svg) {
-      block-size: auto;
-    }
-  }
-}
-</style>

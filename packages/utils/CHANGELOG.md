@@ -1,5 +1,165 @@
 # Change Log
 
+## v5.9.0-beta.17 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.16...v5.9.0-beta.17)
+
+No relevant changes since last release
+
+## v5.9.0-beta.16 (2026-12-26)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.15...v5.9.0-beta.16)
+
+No relevant changes since last release
+
+## v5.9.0-beta.15 (2026-12-24)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.14...v5.9.0-beta.15)
+
+No relevant changes since last release
+
+## v5.9.0-beta.14 (2026-12-23)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.13...v5.9.0-beta.14)
+
+No relevant changes since last release
+
+## v5.9.0-beta.13 (2026-12-23)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.12...v5.9.0-beta.13)
+
+### 📦 Build
+
+- **deps:** Update 5 dependencies ([#1801](https://github.com/LouisMazel/maz-ui/pull/1801))
+
+  - @tanstack/vue-virtual ^3.14.3 -> ^3.14.4
+  - fuzzysort ^4.0.2 -> ^4.1.0
+  - vue-router ^5.7.5 -> ^5.7.6
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.12 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.11...v5.9.0-beta.12)
+
+### 📦 Build
+
+- **deps:** Update 14 dependencies ([#1800](https://github.com/LouisMazel/maz-ui/pull/1800))
+
+  - @floating-ui/vue ^2.0.1 -> ^2.0.2
+  - @tanstack/vue-virtual ^3.14.2 -> ^3.14.3
+  - libphonenumber-js ^1.13.18 -> ^1.13.19
+  - vue-component-meta 3.4.2 -> 3.4.3
+  - vue-router ^5.7.2 -> ^5.7.5
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.11 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.10...v5.9.0-beta.11)
+
+No relevant changes since last release
+
+## v5.9.0-beta.10 (2026-12-16)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.9...v5.9.0-beta.10)
+
+No relevant changes since last release
+
+## v5.9.0-beta.9 (2026-12-15)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.8...v5.9.0-beta.9)
+
+No relevant changes since last release
+
+## v5.9.0-beta.8 (2026-12-14)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.7...v5.9.0-beta.8)
+
+No relevant changes since last release
+
+## v5.9.0-beta.7 (2026-12-08)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.6...v5.9.0-beta.7)
+
+No relevant changes since last release
+
+## v5.9.0-beta.6 (2026-12-04)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.5...v5.9.0-beta.6)
+
+### 🩹 Fixes
+
+- **utils:** Feedbacks of a real app (slots, MazAlert, prompt, MazList xl...) and stylelint 18 ([#1779](https://github.com/LouisMazel/maz-ui/pull/1779))
+
+  `formatCurrency(10, 'en-US', { currency: 'JPY', maximumFractionDigits: 0 })` no longer throws: the minimum fraction digits default to 2, or to `maximumFractionDigits` when it is lower.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.5 (2026-12-01)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.4...v5.9.0-beta.5)
+
+No relevant changes since last release
+
+## v5.9.0-beta.4 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.3...v5.9.0-beta.4)
+
+No relevant changes since last release
+
+## v5.9.0-beta.3 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.2...v5.9.0-beta.3)
+
+No relevant changes since last release
+
+## v5.9.0-beta.2 (2026-11-29)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.1...v5.9.0-beta.2)
+
+No relevant changes since last release
+
+## v5.9.0-beta.1 (2026-11-28)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.9.0-beta.0...v5.9.0-beta.1)
+
+### 🚀 Features
+
+- **utils:** Add the diffLines, formatDuration, shortcut and isApple helpers ([bbf38c0b9](https://github.com/LouisMazel/maz-ui/commit/bbf38c0b9))
+
+  - `diffLines(oldText, newText)` compares two texts line by line, with `foldDiff` to fold the unchanged lines and `diffStats` to count the changes.
+  - `formatDuration(seconds)` gives a localized duration such as `3 min 05 s` (`inputUnit`, `style`, `precision`).
+  - `parseShortcut`, `matchesShortcut` and `formatShortcut` handle platform aware shortcuts (`mod+k` is Cmd on macOS and Ctrl elsewhere, labelled `⌘K` or `Ctrl+K`), `isApple()` detects macOS, iOS and iPadOS.
+
+- **utils:** Cancel a pending debounce or throttle ([f47fcf807](https://github.com/LouisMazel/maz-ui/commit/f47fcf807))
+
+  `debounce` now returns `cancel()` and `flush()`, `throttle` returns `cancel()` and `debounceCallback` returns a function that cancels it: call them when the component is unmounted.
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
+## v5.9.0-beta.0 (2026-11-24)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.1...v5.9.0-beta.0)
+
+### 🚀 Features
+
+- **utils:** Add isProduction, the production mode without crashing when there is no bundler ([e05fa4ad4](https://github.com/LouisMazel/maz-ui/commit/e05fa4ad4))
+
+  `isProduction()` reads the `process.env.NODE_ENV` replaced by the bundler of the app, and returns `false` when `process` does not exist (a CDN with an import map).
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## v5.8.1 (2026-11-21)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/v5.8.0...v5.8.1)

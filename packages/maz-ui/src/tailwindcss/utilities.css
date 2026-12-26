@@ -89,7 +89,7 @@
 /*
  * Type scale. Each level sets the font family, size, weight, line height and
  * letter spacing together, from the `typography` block of the preset
- * (`--maz-typography-<level>-<font|size|weight|leading|tracking>`), with the
+ * (`--maz-typography-<level>-<font|size|weight|leading|tracking|style>`), with the
  * defaults below. The visual level is independent of the tag: `<h2 class="text-title-3">`.
  */
 
@@ -100,6 +100,7 @@
   font-weight: var(--maz-typography-display-weight, 700);
   line-height: var(--maz-typography-display-leading, 1.1);
   letter-spacing: var(--maz-typography-display-tracking, -0.025em);
+  font-style: var(--maz-typography-display-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -110,6 +111,7 @@
   font-weight: var(--maz-typography-title-1-weight, 700);
   line-height: var(--maz-typography-title-1-leading, 1.2);
   letter-spacing: var(--maz-typography-title-1-tracking, -0.02em);
+  font-style: var(--maz-typography-title-1-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -120,6 +122,7 @@
   font-weight: var(--maz-typography-title-2-weight, 600);
   line-height: var(--maz-typography-title-2-leading, 1.25);
   letter-spacing: var(--maz-typography-title-2-tracking, -0.015em);
+  font-style: var(--maz-typography-title-2-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -130,6 +133,7 @@
   font-weight: var(--maz-typography-title-3-weight, 600);
   line-height: var(--maz-typography-title-3-leading, 1.3);
   letter-spacing: var(--maz-typography-title-3-tracking, -0.01em);
+  font-style: var(--maz-typography-title-3-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -140,6 +144,7 @@
   font-weight: var(--maz-typography-title-4-weight, 600);
   line-height: var(--maz-typography-title-4-leading, 1.4);
   letter-spacing: var(--maz-typography-title-4-tracking, 0);
+  font-style: var(--maz-typography-title-4-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -150,6 +155,7 @@
   font-weight: var(--maz-typography-body-lg-weight, 400);
   line-height: var(--maz-typography-body-lg-leading, 1.65);
   letter-spacing: var(--maz-typography-body-lg-tracking, 0);
+  font-style: var(--maz-typography-body-lg-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -160,6 +166,7 @@
   font-weight: var(--maz-typography-body-weight, 400);
   line-height: var(--maz-typography-body-leading, 1.6);
   letter-spacing: var(--maz-typography-body-tracking, 0);
+  font-style: var(--maz-typography-body-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -170,6 +177,7 @@
   font-weight: var(--maz-typography-body-sm-weight, 400);
   line-height: var(--maz-typography-body-sm-leading, 1.5);
   letter-spacing: var(--maz-typography-body-sm-tracking, 0);
+  font-style: var(--maz-typography-body-sm-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -180,6 +188,7 @@
   font-weight: var(--maz-typography-label-weight, 500);
   line-height: var(--maz-typography-label-leading, 1.4);
   letter-spacing: var(--maz-typography-label-tracking, 0);
+  font-style: var(--maz-typography-label-style, revert-layer);
 }
 
 /* Hints, metadata, timestamps, footnotes: small and muted (a color class overrides the color) */
@@ -189,6 +198,7 @@
   font-weight: var(--maz-typography-caption-weight, 400);
   line-height: var(--maz-typography-caption-leading, 1.4);
   letter-spacing: var(--maz-typography-caption-tracking, 0.01em);
+  font-style: var(--maz-typography-caption-style, revert-layer);
   color: var(--maz-typography-caption-color, var(--maz-muted));
 }
 
@@ -199,6 +209,7 @@
   font-weight: var(--maz-typography-overline-weight, 600);
   line-height: var(--maz-typography-overline-leading, 1.4);
   letter-spacing: var(--maz-typography-overline-tracking, 0.08em);
+  font-style: var(--maz-typography-overline-style, revert-layer);
 }
 
 /* Inline code, identifiers, keys: mono font, relative to the surrounding text */
@@ -208,6 +219,7 @@
   font-weight: var(--maz-typography-code-weight, 400);
   line-height: var(--maz-typography-code-leading, 1.5);
   letter-spacing: var(--maz-typography-code-tracking, 0);
+  font-style: var(--maz-typography-code-style, revert-layer);
 }
 
 /*
@@ -228,6 +240,7 @@
   font-weight: var(--maz-typography-display-weight, 700);
   line-height: var(--maz-typography-display-leading, 1.1);
   letter-spacing: var(--maz-typography-display-tracking, -0.025em);
+  font-style: var(--maz-typography-display-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -241,6 +254,7 @@
   font-weight: var(--maz-typography-title-1-weight, 700);
   line-height: var(--maz-typography-title-1-leading, 1.2);
   letter-spacing: var(--maz-typography-title-1-tracking, -0.02em);
+  font-style: var(--maz-typography-title-1-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -254,6 +268,7 @@
   font-weight: var(--maz-typography-title-2-weight, 600);
   line-height: var(--maz-typography-title-2-leading, 1.25);
   letter-spacing: var(--maz-typography-title-2-tracking, -0.015em);
+  font-style: var(--maz-typography-title-2-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -267,6 +282,7 @@
   font-weight: var(--maz-typography-title-3-weight, 600);
   line-height: var(--maz-typography-title-3-leading, 1.3);
   letter-spacing: var(--maz-typography-title-3-tracking, -0.01em);
+  font-style: var(--maz-typography-title-3-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -280,6 +296,7 @@
   font-weight: var(--maz-typography-title-4-weight, 600);
   line-height: var(--maz-typography-title-4-leading, 1.4);
   letter-spacing: var(--maz-typography-title-4-tracking, 0);
+  font-style: var(--maz-typography-title-4-style, revert-layer);
   text-wrap: balance;
 }
 
@@ -293,6 +310,7 @@
   font-weight: var(--maz-typography-body-lg-weight, 400);
   line-height: var(--maz-typography-body-lg-leading, 1.65);
   letter-spacing: var(--maz-typography-body-lg-tracking, 0);
+  font-style: var(--maz-typography-body-lg-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -306,6 +324,7 @@
   font-weight: var(--maz-typography-body-weight, 400);
   line-height: var(--maz-typography-body-leading, 1.6);
   letter-spacing: var(--maz-typography-body-tracking, 0);
+  font-style: var(--maz-typography-body-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -319,6 +338,7 @@
   font-weight: var(--maz-typography-body-sm-weight, 400);
   line-height: var(--maz-typography-body-sm-leading, 1.5);
   letter-spacing: var(--maz-typography-body-sm-tracking, 0);
+  font-style: var(--maz-typography-body-sm-style, revert-layer);
   text-wrap: pretty;
 }
 
@@ -332,6 +352,7 @@
   font-weight: var(--maz-typography-label-weight, 500);
   line-height: var(--maz-typography-label-leading, 1.4);
   letter-spacing: var(--maz-typography-label-tracking, 0);
+  font-style: var(--maz-typography-label-style, revert-layer);
 }
 
 /* The `text-caption` level without its font size */
@@ -344,6 +365,7 @@
   font-weight: var(--maz-typography-caption-weight, 400);
   line-height: var(--maz-typography-caption-leading, 1.4);
   letter-spacing: var(--maz-typography-caption-tracking, 0.01em);
+  font-style: var(--maz-typography-caption-style, revert-layer);
   color: var(--maz-typography-caption-color, var(--maz-muted));
 }
 
@@ -357,6 +379,7 @@
   font-weight: var(--maz-typography-overline-weight, 600);
   line-height: var(--maz-typography-overline-leading, 1.4);
   letter-spacing: var(--maz-typography-overline-tracking, 0.08em);
+  font-style: var(--maz-typography-overline-style, revert-layer);
 }
 
 /* The `text-code` level without its font size */
@@ -369,6 +392,7 @@
   font-weight: var(--maz-typography-code-weight, 400);
   line-height: var(--maz-typography-code-leading, 1.5);
   letter-spacing: var(--maz-typography-code-tracking, 0);
+  font-style: var(--maz-typography-code-style, revert-layer);
 }
 
 /* Styles raw HTML (Markdown, CMS, rich text editor) with the type scale of the preset: h1 to h4 follow `title-1` to `title-4`, the text `body`, the code `code`, the captions `caption`; `not-rich-text` opts a block out */
@@ -379,6 +403,7 @@
   font-weight: var(--maz-typography-body-weight, 400);
   line-height: var(--maz-typography-body-leading, 1.6);
   letter-spacing: var(--maz-typography-body-tracking, 0);
+  font-style: var(--maz-typography-body-style, revert-layer);
   max-inline-size: var(--maz-rich-text-max-width, 70ch);
   overflow-wrap: break-word;
 
@@ -395,6 +420,7 @@
     font-weight: var(--maz-typography-title-1-weight, 700);
     line-height: var(--maz-typography-title-1-leading, 1.2);
     letter-spacing: var(--maz-typography-title-1-tracking, -0.02em);
+    font-style: var(--maz-typography-title-1-style, revert-layer);
   }
 
   & :where(h2):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -403,6 +429,7 @@
     font-weight: var(--maz-typography-title-2-weight, 600);
     line-height: var(--maz-typography-title-2-leading, 1.25);
     letter-spacing: var(--maz-typography-title-2-tracking, -0.015em);
+    font-style: var(--maz-typography-title-2-style, revert-layer);
   }
 
   & :where(h3):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -411,6 +438,7 @@
     font-weight: var(--maz-typography-title-3-weight, 600);
     line-height: var(--maz-typography-title-3-leading, 1.3);
     letter-spacing: var(--maz-typography-title-3-tracking, -0.01em);
+    font-style: var(--maz-typography-title-3-style, revert-layer);
   }
 
   & :where(h4):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -419,6 +447,7 @@
     font-weight: var(--maz-typography-title-4-weight, 600);
     line-height: var(--maz-typography-title-4-leading, 1.4);
     letter-spacing: var(--maz-typography-title-4-tracking, 0);
+    font-style: var(--maz-typography-title-4-style, revert-layer);
   }
 
   & :where(h5, h6):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -427,6 +456,7 @@
     font-weight: var(--maz-typography-label-weight, 500);
     line-height: var(--maz-typography-label-leading, 1.4);
     letter-spacing: var(--maz-typography-label-tracking, 0);
+    font-style: var(--maz-typography-label-style, revert-layer);
   }
 
   & :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, details):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -479,6 +509,7 @@
     font-family: var(--maz-typography-label-font, --theme(--font-sans));
     font-weight: var(--maz-typography-label-weight, 500);
     letter-spacing: var(--maz-typography-label-tracking, 0);
+    font-style: var(--maz-typography-label-style, revert-layer);
   }
 
   & :where(dd):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -510,6 +541,7 @@
     font-size: var(--maz-typography-code-size, 0.875em);
     font-weight: var(--maz-typography-code-weight, 400);
     letter-spacing: var(--maz-typography-code-tracking, 0);
+    font-style: var(--maz-typography-code-style, revert-layer);
   }
 
   & :where(kbd):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -522,6 +554,7 @@
     font-size: var(--maz-typography-code-size, 0.875em);
     font-weight: var(--maz-typography-code-weight, 400);
     letter-spacing: var(--maz-typography-code-tracking, 0);
+    font-style: var(--maz-typography-code-style, revert-layer);
   }
 
   & :where(pre):not(:where(.m-code-highlight *, .not-rich-text, .not-rich-text *)) {
@@ -535,6 +568,7 @@
     font-size: var(--maz-typography-code-size, 0.875em);
     font-weight: var(--maz-typography-code-weight, 400);
     letter-spacing: var(--maz-typography-code-tracking, 0);
+    font-style: var(--maz-typography-code-style, revert-layer);
     line-height: var(--maz-typography-code-leading, 1.5);
   }
 
@@ -557,6 +591,7 @@
     font-family: var(--maz-typography-label-font, --theme(--font-sans));
     font-weight: var(--maz-typography-label-weight, 500);
     letter-spacing: var(--maz-typography-label-tracking, 0);
+    font-style: var(--maz-typography-label-style, revert-layer);
   }
 
   & :where(img, video, iframe):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -573,6 +608,7 @@
     font-weight: var(--maz-typography-caption-weight, 400);
     line-height: var(--maz-typography-caption-leading, 1.4);
     letter-spacing: var(--maz-typography-caption-tracking, 0.01em);
+    font-style: var(--maz-typography-caption-style, revert-layer);
   }
 
   & :where(mark):not(:where(.not-rich-text, .not-rich-text *)) {
@@ -599,6 +635,11 @@
   &:hover {
     scrollbar-color: color-mix(in oklab, currentcolor 45%, transparent) transparent;
   }
+}
+
+/* Even smaller `rich-text` (release notes, tooltips, compact panels) */
+@utility rich-text-xs {
+  --maz-rich-text-scale: 0.8125;
 }
 
 /* Smaller `rich-text` (sidebars, comments, dense content) */
@@ -628,5 +669,106 @@
   @variant transparency-reduce {
     background-color: var(--maz-container-bg, var(--maz-surface));
     backdrop-filter: none;
+  }
+}
+
+/* Focus ring of the theme on keyboard focus only (`:focus-visible`): `components.focusRing` of the preset (width, offset, color), the primary color by default */
+@utility focus-ring {
+  outline: var(--maz-focus-ring-width, 2px) solid transparent;
+  outline-offset: var(--maz-focus-ring-offset, 2px);
+
+  &:focus-visible {
+    outline-color: var(--maz-focus-ring-color, var(--maz-primary));
+  }
+}
+
+/* Focus ring of the theme when an element inside has the keyboard focus (fields: put it on the wrapper of the input) */
+@utility focus-within-ring {
+  outline: var(--maz-focus-ring-width, 2px) solid transparent;
+  outline-offset: var(--maz-focus-ring-offset, 2px);
+
+  &:has(:focus-visible) {
+    outline-color: var(--maz-focus-ring-color, var(--maz-primary));
+  }
+}
+
+/* Smooth change of the border (focus, state) of a boxed field: the colors and the inner border follow the motion tokens, instant with reduced motion. Same transition on every boxed field */
+@utility field-transition {
+  transition-property: border-color, background-color, color, outline-color, box-shadow;
+  transition-duration: calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1));
+  transition-timing-function: var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+/* Focused border of a boxed field when something inside has the focus (`:focus-within`): the color of `--m-field-color` (the primary color by default) and the width `focus-border-width` of the theme, the part above `border-width` is an inset shadow (no layout shift). Includes the transition (replaces `field-transition`): in with `--maz-motion-normal`, out a little faster, instant with reduced motion */
+@utility field-focus {
+  box-shadow: inset 0 0 0 0 var(--m-field-color, var(--maz-primary));
+  transition-property: border-color, background-color, color, outline-color, box-shadow;
+  transition-duration: calc(var(--maz-motion-normal, 200ms) * 0.75 * var(--maz-motion-scale, 1));
+  transition-timing-function: var(--maz-easing-out, cubic-bezier(0, 0, 0.2, 1));
+
+  &:focus-within {
+    border-color: var(--m-field-color, var(--maz-primary));
+    box-shadow: inset 0 0 0 max(0px, calc(var(--maz-focus-border-width, 2px) - var(--maz-border-width, 1px)))
+      var(--m-field-color, var(--maz-primary));
+    transition-duration: calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1));
+  }
+}
+
+/* Same focused border without waiting for the focus (an open select, a panel...): add it to the element that has `field-focus` */
+@utility field-focused {
+  border-color: var(--m-field-color, var(--maz-primary));
+  box-shadow: inset 0 0 0 max(0px, calc(var(--maz-focus-border-width, 2px) - var(--maz-border-width, 1px)))
+    var(--m-field-color, var(--maz-primary));
+}
+
+/* Press feedback: the element sinks a little while pressed and springs back (independent `scale`, combines with any `transform`), not when disabled */
+@utility press {
+  transition: scale calc(var(--maz-motion-fast, 100ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+    transition-duration: calc(var(--maz-motion-instant, 80ms) * var(--maz-motion-scale, 1));
+    transition-timing-function: var(--maz-easing-out, ease-out);
+  }
+}
+
+/* Progress of the `border-draw` utility (0 to 1), registered to be animatable */
+@property --maz-border-draw-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Border drawn on hover and keyboard focus: a line runs around the element from `--maz-border-draw-from` (angle, `0deg` is the top) in both directions; color `--maz-border-draw-color` (primary by default), width `--maz-border-draw-width` */
+@utility border-draw {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    padding: var(--maz-border-draw-width, var(--maz-border-width, 1px));
+    border-radius: inherit;
+    background: conic-gradient(
+      from calc(var(--maz-border-draw-from, 0deg) - var(--maz-border-draw-progress) * 180deg),
+      var(--maz-border-draw-color, var(--maz-primary)) calc(var(--maz-border-draw-progress) * 360deg),
+      transparent 0
+    );
+    content: '';
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+    transition: --maz-border-draw-progress calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1))
+      var(--maz-easing-out, ease-out);
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &:focus-within::after,
+  &[data-state='checked']::after,
+  &[aria-checked='true']::after,
+  &:has(:checked)::after {
+    --maz-border-draw-progress: 1;
   }
 }

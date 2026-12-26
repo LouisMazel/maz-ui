@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from 'vue'
 import type { MazIndicatorProps } from './MazIndicator.vue'
-import type { MazColor, MazRoundedSize, MazSize, MazSizeUnit } from './types.ts'
+import type { MazColor, MazColorOrFree, MazRoundedSize, MazSize, MazSizeUnit } from './types.ts'
 import { MazPencil } from '@maz-ui/icons/lazy/MazPencil'
+import { isProduction } from '@maz-ui/utils/helpers/isProduction'
 import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useGlobalConfig } from '../composables/useGlobalConfig.ts'
+import { useExternalLinks } from '../utils/externalLinks.ts'
+import { resolveColor, resolveColorForeground } from '../utils/freeColor.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import { ROUNDED_SIZE_CLASS } from './constants.ts'
 
 defineOptions({
   inheritAttrs: false,
@@ -26,6 +30,7 @@ const {
   fallbackSrc = undefined,
   loading,
   square,
+  clickable,
   indicator,
 } = defineProps<MazAvatarProps>()
 
@@ -94,7 +99,7 @@ export interface MazAvatarProps {
   hideLoader?: boolean
   /**
    * The color of the clickable button
-   * @values `"primary" | "secondary" | "accent" | "info" | "success" | "warning" | "destructive" | "contrast" | "transparent"`
+   * @values `"primary" | "secondary" | "accent" | "info" | "success" | "warning" | "destructive" | "contrast" | "neutral" | "transparent"`
    */
   buttonColor?: MazColor
   /** Remove the icon on hover when component is clickable */
@@ -122,10 +127,11 @@ export interface MazAvatarProps {
   loading?: 'lazy' | 'eager' | 'intersecting'
   /**
    * The color of the avatar. `auto` derives a stable hue from the caption: the
-   * same name always gets the same color, different names get distinct ones
-   * @values `"primary" | "secondary" | "accent" | "info" | "success" | "warning" | "destructive" | "contrast" | "transparent" | "auto"`
+   * same name always gets the same color, different names get distinct ones. A free CSS color
+   * (`#e11d48`, `oklch(...)`, `var(--user-color)`) gives each person their own color
+   * @values `"primary" | "secondary" | "accent" | "info" | "success" | "warning" | "destructive" | "contrast" | "neutral" | "transparent" | "auto"`
    */
-  color?: MazColor | 'auto'
+  color?: MazColorOrFree<MazColor | 'auto'>
   /**
    * Indicator (`MazIndicator`) on a corner of the avatar: `true` (or the attribute
    * alone) for a status dot at the bottom, a number or a short text for a counter
@@ -144,6 +150,8 @@ const componentType = computed(() => {
 })
 const isLink = computed(() => !!to || !!href)
 
+const { onLinkClick } = useExternalLinks()
+
 function getInitials(name: string, count = letterCount) {
   const words = name.trim().split(/\s+/).filter(Boolean)
 
@@ -154,10 +162,13 @@ function getInitials(name: string, count = letterCount) {
   return letters.slice(0, count).toUpperCase()
 }
 
+const initials = computed(() => caption ? getInitials(caption) : '')
+const initialFontSize = computed(() => initials.value.length > 2 ? `${Number.parseFloat((3 / initials.value.length).toFixed(3))}em` : undefined)
+
 const shouldDisplayImg = computed(() => src || (!src && !caption))
 
 onMounted(() => {
-  if (process.env.NODE_ENV !== 'production' && loading === 'intersecting') {
+  if (!isProduction() && loading === 'intersecting') {
     console.warn('[maz-ui][MazAvatar] `loading="intersecting"` is deprecated and removed in v6: use `loading="lazy"`, the native lazy loading.')
   }
 })
@@ -196,8 +207,8 @@ const initialStyle = computed(() => {
     }
   }
   return {
-    backgroundColor: `var(--maz-${color})`,
-    color: `var(--maz-${color}-foreground)`,
+    backgroundColor: resolveColor(color),
+    color: resolveColorForeground(color),
   }
 })
 
@@ -221,14 +232,7 @@ const indicatorProps = computed<MazIndicatorProps | undefined>(() => {
   }
 })
 
-const ROUNDED_CLASS = {
-  none: 'maz:rounded-none',
-  sm: 'maz:rounded-xs',
-  md: 'maz:rounded-md',
-  lg: 'maz:rounded-lg',
-  xl: 'maz:rounded-xl',
-  full: 'maz:rounded-full',
-} as const
+const ROUNDED_CLASS = { ...ROUNDED_SIZE_CLASS, none: 'maz:rounded-none' }
 
 const SIZE_MAP: Record<MazSize, string> = {
   mini: '1.5rem',
@@ -266,10 +270,11 @@ const fontSize = computed(() => {
     :href
     :to="to"
     :target="isLink ? target : undefined"
+    @click="!to && onLinkClick($event, href, target)"
   >
     <span class="m-avatar__frame maz:relative maz:inline-flex maz:flex-none">
       <div
-        class="m-avatar__wrapper maz:relative maz:flex maz:size-[3em] maz:flex-none maz:justify-center maz:overflow-hidden"
+        class="m-avatar__wrapper maz:group/avatar maz:relative maz:flex maz:size-[3em] maz:flex-none maz:justify-center maz:overflow-hidden"
         :tabindex="clickable ? 0 : -1"
         :class="[
           ROUNDED_CLASS[square ? 'none' : roundedSize],
@@ -280,7 +285,7 @@ const fontSize = computed(() => {
             '--bordered': bordered,
             '--has-initial': hasInitial,
             'maz:shadow-sm': !noElevation,
-            'maz:border maz:border-solid maz:border-divider': bordered,
+            'maz:border maz:border-solid maz:border-divider': bordered || (hasInitial && color === 'neutral'),
             'maz:items-center': hasInitial,
           },
         ]"
@@ -318,14 +323,14 @@ const fontSize = computed(() => {
         @slot round-text - Replace the initials displayed when a caption is set and no image source is provided
       -->
         <slot v-if="caption && !src" name="round-text">
-          <span class="m-avatar__initial maz:text-[1.5em] maz:uppercase"> {{ getInitials(caption) }} </span>
+          <span class="m-avatar__initial maz:text-[1.5em] maz:uppercase" :style="{ fontSize: initialFontSize }"> {{ initials }} </span>
         </slot>
 
         <button
           v-if="clickable"
           type="button"
           tabindex="-1"
-          class="m-avatar__button maz:absolute maz:inset-0 maz:flex maz:w-full maz:cursor-interactive maz:flex-center maz:border-none maz:bg-transparent maz:opacity-0 maz:transition-all maz:duration-200"
+          class="m-avatar__button maz:absolute maz:inset-0 maz:flex maz:w-full maz:scale-0 maz:cursor-interactive maz:flex-center maz:border-none maz:bg-transparent maz:opacity-0 maz:transition-all maz:duration-200 maz:group-hover/avatar:scale-105 maz:group-hover/avatar:opacity-100 maz:group-focus/avatar:scale-105 maz:group-focus/avatar:opacity-100"
           :class="ROUNDED_CLASS[square ? 'none' : roundedSize]"
           :style="{
             backgroundColor: src
@@ -338,7 +343,7 @@ const fontSize = computed(() => {
           @slot icon - The icon displayed on the clickable button overlay (shown on hover/focus)
         -->
           <slot v-if="!hideClickableIcon" name="icon">
-            <MazPencil class="m-avatar__button__icon maz:text-white" />
+            <MazPencil class="m-avatar__button__icon" :class="buttonColor === 'neutral' ? 'maz:text-neutral-foreground' : 'maz:text-white'" />
           </slot>
         </button>
       </div>
@@ -364,26 +369,8 @@ const fontSize = computed(() => {
 </template>
 
 <style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-avatar__wrapper {
-  &.--clickable {
-    & .m-avatar__button {
-      transform: scale(0);
-    }
-
-    &:hover,
-    &:focus {
-      & .m-avatar__picture {
-        filter: blur(1.5px);
-      }
-
-      & .m-avatar__button {
-        @apply maz:opacity-100;
-
-        transform: scale(1.05);
-      }
-    }
-  }
+/* Blur in px: the same whatever the root font size */
+.m-avatar__wrapper.--clickable:is(:hover, :focus) .m-avatar__picture {
+  filter: blur(1.5px);
 }
 </style>

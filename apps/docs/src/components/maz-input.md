@@ -9,6 +9,10 @@ description: MazInput is a standalone component that replaces the standard html 
 
 <!--@include: ./../../.vitepress/mixins/getting-started.md-->
 
+::: tip Compact density
+The `density: 'compact'` option makes every size about 14% shorter. See [Density](./../ecosystem/themes.md#density).
+:::
+
 ## Basic usage
 
 <ComponentDemo>
@@ -62,6 +66,22 @@ const inputValue = ref()
 
 ```html
 <MazInput v-model="inputValue" top-label="Top label" assistive-text="Assistive text" placeholder="Placeholder" />
+```
+
+  </template>
+</ComponentDemo>
+
+## Clearable
+
+Add `clearable` to show a button that empties the field once it has a value. It emits `clear`.
+
+<ComponentDemo>
+  <MazInput v-model="clearableValue" label="Search" clearable autocomplete="off" />
+
+<template #code>
+
+```html
+<MazInput v-model="value" label="Search" clearable @clear="onClear" />
 ```
 
   </template>
@@ -317,6 +337,26 @@ const inputValue = ref('value')
 
 > Use the attribute `size` with a value in {{ sizes.join(', ') }}
 
+A `mini` field has room for one line only: its `label` (or `hint`) is shown while the field is empty, then the value takes its place. With a `placeholder` too, the placeholder is shown on focus. A date or time field (`date`, `month`, `week`, `time`, `datetime-local`) never shows its `label` in `mini`: the browser always shows a format in it. To always show the label, use `top-label`.
+
+The field grows around a slot content that does not fit inside its border: a `mini` button makes a `mini` field slightly higher.
+
+<ComponentDemo>
+  <div class="maz:flex maz:flex-col maz:gap-2 maz:items-start">
+    <MazInput v-model="miniValue" size="mini" label="First name" placeholder="Ada" clearable autocomplete="off" />
+    <MazInput v-model="miniValue" size="mini" top-label="First name" placeholder="Ada" autocomplete="off" />
+  </div>
+
+<template #code>
+
+```html
+<MazInput v-model="value" size="mini" label="First name" placeholder="Ada" clearable />
+<MazInput v-model="value" size="mini" top-label="First name" placeholder="Ada" />
+```
+
+  </template>
+</ComponentDemo>
+
 <ComponentDemo>
   <div class="maz:flex maz:flex-col maz:gap-2 maz:items-start">
     <MazInput
@@ -377,7 +417,7 @@ Click on each input to show colors
 
 ```vue
 <script setup>
-const colors = ['primary', 'secondary', 'info', 'success', 'warning', 'destructive', 'accent', 'contrast']
+const colors = ['primary', 'secondary', 'info', 'success', 'warning', 'destructive', 'accent', 'contrast', 'neutral']
 </script>
 
 <template>
@@ -424,6 +464,8 @@ Use the attribute `rounded-size` with a value in `'none' | 'sm' | 'md' | 'lg' | 
 
 ## State
 
+With `error`, `warning` or `success`, the border and the assistive text take the color of the state. The field is also marked `aria-invalid` on error and linked to its assistive text with `aria-describedby`.
+
 <ComponentDemo title="destructive">
   <MazInput v-model="inputValue" label="Label" error autocomplete="off" />
 
@@ -469,9 +511,13 @@ Use the attribute `rounded-size` with a value in `'none' | 'sm' | 'md' | 'lg' | 
 <script setup lang="ts">
   import { ref, computed } from 'vue'
   const inputValue = ref()
+  const clearableValue = ref('Maz UI')
+  const motionValue = ref('')
+  const motionValid = computed(() => motionValue.value.length >= 3)
   const passwordValue = ref()
   const defaultInputValue = ref('any value')
 
+  const miniValue = ref('')
   const sizes = ['mini', 'xs', 'sm', 'md', 'lg', 'xl']
 
   const colors = [
@@ -483,7 +529,76 @@ Use the attribute `rounded-size` with a value in `'none' | 'sm' | 'md' | 'lg' | 
     'destructive',
     'accent',
     'contrast',
+    'neutral',
   ]
 </script>
+
+## Label above the field
+
+To show the `label` above every field of your app instead of floating inside it, set it once in the [global defaults](../guide/global-defaults.md):
+
+```ts
+app.use(MazUi, {
+  defaults: { global: { topLabel: true } },
+})
+```
+
+A `top-label` set on an instance still wins.
+
+## Motion
+
+- The floating label moves with the motion tokens.
+- On `success`, a check is drawn at the end of the field.
+- The clear button grows in when the field gets a value.
+- When the assistive text changes (for example to an error message), the old text fades out and the new one rolls in.
+
+Set `:animated="false"` to turn the check and these transitions off. Reduced motion is respected.
+
+<ComponentDemo>
+  <MazInput
+    v-model="motionValue"
+    label="Type 3 characters"
+    :success="motionValid"
+    :error="!!motionValue && !motionValid"
+    :assistive-text="motionValid ? 'Looks good' : 'At least 3 characters'"
+    autocomplete="off"
+  />
+
+<template #code>
+
+```html
+<MazInput
+  v-model="value"
+  label="Type 3 characters"
+  :success="isValid"
+  :error="!!value && !isValid"
+  :assistive-text="isValid ? 'Looks good' : 'At least 3 characters'"
+/>
+```
+
+  </template>
+</ComponentDemo>
+
+## Accessibility
+
+The name read by screen readers is the first one set: `aria-labelledby`, `aria-label`, `label`, `top-label`, then `placeholder`. When the title of the field is already displayed next to it, set `aria-label` or `aria-labelledby`:
+
+<ComponentDemo>
+  <div class="maz:flex maz:items-center maz:justify-between maz:gap-4">
+    <span id="input-project-name">Project name</span>
+    <MazInput v-model="inputValue" aria-labelledby="input-project-name" autocomplete="off" />
+  </div>
+
+<template #code>
+
+```html
+<span id="project-name">Project name</span>
+<MazInput v-model="inputValue" aria-labelledby="project-name" />
+
+<MazInput v-model="search" aria-label="Search a project" />
+```
+
+  </template>
+</ComponentDemo>
 
 <!--@include: ./../../.vitepress/generated-docs/maz-input.doc.md-->

@@ -58,10 +58,6 @@ export default defineConfig(({ mode }) => {
       }),
     ],
 
-    define: {
-      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production'),
-    },
-
     build: {
       emptyOutDir: true,
       sourcemap: isProduction ? false : 'inline',
@@ -78,7 +74,6 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: false,
-          propertyReadSideEffects: false,
           unknownGlobalSideEffects: false,
           manualPureFunctions: isProduction
             ? ['console.log', 'console.debug']
