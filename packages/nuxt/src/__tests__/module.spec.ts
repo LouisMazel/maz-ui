@@ -225,6 +225,7 @@ describe('nuxt module', () => {
       expect(composables.useScroll).toBe(true)
       expect(composables.useInfiniteScroll).toBe(true)
       expect(composables.useScrollLock).toBe(true)
+      expect(composables.useWakeLock).toBe(true)
       expect(composables.useResizeObserver).toBe(true)
       expect(composables.useToast).toBe(true)
       expect(composables.useDialog).toBe(true)

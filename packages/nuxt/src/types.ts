@@ -349,6 +349,13 @@ export interface MazUiNuxtOptions {
     useWindowFocus?: boolean
 
     /**
+     * Enable auto-import of useWakeLock composable
+     * @description Keep the screen on while the page is visible
+     * @default true
+     */
+    useWakeLock?: boolean
+
+    /**
      * Enable auto-import of useMediaQuery composable
      * @description Reactive CSS media query
      * @default true

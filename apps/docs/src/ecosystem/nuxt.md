@@ -540,6 +540,7 @@ const composables = {
   useBreakpoints: true, // Responsive breakpoints
   useUserVisibility: true, // Page visibility detection
   useIdleTimeout: true, // User idle detection
+  useWakeLock: true, // Keep the screen on
 
   // 🛠️ Utilities
   useTimer: true, // Timer and countdown
