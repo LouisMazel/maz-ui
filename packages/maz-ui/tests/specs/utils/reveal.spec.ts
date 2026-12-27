@@ -438,5 +438,12 @@ describe('given the reveal system', () => {
       expect(REVEAL_CSS).toContain('.m-reveal-lines{display:grid}')
       expect(REVEAL_CSS).toContain('animation-range:var(--maz-reveal-range,entry 20% cover 30%)')
     })
+
+    it.each(['curtain-up', 'curtain-down', 'curtain-start', 'curtain-end', 'settle'])('then %s ends past the box, to keep the descenders of a tight text', (effect) => {
+      const rule = REVEAL_CSS.split('\n').find(line => line.startsWith(`[data-maz-reveal="${effect}"]`))
+
+      expect(REVEAL_CSS).toContain('--mr-over:-.25em')
+      expect(rule).toContain('--mr-ct:inset(var(--mr-over))')
+    })
   })
 })

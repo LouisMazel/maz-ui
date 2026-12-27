@@ -8,9 +8,10 @@ const REDUCED = '--mr-x:0px;--mr-y:0px;--mr-s:1;--mr-b:0px;--mr-o:0;--mr-cf:none
  * The stylesheet of `v-reveal`, `MazReveal`, `useReveal` and `data-maz-reveal`. Injected by the first reveal on the
  * client: an app that does not use them does not load it, and nothing is hidden before it runs (SSR, no JS).
  * The `[data-maz-reveal-state]` attribute only exists once the system is ready.
+ * The curtains go past the box by `--mr-over`: a text with a tight line height overflows it (descenders, italics).
  */
 export const REVEAL_CSS = `
-[data-maz-reveal]{--mr-dir:1;--mr-dist:var(--maz-reveal-distance,1.25rem);--mr-x:0px;--mr-y:0px;--mr-s:1;--mr-b:0px;--mr-o:0;--mr-cf:none;--mr-ct:none}
+[data-maz-reveal]{--mr-dir:1;--mr-dist:var(--maz-reveal-distance,1.25rem);--mr-x:0px;--mr-y:0px;--mr-s:1;--mr-b:0px;--mr-o:0;--mr-cf:none;--mr-ct:none;--mr-over:-.25em}
 [data-maz-reveal]:dir(rtl){--mr-dir:-1}
 [data-maz-reveal="slide-up"]{--mr-y:var(--mr-dist)}
 [data-maz-reveal="slide-down"]{--mr-y:calc(var(--mr-dist)*-1)}
@@ -20,12 +21,12 @@ export const REVEAL_CSS = `
 [data-maz-reveal="slide-right"]{--mr-x:calc(var(--mr-dist)*-1)}
 [data-maz-reveal="blur"]{--mr-b:10px}
 [data-maz-reveal="scale"]{--mr-s:.92}
-[data-maz-reveal="curtain-up"]{--mr-o:1;--mr-cf:inset(100% 0 0 0);--mr-ct:inset(0)}
-[data-maz-reveal="curtain-down"]{--mr-o:1;--mr-cf:inset(0 0 100% 0);--mr-ct:inset(0)}
-[data-maz-reveal="curtain-start"]{--mr-o:1;--mr-cf:inset(0 calc((1 - var(--mr-dir))*50%) 0 calc((1 + var(--mr-dir))*50%));--mr-ct:inset(0)}
-[data-maz-reveal="curtain-end"]{--mr-o:1;--mr-cf:inset(0 calc((1 + var(--mr-dir))*50%) 0 calc((1 - var(--mr-dir))*50%));--mr-ct:inset(0)}
+[data-maz-reveal="curtain-up"]{--mr-o:1;--mr-cf:inset(calc(100% - var(--mr-over)) var(--mr-over) var(--mr-over));--mr-ct:inset(var(--mr-over))}
+[data-maz-reveal="curtain-down"]{--mr-o:1;--mr-cf:inset(var(--mr-over) var(--mr-over) calc(100% - var(--mr-over)));--mr-ct:inset(var(--mr-over))}
+[data-maz-reveal="curtain-start"]{--mr-o:1;--mr-cf:inset(var(--mr-over) calc((1 - var(--mr-dir))*(50% - var(--mr-over)) + var(--mr-over)) var(--mr-over) calc((1 + var(--mr-dir))*(50% - var(--mr-over)) + var(--mr-over)));--mr-ct:inset(var(--mr-over))}
+[data-maz-reveal="curtain-end"]{--mr-o:1;--mr-cf:inset(var(--mr-over) calc((1 + var(--mr-dir))*(50% - var(--mr-over)) + var(--mr-over)) var(--mr-over) calc((1 - var(--mr-dir))*(50% - var(--mr-over)) + var(--mr-over)));--mr-ct:inset(var(--mr-over))}
 [data-maz-reveal="iris"]{--mr-o:1;--mr-cf:circle(0% at 50% 50%);--mr-ct:circle(75% at 50% 50%)}
-[data-maz-reveal="settle"]{--mr-o:1;--mr-s:1.08;--mr-cf:inset(100% 0 0 0);--mr-ct:inset(0)}
+[data-maz-reveal="settle"]{--mr-o:1;--mr-s:1.08;--mr-cf:inset(calc(100% - var(--mr-over)) var(--mr-over) var(--mr-over));--mr-ct:inset(var(--mr-over))}
 [data-maz-reveal="lines"]{--mr-o:1;--mr-y:110%}
 [data-maz-reveal="words"]{--mr-y:.5em;--mr-b:6px}
 [data-maz-reveal-blur]{--mr-b:var(--maz-reveal-blur,10px)}
