@@ -15,9 +15,7 @@ import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-export default defineConfig(({ mode }) => {
-  const isDev = mode === 'development'
-
+export default defineConfig(() => {
   return {
     server: {
       host: true,
@@ -56,27 +54,19 @@ export default defineConfig(({ mode }) => {
       }),
       visualizer(),
     ],
-    // Resolve `monorepo:dev` first when developing so we consume maz-ui's
-    // raw src/ (with HMR), and fall back to the published dist for prod
-    // builds. Same trick as accor-core-library.
+    // maz-ui from its sources (`monorepo:dev`), in dev and in build: the Tailwind CSS of the app scans these sources,
+    // the dist renames their classes
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
-      conditions: isDev
-        ? [
-            'monorepo:dev',
-            'import',
-            'browser',
-            'module',
-            'default',
-          ]
-        : [
-            'import',
-            'browser',
-            'module',
-            'default',
-          ],
+      conditions: [
+        'monorepo:dev',
+        'import',
+        'browser',
+        'module',
+        'default',
+      ],
     },
     build: {
       rolldownOptions: {

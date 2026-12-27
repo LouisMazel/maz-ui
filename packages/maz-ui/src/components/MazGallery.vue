@@ -162,6 +162,32 @@ const imagesShown = computed(() => {
 const imagesHidden = computed(() => {
   return imagesNormalized.value.slice(imagesCount.value, images.length)
 })
+function getItemClass(index: number, total: number) {
+  const position = index + 1
+  const fromEnd = total - index
+  const isLast = fromEnd === 1
+
+  return [
+    index === 0 ? 'maz:border-s-0' : 'maz:border-s-2',
+    (position === 3 && (isLast || fromEnd === 2)) || position === 4 || position === 5 ? 'maz:border-t-2' : '',
+    {
+      1: isLast ? 'maz:inset-s-0 maz:top-0 maz:h-full maz:w-full' : 'maz:inset-s-0 maz:top-0 maz:h-full maz:w-1/2',
+      2: [
+        'maz:inset-s-1/2 maz:top-0',
+        isLast ? 'maz:h-full' : 'maz:h-1/2',
+        fromEnd === 4 ? 'maz:w-1/4' : 'maz:w-1/2',
+      ],
+      3: [
+        fromEnd === 3 ? 'maz:inset-s-3/4 maz:top-0' : 'maz:inset-s-1/2 maz:top-1/2',
+        'maz:h-1/2',
+        isLast ? 'maz:w-1/2' : 'maz:w-1/4',
+      ],
+      4: ['maz:top-1/2 maz:h-1/2 maz:w-1/4', isLast ? 'maz:inset-s-3/4' : 'maz:inset-s-1/2'],
+      5: 'maz:inset-s-3/4 maz:top-1/2 maz:h-1/2 maz:w-1/4',
+    }[position] ?? 'maz:top-0 maz:h-1/2 maz:w-full',
+  ]
+}
+
 function shouldHaveRemainingLayer(index: number): boolean {
   if (!remaining)
     return false
@@ -174,6 +200,7 @@ function shouldHaveRemainingLayer(index: number): boolean {
   <div
     v-if="images.length > 0 || hasEmptyLayer"
     class="m-gallery m-reset-css maz:relative maz:flex maz:overflow-hidden"
+    data-maz-lightbox-group
     :style="[sizeStyle, {
       '--gallery-separator-color': separatorColor,
       '--gallery-background-color': backgroundColor,
@@ -188,8 +215,8 @@ function shouldHaveRemainingLayer(index: number): boolean {
       <figure
         v-for="(image, i) in imagesShown"
         :key="i"
-        class="m-gallery__item maz:my-0! maz:flex maz:flex-center"
-        :class="[`m-gallery__item--${i + 1}`]"
+        class="m-gallery__item maz:absolute maz:m-0 maz:my-0! maz:flex maz:flex-center maz:overflow-hidden maz:border-(--gallery-separator-color) maz:p-0"
+        :class="[`m-gallery__item--${i + 1}`, getItemClass(i, imagesShown.length)]"
       >
         <img
           v-lazy-img:bg-image="{ src: image.thumbnail, disabled: !lazy }"
@@ -200,7 +227,7 @@ function shouldHaveRemainingLayer(index: number): boolean {
             blurOnHover: blur,
             scaleOnHover: scale,
           }"
-          class="m-gallery__item__image maz:flex-1"
+          class="m-gallery__item__image maz:size-full maz:max-w-full maz:flex-1 maz:bg-cover maz:bg-center maz:bg-no-repeat"
           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
           :alt="image.alt"
           loading="lazy"
@@ -214,7 +241,7 @@ function shouldHaveRemainingLayer(index: number): boolean {
             blurOnHover: false,
             scaleOnHover: scale,
           }"
-          class="m-gallery__remaining-layer maz:flex maz:flex-center maz:bg-overlay/30 maz:backdrop-blur-xs"
+          class="m-gallery__remaining-layer maz:absolute maz:inset-0 maz:flex maz:flex-center maz:bg-overlay/30 maz:backdrop-blur-xs"
         >
           <span class="maz:text-3xl maz:text-white">+{{ numberImagesRemaining }}</span>
         </div>
@@ -236,101 +263,3 @@ function shouldHaveRemainingLayer(index: number): boolean {
     />
   </div>
 </template>
-
-<style scoped>
-@reference "../tailwindcss/tailwind.css";
-
-.m-gallery__remaining-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.m-gallery__item {
-  @apply maz:absolute maz:top-0 maz:m-0 maz:h-1/2 maz:w-full maz:overflow-hidden maz:border-s-2 maz:p-0;
-
-  border-color: var(--gallery-separator-color);
-
-  &:first-child {
-    border-inline-start: 0;
-  }
-}
-
-.m-gallery__item__image {
-  block-size: 100%;
-  max-inline-size: 100%;
-  inline-size: 100%;
-  background-position: center center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-
-.m-gallery__item--3:last-child,
-.m-gallery__item--3:nth-last-child(2),
-.m-gallery__item--4:last-child,
-.m-gallery__item--5 {
-  @apply maz:border-t-2;
-
-  border-color: var(--gallery-separator-color);
-}
-
-.m-gallery__item--5 {
-  @apply maz:border-t-2;
-
-  border-color: var(--gallery-separator-color);
-  inset-block-start: 50%;
-  inset-inline-start: 75%;
-  inline-size: 25%;
-}
-
-.m-gallery__item--4 {
-  @apply maz:border-t-2;
-
-  border-color: var(--gallery-separator-color);
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 25%;
-
-  &:last-child {
-    inset-inline-start: 75%;
-    inline-size: 25%;
-  }
-}
-
-.m-gallery__item--3 {
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 25%;
-
-  &:last-child {
-    inline-size: 50%;
-  }
-
-  &:nth-last-child(3) {
-    inset-block-start: 0;
-    inset-inline-start: 75%;
-  }
-}
-
-.m-gallery__item--2 {
-  inset-inline-start: 50%;
-  inline-size: 50%;
-  block-size: 50%;
-
-  &:last-child {
-    block-size: 100%;
-  }
-
-  &:nth-last-child(4) {
-    inline-size: 25%;
-  }
-}
-
-.m-gallery__item--1 {
-  inset-inline-start: 0;
-  block-size: 100%;
-
-  &:not(:last-child) {
-    inline-size: 50%;
-  }
-}
-</style>

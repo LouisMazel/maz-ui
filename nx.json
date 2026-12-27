@@ -95,6 +95,17 @@
       ],
       "outputs": []
     },
+    "test:dist": {
+      "cache": true,
+      "dependsOn": [
+        "build"
+      ],
+      "inputs": [
+        "default",
+        "^production"
+      ],
+      "outputs": []
+    },
     "types:check": {
       "cache": true,
       "dependsOn": [

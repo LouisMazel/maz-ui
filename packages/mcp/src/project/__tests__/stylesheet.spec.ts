@@ -137,6 +137,7 @@ describe('given tokenOf', () => {
       ['--breakpoint-xxl', 'xxl:', 'breakpoints'],
       ['--container-prose', 'max-w-prose @prose:', 'layout'],
       ['--duration-snap', 'duration-(--duration-snap)', 'typography'],
+      ['--transition-duration-snap', 'duration-snap', 'typography'],
       ['--spacing', 'p-4 gap-2 w-8... (base step)', 'spacing'],
       ['--z-modal', 'z-modal', 'z-index'],
     ])('then %s gives %s', (variable, usage, topic) => {

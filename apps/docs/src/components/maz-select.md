@@ -75,11 +75,28 @@ selectedValues: {{ selectedValues }}
 
 </ComponentDemo>
 
+## Clearable
+
+Add `clearable` to show a button that empties the selection. The value becomes `undefined`, or `[]` with `multiple`.
+
+<ComponentDemo>
+  <MazSelect v-model="clearableValue" :options="colors" label="Color (optional)" clearable />
+
+<template #code>
+
+```html
+<MazSelect v-model="value" :options="colors" label="Color (optional)" clearable />
+```
+
+</template>
+
+</ComponentDemo>
+
 ## Search
 
 Use `search` property to add a search input in the options list.
 
-The search is a fuzzy search (the [fuzzySearch](./../ecosystem/utils/fuzzy-search.md) helper of `@maz-ui/utils`, loaded only with `search`): it finds the prefixes, the words in any order, the initials ("nwz" finds "New Zealand"), the typos ("Franse" finds "France"), whatever the accents and the case. It searches the label, the input value and the value of the options. The best matches come first; with optgroups, the matched options keep the order of the list under their group.
+The search is a fuzzy search (the [fuzzySearch](./../ecosystem/utils/fuzzy-search.md) helper of `@maz-ui/utils`, loaded only with `search`): it finds the prefixes, the words in any order, the initials ("nwz" finds "New Zealand"), the typos ("Franse" finds "France"), whatever the accents and the case. It searches the label, the input value and the value of the options. While the list is open, a letter typed from the trigger or from an option goes into the search input. The best matches come first; with optgroups, the matched options keep the order of the list under their group.
 
 ::: tip
 You can use your own template to replace the empty icon when no results are found
@@ -384,6 +401,7 @@ const customOptions = [
   import { ref } from 'vue'
 
   const optGroupValue = ref()
+  const clearableValue = ref('info')
   const selectedValue = ref()
   const selectedValueCustom = ref('destructive')
   const selectedUser = ref()
@@ -438,12 +456,21 @@ const customOptions = [
 type ModelValueSimple = string | number | null | undefined | boolean
 ```
 
+## Label above the field
+
+Set `topLabel: true` in the [global defaults](../guide/global-defaults.md) to show the `label` above the field instead of floating inside it. A `top-label` set on an instance still wins.
+
+## Motion
+
+The list grows from the field and its options rise in quickly. A highlight slides between the options under the pointer and jumps instantly with the arrow keys. With `search`, the matched letters are underlined (accents and case aside). With reduced motion, everything is instant. The selected option is in bold with a check icon (the checkbox with `multiple`), so it does not rely on color.
+
 ## Accessibility
 
 `MazSelect` follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox popup:
 
 - The input is a `combobox` (`aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`).
-- The list is a `listbox` (`aria-multiselectable` in multiple mode) labelled by the `label`, `top-label` or `placeholder`, each option is an `option` with `aria-selected`.
+- Without a visible label, set `aria-label` (or `aria-labelledby`): it names the input, and the `aria-label` also names the list.
+- The list is a `listbox` (`aria-multiselectable` in multiple mode) labelled by the `aria-label`, `label`, `top-label` or `placeholder`, each option is an `option` with `aria-selected`.
 - **Keyboard**: <kbd>↓</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> or a letter open the list, the arrows move between options, <kbd>Home</kbd> / <kbd>End</kbd> go to the first / last option, <kbd>Enter</kbd> selects, <kbd>Esc</kbd> closes.
 - The labels read by screen readers (toggle button, empty results) come from `@maz-ui/translations` (`aria` namespace).
 

@@ -1,7 +1,7 @@
 {
   "name": "@maz-ui/upgrade",
   "type": "module",
-  "version": "5.4.1",
+  "version": "5.4.2-beta.0",
   "description": "Automated source rewrites for migrating a project from Maz-UI v4 to v5.",
   "author": "Louis Mazel <me@loicmazuel.com>",
   "license": "MIT",
@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@maz-ui/node": "workspace:^",
-    "globby": "^16.2.4"
+    "globby": "^17.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

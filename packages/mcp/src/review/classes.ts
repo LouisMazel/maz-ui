@@ -45,8 +45,13 @@ function hasTypeScale(context: ReviewContext): boolean {
   return !!context.knowledge.tailwind?.utilities.some(utility => utility.name === 'text-caption')
 }
 
-/** Suggests the level of the type scale for an ad hoc combination (`text-xs text-muted` -> `text-caption`) */
-function checkTypeScale(value: string, offset: number, context: ReviewContext): void {
+const HEADING_TAG = /^h[1-6]$/
+
+/**
+ * Suggests the level of the type scale for an ad hoc combination (`text-xs text-muted` -> `text-caption`). On a heading
+ * (`<h2>`), it is a warning: a title takes a level of the scale, so the preset drives it
+ */
+function checkTypeScale(value: string, offset: number, context: ReviewContext, tag?: string): void {
   const tokens = [
     ...value.matchAll(/\S+/g),
   ]
@@ -58,10 +63,12 @@ function checkTypeScale(value: string, offset: number, context: ReviewContext): 
     const matched = classes.map(pattern => tokens.find(([token]) => pattern.test(token)))
 
     if (matched.every(Boolean)) {
+      const isHeading = !!tag && HEADING_TAG.test(tag)
+
       context.report({
         rule: 'type-scale',
-        severity: 'info',
-        message: `\`${matched.map(match => match![0]).join(' ')}\` is a level of the maz-ui type scale.`,
+        severity: isHeading ? 'warning' : 'info',
+        message: `\`${matched.map(match => match![0]).join(' ')}\` is a level of the maz-ui type scale${isHeading ? ` (on a \`<${tag}>\`)` : ''}.`,
         suggestion: `Use \`${level}\`: it sets the size, weight, line height and letter spacing of the theme together. See \`get_theme_tokens({ topics: ["type-scale"] })\`.`,
       }, offset + (matched[0]!.index ?? 0))
       return
@@ -128,7 +135,7 @@ function themeSuggestion(utility: string, hue: string, step: string): string {
   return colors.map(color => `\`${utility}-${color}${scale}\``).join(' or ')
 }
 
-const THEME_BACKGROUND = /^(?:[\w-]+:)*!?bg-(primary|secondary|accent|info|success|warning|destructive|contrast)(?:-\d{2,3})?(?:\/\d+)?!?$/
+const THEME_BACKGROUND = /^(?:[\w-]+:)*!?bg-(primary|secondary|accent|info|success|warning|destructive|contrast|neutral)(?:-\d{2,3})?(?:\/\d+)?!?$/
 /** Backgrounds that keep the same color in light and dark mode (overlay, black, media, gradients...) */
 const FIXED_BACKGROUND = /^(?:[\w-]+:)*!?(?:bg-(?:overlay|black|white|transparent|linear|radial|conic|gradient|none)|bg-\[|bg-\(|from-|via-|to-)/
 
@@ -182,26 +189,61 @@ function reportBlackWhite(token: string, utility: string, color: string, backgro
   }, position)
 }
 
+/** Reports a class with the internal `maz:` prefix, allowed in the maz-ui repository only: `true` when the class has it */
+function checkInternalPrefix(token: string, position: number, context: ReviewContext): boolean {
+  if (!/^(?:[\w-]+:)*maz:/.test(token))
+    return false
+
+  if (!context.internalSource) {
+    context.report({
+      rule: 'internal-prefix',
+      severity: 'error',
+      message: `\`${token}\` uses the \`maz:\` prefix, which is internal to the maz-ui library and its docs: it does not exist in your project.`,
+      suggestion: `Use \`${token.replace(/maz:/g, '')}\`.`,
+    }, position)
+  }
+
+  return true
+}
+
+/** `transition-all` and the durations out of the theme (`duration-300`): `true` when reported */
+function checkMotionClass(token: string, position: number, context: ReviewContext): boolean {
+  if (/^(?:[\w-]+:)*transition-all$/.test(token)) {
+    context.report({
+      rule: 'transition-all',
+      severity: 'info',
+      message: `\`${token}\` animates every property: a layout change (size, position) is animated too.`,
+      suggestion: 'Use the utility of what moves: `transition-colors`, `transition-opacity`, `transition-transform`.',
+    }, position)
+    return true
+  }
+
+  if (/^(?:[\w-]+:)*duration-\d+$/.test(token)) {
+    context.report({
+      rule: 'hardcoded-motion',
+      severity: 'info',
+      message: `\`${token}\` hard-codes a duration: it ignores the rhythm of the preset and the reduced motion of the user.`,
+      suggestion: 'Use a duration of the theme: `duration-fast`, `duration-normal`, `duration-slow`.',
+    }, position)
+    return true
+  }
+
+  return false
+}
+
 /**
  * Checks a list of Tailwind classes. `offset` is the position of the first class in the reviewed source,
- * `inherited` the background set by a parent element
+ * `inherited` the background set by a parent element, `tag` the element of the classes in a template
  */
-export function checkClassList(value: string, offset: number, context: ReviewContext, inherited?: Background): void {
+export function checkClassList(value: string, offset: number, context: ReviewContext, inherited?: Background, tag?: string): void {
   const background = backgroundOf(value) ?? inherited
 
   for (const match of value.matchAll(/\S+/g)) {
     const token = match[0]
     const position = offset + (match.index ?? 0)
 
-    if (/^(?:[\w-]+:)*maz:/.test(token) || token.startsWith('maz:')) {
-      context.report({
-        rule: 'internal-prefix',
-        severity: 'error',
-        message: `\`${token}\` uses the \`maz:\` prefix, which is internal to the maz-ui library and its docs: it does not exist in your project.`,
-        suggestion: `Use \`${token.replace(/maz:/g, '')}\`.`,
-      }, position)
+    if (checkInternalPrefix(token, position, context) || checkMotionClass(token, position, context))
       continue
-    }
 
     const palette = PALETTE_CLASS.exec(token)
 
@@ -258,7 +300,7 @@ export function checkClassList(value: string, offset: number, context: ReviewCon
     }
   }
 
-  checkTypeScale(value, offset, context)
+  checkTypeScale(value, offset, context, tag)
 }
 
 /** Finds class lists in string literals of an expression (`:class`, `cn(...)`, computed classes) */

@@ -263,7 +263,7 @@ This is consistent with native CSS (`margin-inline-start`, `padding-inline-end`,
 | `MazContainer` | `left-icon` / `right-icon` props, `#icon-left` / `#icon-right` slots | `start-icon` / `end-icon` props, `#icon-start` / `#icon-end` slots |
 | `MazSelect` | `#left-icon` / `#right-icon` slots | `#start-icon` / `#end-icon` slots |
 | `MazCard` | `footer-align: 'left' \| 'right'` | `footer-align: 'start' \| 'end'` |
-| `MazDrawer` | `variant: 'left' \| 'right' \| 'top' \| 'bottom'` | `variant: 'start' \| 'end' \| 'top' \| 'bottom'` (`top` / `bottom` unchanged — physical) |
+| `MazDrawer` | `variant: 'left' \| 'right' \| 'top' \| 'bottom'` | `side: 'start' \| 'end' \| 'top' \| 'bottom'` (`top` / `bottom` unchanged — physical) |
 
 `top` and `bottom` are intentionally kept (block-axis edges that don't flip in RTL).
 
@@ -292,7 +292,7 @@ If you target maz-ui's internal selectors from your own CSS, also rename:
 <MazInput :start-icon="MazSearch" />
 <MazContainer title="Settings" start-icon="/cog-6-tooth.svg" />
 <MazCard footer-align="end" />
-<MazDrawer variant="end" />
+<MazDrawer side="end" />
 ```
 
 ::: warning Icon names
@@ -654,6 +654,8 @@ The `maz-ui` root now exposes **types only** (zero runtime cost), so shared type
 import type { MazColor, MazSize } from 'maz-ui'
 ```
 
+The types of the components are there too (`MazBtnProps`, `MazCommandPaletteItem`), as in `maz-ui/components`.
+
 ### 19. ESM-only
 
 `maz-ui` and its `@maz-ui/*` packages ship **ESM only** (no CommonJS build). This was already the case in v4, but if you consume the library from a CommonJS context (old Jest without ESM, `require()`), use a bundler/test runner with ESM support (Vitest, Jest ≥ 29 with ESM, or native `import`).
@@ -674,7 +676,7 @@ useFormValidator({ schema: { name: z.string().min(3) } })
 
 What can break:
 
-**`valibot` is no longer a dependency of `maz-ui`.** Valibot, Zod and ArkType are now declared as optional peer dependencies (`valibot >=1.0.0 <2.0.0`, `zod >=3.24.0 <5.0.0`, `arktype >=2.0.0 <3.0.0`). If your app imports `valibot` without declaring it (it was installed transitively), add it:
+**`valibot` is no longer a dependency of `maz-ui`.** Valibot, Zod and ArkType are now declared as optional peer dependencies (`valibot >=1.0.0 <2.0.0`, `zod >=3.24.0 <5.0.0`, `arktype >=2.0.0 <4.0.0`). If your app imports `valibot` without declaring it (it was installed transitively), add it:
 
 ```bash
 pnpm add valibot

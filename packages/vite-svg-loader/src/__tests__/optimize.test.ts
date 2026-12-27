@@ -60,6 +60,25 @@ describe('given getIdPrefix', () => {
     })
   })
 
+  describe('when the file is in node_modules', () => {
+    const file = 'node_modules/@acme/icons/svg/logo.svg'
+
+    it('then the prefix is its path in the package and its content, the same for every installation', () => {
+      const prefix = getIdPrefix(WITH_IDS, { path: `/app/${file}`, root: '/app' })
+
+      expect(prefix).toMatch(/^acme-icons-svg-logo-[\da-z]+$/)
+      expect(getIdPrefix(WITH_IDS, { path: `/app/node_modules/.pnpm/@acme+icons@1.2.0_vue@3.5.0/${file}`, root: '/app' })).toBe(prefix)
+      expect(getIdPrefix(WITH_IDS, { path: `/repo/${file}`, root: '/repo/apps/web' })).toBe(prefix)
+    })
+
+    it('then two versions of a package with another SVG have their own prefix', () => {
+      const v1 = getIdPrefix(WITH_IDS, { path: `/app/node_modules/.pnpm/@acme+icons@1.2.0/${file}`, root: '/app' })
+      const v2 = getIdPrefix(ICON, { path: `/app/node_modules/.pnpm/@acme+icons@2.0.0/${file}`, root: '/app' })
+
+      expect(v1).not.toBe(v2)
+    })
+  })
+
   describe('when the path is unknown', () => {
     it('then the prefix is a hash of the content', () => {
       const prefix = getIdPrefix(WITH_IDS)
@@ -90,7 +109,7 @@ describe('given getDefaultSvgoConfig', () => {
       })
       expect(config.plugins).toContainEqual({
         name: 'prefixIds',
-        params: { prefix: 'a' },
+        params: { prefix: 'a', prefixClassNames: false },
       })
       expect(config.plugins).toContain('removeScripts')
     })
@@ -110,6 +129,20 @@ describe('given optimizeSvg', () => {
 
       expect(svg).toContain('id="icons-logo__a"')
       expect(svg).toContain('url(#icons-logo__a)')
+    })
+
+    it('then the classes of an SVG without <style> are kept', () => {
+      const svg = optimizeSvg('<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-logo" viewBox="0 0 24 24"><path class="line" d="M0 0h24"/></svg>', { path: '/app/icons/logo.svg', root: '/app' })
+
+      expect(svg).toContain('class="icon icon-logo"')
+      expect(svg).toContain('class="line"')
+    })
+
+    it('then the classes of an SVG with a <style> are prefixed, with their rules', () => {
+      const svg = optimizeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>@media (prefers-color-scheme:dark){.a{fill:red}}</style><path class="a" d="M0 0h24"/></svg>', { path: '/app/icons/logo.svg', root: '/app' })
+
+      expect(svg).toContain('.icons-logo__a{fill:red}')
+      expect(svg).toContain('class="icons-logo__a"')
     })
 
     it('then the scripts are removed', () => {

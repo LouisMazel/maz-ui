@@ -1,6 +1,6 @@
 import MazIndicator from '@components/MazIndicator.vue'
 import { runAxe } from '@tests/helpers/axe.ts'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 
 describe('given MazIndicator component', () => {
   describe('when it has no content', () => {
@@ -136,6 +136,71 @@ describe('given MazIndicator component', () => {
 
       expect(await runAxe(wrapper)).toHaveNoViolations()
       wrapper.unmount()
+    })
+  })
+})
+
+describe('given MazIndicator with the neutral color', () => {
+  describe('when the color is neutral', () => {
+    it('then the mark is the foreground and its content the neutral grey', () => {
+      const wrapper = mount(MazIndicator, { props: { color: 'neutral', content: 3 } })
+
+      expect(wrapper.attributes('style')).toContain('background-color: var(--maz-neutral-foreground)')
+      expect(wrapper.attributes('style')).toContain('color: var(--maz-neutral)')
+      expect(wrapper.classes()).toContain('--neutral')
+    })
+  })
+})
+
+describe('given MazIndicator with a free color', () => {
+  describe('when the color is a hex', () => {
+    const wrapper = mount(MazIndicator, { props: { color: '#22c55e' } })
+
+    it('then it is the background', () => {
+      expect(wrapper.attributes('style')).toContain('background-color: rgb(34, 197, 94)')
+    })
+
+    it('then it uses the free class', () => {
+      expect(wrapper.classes()).toContain('--free')
+    })
+  })
+
+  describe('when the color is a variable around a slot', () => {
+    it('then the badge takes the variable', () => {
+      const wrapper = mount(MazIndicator, { props: { color: 'var(--status)', content: 3 }, slots: { default: '<span>x</span>' } })
+
+      expect(wrapper.find('.m-indicator__badge').attributes('style')).toContain('background-color: var(--status)')
+    })
+  })
+})
+
+describe('given MazIndicator with an icon', () => {
+  describe('when it is rendered', () => {
+    it('then it shows the icon in a round badge instead of a dot', async () => {
+      const wrapper = mount(MazIndicator, {
+        props: { icon: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' },
+      })
+
+      await vi.dynamicImportSettled()
+      await flushPromises()
+
+      expect(wrapper.classes()).toContain('--icon')
+      expect(wrapper.classes()).not.toContain('--dot')
+      expect(wrapper.find('.m-icon').exists()).toBe(true)
+    })
+  })
+
+  describe('when it also has a content', () => {
+    it('then the icon replaces the content', async () => {
+      const wrapper = mount(MazIndicator, {
+        props: { icon: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>', content: 3 },
+      })
+
+      await vi.dynamicImportSettled()
+      await flushPromises()
+
+      expect(wrapper.text()).toBe('')
+      expect(wrapper.find('.m-icon').exists()).toBe(true)
     })
   })
 })

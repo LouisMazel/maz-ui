@@ -17,6 +17,11 @@ export interface MazSidebarMenuButtonProps {
    * or a full `MazIconProps` object for fine-grained control (size, title, fallback, …).
    */
   icon?: MazIconLike
+  /**
+   * Icon to display after the label (an external link arrow, a chevron...). Accepts a bare icon value
+   * or a full `MazIconProps` object. Use the `end` slot for rich content.
+   */
+  endIcon?: MazIconLike
   /** Label text */
   label?: string
   /**
@@ -47,19 +52,40 @@ export interface MazSidebarMenuButtonProps {
 
 <script lang="ts" setup generic="_T">
 import type { Component } from 'vue'
-import { computed, defineAsyncComponent, getCurrentInstance } from 'vue'
+import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { useInjectStrict } from '../composables/useInjectStrict.ts'
 import { useMazIconProps } from '../composables/useMazIconProps.ts'
+import { useExternalLinks } from '../utils/externalLinks.ts'
 import { resolveLinkComponent } from '../utils/resolveLinkComponent.ts'
+import MazIcon from './MazIcon.vue'
 import { mazSidebarKey } from './MazSidebar.vue'
+import { mazSidebarMenuKey } from './MazSidebarMenu.vue'
 
-const { to, href, icon, badge, tooltip, tooltipMode, active, size = 'md' } = defineProps<MazSidebarMenuButtonProps>()
+const { to, href, disabled, icon, endIcon, badge, tooltip, tooltipMode, active, size = 'md' } = defineProps<MazSidebarMenuButtonProps>()
 
-defineEmits<{
+const emits = defineEmits<{
   click: [event: MouseEvent]
 }>()
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
+defineSlots<{
+  /** Replace the icon before the label */
+  icon: () => unknown
+  /** The label */
+  default: () => unknown
+  /** Content after the label and the badge (an icon, a shortcut, a status) */
+  end: () => unknown
+}>()
+
+const { onLinkClick } = useExternalLinks()
+
+function onClick(event: MouseEvent) {
+  if (disabled)
+    return
+  if (!to)
+    onLinkClick(event, href)
+  emits('click', event)
+}
+
 const MazBadge = defineAsyncComponent(() => import('./MazBadge.vue'))
 const MazIndicator = defineAsyncComponent(() => import('./MazIndicator.vue'))
 
@@ -91,6 +117,8 @@ const linkProps = computed(() => {
 })
 
 const { iconProps } = useMazIconProps(() => icon, () => ({ size: 'sm' as const }))
+
+const { iconProps: endIconProps } = useMazIconProps(() => endIcon, () => ({ size: 'sm' as const }))
 
 const badgeText = computed(() => {
   const b = badge
@@ -154,31 +182,64 @@ const routerActiveClass = computed(() => {
 
 const isActive = computed(() => active === true)
 
+const menu = inject(mazSidebarMenuKey, undefined)
+const buttonRef = useTemplateRef<HTMLElement | { $el: HTMLElement }>('button')
+
+function getButtonElement(): HTMLElement | undefined {
+  const target = buttonRef.value
+
+  return target && '$el' in target
+    ? target.$el
+    : target ?? undefined
+}
+
+/** The active button gives its place to the pill of the menu, that slides from the previous active button */
+watch(
+  [isActive, buttonRef],
+  () => {
+    const element = getButtonElement()
+
+    if (isActive.value && element)
+      menu?.setActive(element)
+    else
+      menu?.unsetActive(element)
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => {
+  menu?.unsetActive(getButtonElement())
+})
+
+const hasPill = computed(() => isActive.value && !!menu?.hasPill.value)
+
 /** The floating variant follows the native sidebars: neutral selection, no hover fill, accent-colored icons. */
 const stateClass = computed(() => {
   if (sidebar.variant.value === 'floating') {
     return [
       'maz:font-normal maz:text-foreground',
-      isActive.value ? 'maz:cursor-auto maz:bg-foreground/9' : 'maz:cursor-interactive maz:bg-transparent',
+      isActive.value ? ['maz:cursor-auto', hasPill.value ? 'maz:bg-transparent' : 'maz:bg-foreground/9'] : 'maz:cursor-interactive maz:bg-transparent',
     ]
   }
   return isActive.value
-    ? 'maz:cursor-auto maz:bg-primary/10 maz:font-semibold maz:text-primary'
-    : 'maz:cursor-interactive maz:bg-transparent maz:font-medium maz:text-foreground maz:hover:not-disabled:bg-surface-600 maz:dark:not-disabled:hover:bg-surface-400'
+    ? ['maz:cursor-auto maz:font-semibold maz:text-primary', hasPill.value ? 'maz:bg-transparent' : 'maz:bg-primary/10']
+    : 'maz:cursor-interactive maz:bg-transparent maz:font-medium maz:text-foreground maz:hover:not-disabled:bg-foreground/5'
 })
 </script>
 
 <template>
   <component
     :is="tag"
+    ref="button"
     v-tooltip="tooltipBinding"
-    class="m-sidebar-menu-btn m-reset-css maz:relative maz:flex maz:w-full maz:items-center maz:gap-2 maz:rounded-md maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-var(--maz-sidebar-inset,0rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:no-underline maz:transition-colors maz:duration-150 maz:ease-in-out maz:focus-visible:outline-2 maz:focus-visible:outline-offset-1 maz:focus-visible:outline-primary maz:disabled:cursor-not-allowed maz:disabled:opacity-50 maz:motion-reduce:transition-none"
+    class="m-sidebar-menu-btn m-reset-css maz:relative maz:flex maz:w-full maz:items-center maz:gap-2 maz:rounded-md maz:px-[min(calc((var(--maz-sidebar-icon-width,3rem)-var(--maz-sidebar-inset,0rem)-1.25rem)/2),calc((100%-1.25rem)/2))] maz:no-underline maz:focus-ring maz:transition-colors maz:duration-fast maz:ease-in-out maz:disabled:cursor-not-allowed maz:disabled:disabled-opacity maz:motion-reduce:transition-none"
     :class="[
       SIZE_CLASS[size],
       stateClass,
       routerActiveClass,
       {
         '--active': isActive,
+        '--pill': hasPill,
         '--disabled': disabled,
         '--icon-collapsed': isIconCollapsed,
       },
@@ -188,7 +249,7 @@ const stateClass = computed(() => {
     :aria-disabled="disabled || undefined"
     :disabled="tag === 'button' && disabled ? true : undefined"
     v-bind="linkProps"
-    @click="!disabled && $emit('click', $event)"
+    @click="onClick"
   >
     <span v-if="iconProps || hasSlotContent($slots.icon)" class="m-sidebar-menu-btn__icon maz:relative maz:flex maz:shrink-0 maz:flex-center" :class="{ 'maz:text-primary': sidebar.variant.value === 'floating' }">
       <slot name="icon">
@@ -204,8 +265,8 @@ const stateClass = computed(() => {
     </span>
 
     <span
-      class="m-sidebar-menu-btn__label maz:flex-1 maz:truncate maz:text-start maz:transition-opacity maz:duration-150 maz:motion-reduce:transition-none"
-      :class="isIconCollapsed ? 'maz:opacity-0' : 'maz:opacity-100'"
+      class="m-sidebar-menu-btn__label maz:flex-1 maz:truncate maz:text-start maz:transition-[opacity,translate] maz:duration-fast maz:motion-reduce:transition-none"
+      :class="isIconCollapsed ? 'maz:-translate-x-2 maz:opacity-0 maz:rtl:translate-x-2' : 'maz:opacity-100'"
       :aria-hidden="isIconCollapsed || undefined"
     >
       <slot>{{ label }}</slot>
@@ -218,5 +279,21 @@ const stateClass = computed(() => {
       <span v-if="sidebar.variant.value === 'floating' && typeof badge !== 'object'" class="maz:text-xs maz:text-muted maz:tabular-nums">{{ badgeText }}</span>
       <MazBadge v-else v-bind="badgeBindings">{{ badgeText }}</MazBadge>
     </span>
+
+    <span
+      v-if="!isIconCollapsed && (endIconProps || hasSlotContent($slots.end))"
+      class="m-sidebar-menu-btn__end maz:flex maz:shrink-0 maz:items-center maz:gap-1 maz:text-muted"
+    >
+      <!-- @slot end - Content after the label and the badge (an icon, a shortcut, a status) -->
+      <slot name="end">
+        <MazIcon v-if="endIconProps" v-bind="endIconProps" />
+      </slot>
+    </span>
   </component>
 </template>
+
+<style scoped>
+.m-sidebar-menu-btn {
+  --maz-focus-ring-offset: -2px;
+}
+</style>

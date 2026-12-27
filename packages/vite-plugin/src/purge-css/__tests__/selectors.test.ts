@@ -92,9 +92,39 @@ describe('given getRequiredClasses', () => {
     })
   })
 
-  describe('when classes are inside pseudo-class functions', () => {
+  describe('when classes are inside :not(), :has() or a list of :is()', () => {
     it('then it ignores them', () => {
-      expect(getRequiredClasses('.a:not(.b):is(.c, .d):where(.e):has(.f) .g')).toEqual(['a', 'g'])
+      expect(getRequiredClasses('.a:not(.b):is(.c, .d):has(.f) .g')).toEqual(['a', 'g'])
+    })
+  })
+
+  describe('when classes are inside an :is() or a :where() with a single selector', () => {
+    it('then they are required', () => {
+      expect(getRequiredClasses('.a:where(.e) .g')).toEqual(['a', 'e', 'g'])
+    })
+  })
+
+  describe('when the selector is a group variant of Tailwind CSS', () => {
+    it('then it requires the group and the utility', () => {
+      expect(getRequiredClasses(':is(:where(.maz\\:group\\/avatar):focus .maz\\:group-focus\\/avatar\\:opacity-100)')).toEqual(['maz:group/avatar', 'maz:group-focus/avatar:opacity-100'])
+    })
+  })
+
+  describe('when the selector is a child variant of Tailwind CSS', () => {
+    it('then it requires the utility', () => {
+      expect(getRequiredClasses(':is(.maz\\:\\*\\:not-last\\:me-2>*):not(:last-child)')).toEqual(['maz:*:not-last:me-2'])
+    })
+  })
+
+  describe('when an :is() has a string or an escape with a parenthesis', () => {
+    it('then it finds the closing parenthesis', () => {
+      expect(getRequiredClasses(':is([data-x=")"] .a\\)b).c')).toEqual(['a)b', 'c'])
+    })
+  })
+
+  describe('when an :is() is not closed', () => {
+    it('then it reads it to the end', () => {
+      expect(getRequiredClasses('.a:is(.b')).toEqual(['a', 'b'])
     })
   })
 

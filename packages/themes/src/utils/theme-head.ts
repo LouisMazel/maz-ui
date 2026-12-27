@@ -148,15 +148,15 @@ export async function resolveThemeContext(options: ThemeResolveOptions, { readCo
 
 /**
  * Inline script for the `<head>`, run before the first paint: it applies the color mode of the
- * user with the live system preference (the server may not know it) and saves it in the cookie.
+ * user, or the default one, with the live system preference (the server may not know it) and saves it in the cookie.
  */
-export function getColorModeScript({ mode = 'both', darkClass = 'dark', lightClass = 'light' }: Pick<MazUiThemeOptions, 'mode' | 'darkClass' | 'lightClass'> = {}): string {
+export function getColorModeScript({ mode = 'both', darkClass = 'dark', lightClass = 'light', colorMode = 'auto' }: Pick<MazUiThemeOptions, 'mode' | 'darkClass' | 'lightClass' | 'colorMode'> = {}): string {
   const maxAge = 60 * 60 * 24 * 365
 
-  return `(function(){try{var d=document.documentElement,m=${JSON.stringify(mode)},dc=${JSON.stringify(darkClass)},lc=${JSON.stringify(lightClass)};`
+  return `(function(){try{var d=document.documentElement,m=${JSON.stringify(mode)},cm=${JSON.stringify(colorMode)},dc=${JSON.stringify(darkClass)},lc=${JSON.stringify(lightClass)};`
     + `var r=(document.cookie.match(/(?:^|;\\s*)${COLOR_MODE_COOKIE}=([^;]*)/)||[])[1]||'';try{r=decodeURIComponent(r)}catch(e){}`
     + `var p=r.split(':'),c=p[0],s=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';`
-    + `var k=m==='dark'||(m==='both'&&(c==='dark'||(c!=='light'&&s==='dark')));`
+    + `var e=c==='light'||c==='dark'||c==='auto'?c:cm,k=m==='dark'||(m==='both'&&(e==='dark'||(e!=='light'&&s==='dark')));`
     + `if(m==='both'){d.classList.toggle(dc,k);d.classList.toggle(lc,!k)}`
     + `if(p[1]!==s)document.cookie='${COLOR_MODE_COOKIE}='+encodeURIComponent((c||'')+':'+s)+';path=/;max-age=${maxAge};SameSite=Lax'`
     + `}catch(e){}})()`
@@ -206,7 +206,8 @@ export async function getThemeHead(options: ThemeResolveOptions, contextOptions:
       : undefined,
     colorScheme: resolveColorSchemeContent(context.mode, context.colorMode),
     script: classStrategy
-      ? getColorModeScript(context)
+      // The default of the config, not the choice of the user: the script reads the cookie itself (cached pages)
+      ? getColorModeScript({ ...context, colorMode: getDefaultColorMode(options) })
       : undefined,
   }
 }

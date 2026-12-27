@@ -219,5 +219,12 @@ describe('given resolveUsage', () => {
 
       expect([...usage.classes].sort()).toEqual(['maz:m-1', 'maz:mt-2'])
     })
+
+    it('then it keeps the classes whose name in the sources of maz-ui matches, not their short names of the build', () => {
+      const mangled: PurgeManifest = { ...manifest, classes: ['maz:a', 'maz:b', 'maz:c', 'maz:d'], sources: manifest.classes }
+
+      expect([...resolveUsage(mangled, '', { entries: [], safelist: ['maz:flex', 'maz:c'] }).classes].sort()).toEqual(['maz:b'])
+      expect([...resolveUsage(mangled, '', { entries: [], safelist: [/^maz:m/] }).classes].sort()).toEqual(['maz:c', 'maz:d'])
+    })
   })
 })

@@ -1,7 +1,7 @@
 {
   "name": "@maz-ui/icons",
   "type": "module",
-  "version": "5.8.1",
+  "version": "5.9.0-beta.18",
   "description": "Icons set in SVG and Vue components",
   "author": "Louis Mazel <me@loicmazuel.com>",
   "license": "MIT",
@@ -243,12 +243,11 @@
     }
   },
   "dependencies": {
-    "magic-string": "^0.30.21",
+    "magic-string": "^1.5.3",
     "tinyglobby": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@codecov/vite-plugin": "catalog:",
     "@maz-ui/eslint-config": "workspace:^",
     "@maz-ui/node": "workspace:^",
     "@maz-ui/utils": "workspace:^",

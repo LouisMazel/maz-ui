@@ -31,12 +31,98 @@ describe('given WaitHandler extended', () => {
   })
 
   describe('when starting the same loader twice', () => {
-    it('then it should not duplicate the loader', () => {
+    beforeEach(() => {
       handler.start('loader1')
       handler.start('loader1')
-      const loaders = handler.loaders.value
-      const count = loaders.filter((l: any) => l === 'loader1').length
-      expect(count).toBe(1)
+    })
+
+    it('then the loader is listed once', () => {
+      expect(handler.loaders.value).toEqual(['loader1'])
+    })
+
+    describe('when one of the two tasks stops', () => {
+      beforeEach(() => {
+        handler.stop('loader1')
+      })
+
+      it('then the loader is still loading', () => {
+        expect(handler.isLoading('loader1')).toBe(true)
+      })
+
+      describe('when the second task stops', () => {
+        it('then the loader is not loading anymore', () => {
+          handler.stop('loader1')
+
+          expect(handler.isLoading('loader1')).toBe(false)
+          expect(handler.anyLoading.value).toBe(false)
+        })
+      })
+    })
+  })
+
+  describe('when stopping a loader that is not started', () => {
+    it('then a later start still loads', () => {
+      handler.stop('loader1')
+      handler.start('loader1')
+
+      expect(handler.isLoading('loader1')).toBe(true)
+    })
+  })
+
+  describe('when running a task', () => {
+    it('then the loader loads during the task and returns its result', async () => {
+      let loadingDuringTask = false
+
+      const result = await handler.run('task', async () => {
+        loadingDuringTask = handler.isLoading('task')
+        await Promise.resolve()
+        return 'done'
+      })
+
+      expect(loadingDuringTask).toBe(true)
+      expect(result).toBe('done')
+      expect(handler.isLoading('task')).toBe(false)
+    })
+
+    it('then a synchronous task works too', async () => {
+      await expect(handler.run('task', () => 42)).resolves.toBe(42)
+      expect(handler.isLoading('task')).toBe(false)
+    })
+  })
+
+  describe('when a task fails', () => {
+    it('then the error is thrown and the loader stops', async () => {
+      const error = new Error('failed')
+
+      await expect(handler.run('task', () => Promise.reject(error))).rejects.toBe(error)
+      expect(handler.isLoading('task')).toBe(false)
+    })
+
+    it('then a synchronous error is thrown and the loader stops', async () => {
+      const error = new Error('failed')
+
+      await expect(handler.run('task', () => {
+        throw error
+      })).rejects.toBe(error)
+      expect(handler.isLoading('task')).toBe(false)
+    })
+  })
+
+  describe('when two tasks run with the same id', () => {
+    it('then the loader loads until the last one ends', async () => {
+      let finishSlow!: () => void
+      const slow = handler.run('save', () => new Promise<void>((resolve) => {
+        finishSlow = resolve
+      }))
+
+      await handler.run('save', async () => {})
+
+      expect(handler.isLoading('save')).toBe(true)
+
+      finishSlow()
+      await slow
+
+      expect(handler.isLoading('save')).toBe(false)
     })
   })
 

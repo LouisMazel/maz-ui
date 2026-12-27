@@ -44,7 +44,7 @@ export const redirectMiddleware: Connect.NextHandleFunction = (req, res, next) =
   res.end()
 }
 
-/** Apache rules of the production server (maz-ui.com) */
+/** Apache rules of the servers (maz-ui.com and next.maz-ui.com) */
 export function getHtaccess(): string {
   const rules = redirects.flatMap(({ from, to, prefix }) => {
     const pattern = from.slice(1)
@@ -79,10 +79,15 @@ export function getHtaccess(): string {
     'RewriteCond %{DOCUMENT_ROOT}/$1.md -f',
     'RewriteRule ^(.*?)(?:\\.html)?$ /$1.md [L]',
     '',
+    '# Trailing slash: /guide/vue/ -> /guide/vue',
+    'RewriteCond %{REQUEST_FILENAME} !-d',
+    'RewriteCond %{DOCUMENT_ROOT}/$1.html -f',
+    'RewriteRule ^(.+)/$ /$1 [R=301,L]',
+    '',
     '# Clean URLs: /guide/vue -> /guide/vue.html',
     'RewriteCond %{REQUEST_FILENAME} !-d',
-    'RewriteCond %{REQUEST_FILENAME}\\.html -f',
-    'RewriteRule ^(.*)$ $1.html',
+    'RewriteCond %{DOCUMENT_ROOT}/$1.html -f',
+    'RewriteRule ^(.+)$ /$1.html [L]',
     '',
   ].join('\n')
 }

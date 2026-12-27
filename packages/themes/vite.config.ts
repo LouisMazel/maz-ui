@@ -1,5 +1,4 @@
 import { extname, relative, resolve } from 'node:path'
-import { codecovVitePlugin } from '@codecov/vite-plugin'
 import { getExternalDependencies } from '@maz-ui/vite-config'
 
 import vue from '@vitejs/plugin-vue'
@@ -47,12 +46,6 @@ export default defineConfig((option) => {
         exclude: ['src/**/__tests__/**/*', 'src/**/*.spec.ts', 'src/**/*.test.ts'],
         include: ['src/**/*.ts'],
       }),
-      codecovVitePlugin({
-        enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
-        bundleName: 'themes',
-        uploadToken: process.env.CODECOV_TOKEN,
-        telemetry: false,
-      }),
     ],
     build: {
       emptyOutDir: true,
@@ -73,7 +66,6 @@ export default defineConfig((option) => {
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: false,
-          propertyReadSideEffects: false,
           unknownGlobalSideEffects: false,
           manualPureFunctions: isProduction
             ? ['console.log', 'console.debug']

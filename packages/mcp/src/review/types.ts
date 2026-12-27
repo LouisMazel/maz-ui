@@ -7,6 +7,10 @@ export const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, 
 export type RuleId
   = | 'unknown-component'
     | 'unknown-prop'
+    | 'deprecated-prop'
+    | 'hardcoded-motion'
+    | 'transition-all'
+    | 'layout-transition'
     | 'invalid-prop-value'
     | 'boolean-prop-string'
     | 'unknown-model'
@@ -31,6 +35,7 @@ export type RuleId
     | 'pale-brand-color'
     | 'type-scale'
     | 'arbitrary-font-size'
+    | 'icon-size-class'
     | 'multiple-primary-actions'
     | 'raw-icon-tag'
     | 'missing-required-prop'
@@ -38,7 +43,16 @@ export type RuleId
     | 'button-navigation'
     | 'input-label'
     | 'native-dialog'
+    | 'table-part-outside-table'
+    | 'prefer-dialog-confirm'
+    | 'before-close-event'
+    | 'prefer-input-secret'
+    | 'prefer-markdown'
+    | 'prefer-open-external'
     | 'parse-error'
+    | 'invalid-ignore'
+    | 'deprecated-api'
+    | 'prefer-reveal'
 
 export interface Finding {
   rule: RuleId
@@ -67,6 +81,10 @@ export interface ReviewOptions {
   framework?: Framework
   /** The icon names of the project, the ones of maz-ui by default */
   icons?: IconNames
+  /** The `Maz*` components of the project itself (auto-imported by Nuxt or unplugin-vue-components): not checked as maz-ui */
+  projectComponents?: ReadonlySet<string>
+  /** The code of the maz-ui repository (the library, its docs and demo apps): its internal `maz:` prefix is not reported */
+  internalSource?: boolean
 }
 
 export interface ReviewContext extends ReviewOptions {

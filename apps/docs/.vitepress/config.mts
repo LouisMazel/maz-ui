@@ -15,16 +15,12 @@ import tailwindcss from '@tailwindcss/vite'
 import { MazComponentsResolver } from 'maz-ui/resolvers'
 import postcssUrl from 'postcss-url'
 import Components from 'unplugin-vue-components/vite'
-import { defaultClientConditions } from 'vite'
+import { defaultClientConditions, defaultServerConditions } from 'vite'
 import { defineConfig, postcssIsolateStyles } from 'vitepress'
 import { getHtaccess, head, nav, redirectMiddleware, sidebar, writeAgentSkills, writeHomeMarkdown } from './configs/index.mjs'
 import { getOgImage } from './og-image.tsx'
 import { DOCS_THEME } from './theme/theme-options.ts'
 
-// VitePress sets NODE_ENV=development for `vitepress dev` and =production
-// for `vitepress build`. Use that to toggle the `monorepo:dev` resolve
-// condition so dev loads maz-ui src/ with HMR and prod consumes the dist.
-const isDev = process.env.NODE_ENV !== 'production'
 const isNextEnv = process.env.DEPLOY_ENV === 'next'
 
 const _dirname = dirname(fileURLToPath(import.meta.url))
@@ -134,9 +130,7 @@ export default defineConfig<DefaultTheme.Config>({
       await writeFile(join(siteConfig.outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
     }
 
-    if (!isNextEnv) {
-      await writeFile(join(siteConfig.outDir, '.htaccess'), getHtaccess())
-    }
+    await writeFile(join(siteConfig.outDir, '.htaccess'), getHtaccess())
 
     if (existsSync(agentDocs)) {
       await cp(agentDocs, siteConfig.outDir, { recursive: true })
@@ -197,12 +191,10 @@ export default defineConfig<DefaultTheme.Config>({
   },
 
   vite: {
-    // Resolve `monorepo:dev` first when developing so we consume maz-ui's
-    // raw src/ (with HMR), and fall back to the published dist for prod builds.
+    // maz-ui from its sources (`monorepo:dev`), in dev and in build: the Tailwind CSS of the docs scans these sources,
+    // the dist renames their classes
     resolve: {
-      conditions: isDev
-        ? ['monorepo:dev', ...defaultClientConditions]
-        : [...defaultClientConditions],
+      conditions: ['monorepo:dev', ...defaultClientConditions],
     },
     build: {
       rolldownOptions: {
@@ -212,14 +204,14 @@ export default defineConfig<DefaultTheme.Config>({
       chunkSizeWarningLimit: 1000,
     },
     ssr: {
-      noExternal: ['dayjs'],
+      noExternal: ['dayjs', 'maz-ui', /^@maz-ui\//],
+      // The server renders the same sources as the client, or the hydration would not match
+      resolve: {
+        conditions: ['monorepo:dev', ...defaultServerConditions],
+      },
     },
     plugins: [
-      ...(isDev
-        ? [
-            VitePreNestedCss(),
-          ]
-        : []),
+      VitePreNestedCss(),
       tailwindcss(),
       svgLoader(),
       MazUiIcons({ dts: false }),

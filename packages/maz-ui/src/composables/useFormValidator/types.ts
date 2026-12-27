@@ -18,7 +18,6 @@ export interface StandardSchemaV1Props<Input = unknown, Output = Input> {
   readonly version: 1
   readonly vendor: string
   readonly validate: (value: unknown) => StandardSchemaV1Result<Output> | Promise<StandardSchemaV1Result<Output>>
-  // eslint-disable-next-line sonarjs/no-redundant-optional
   readonly types?: StandardSchemaV1Types<Input, Output> | undefined
 }
 
@@ -35,7 +34,6 @@ export interface StandardSchemaV1FailureResult {
 
 export interface StandardSchemaV1Issue {
   readonly message: string
-  // eslint-disable-next-line sonarjs/no-redundant-optional
   readonly path?: ReadonlyArray<PropertyKey | StandardSchemaV1PathSegment> | undefined
 }
 

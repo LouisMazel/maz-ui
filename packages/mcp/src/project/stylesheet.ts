@@ -194,6 +194,11 @@ const NAMESPACES: Namespace[] = [
     usage: name => `ease-${name}`,
   },
   {
+    prefix: '--transition-duration-',
+    topic: 'typography',
+    usage: name => `duration-${name}`,
+  },
+  {
     prefix: '--duration-',
     topic: 'typography',
     usage: name => `duration-(--duration-${name})`,

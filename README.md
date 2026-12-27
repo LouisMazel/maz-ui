@@ -18,14 +18,11 @@
 </p>
 
 <p align="center">
-  <!-- <a href="https://codecov.io/github/LouisMazel/maz-ui" >
-<img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/bundle/lib-esm/badge.svg" alt="Coverage"/>
-</a> -->
   <a href="https://codecov.io/github/LouisMazel/maz-ui" >
 <img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/badge.svg?token=C6WEHHD8T9" alt="Coverage"/>
 </a>
-  <a href="https://github.com/LouisMazel/maz-ui/actions/workflows/lib-test-unit.yml">
-    <img src="https://github.com/LouisMazel/maz-ui/actions/workflows/lib-test-unit.yml/badge.svg" alt="github actions test unit">
+  <a href="https://github.com/LouisMazel/maz-ui/actions/workflows/test-unit.yml">
+    <img src="https://github.com/LouisMazel/maz-ui/actions/workflows/test-unit.yml/badge.svg" alt="github actions test unit">
   </a>
 </p>
 
@@ -156,6 +153,7 @@ const toast = useToast()
 - [Utils](https://maz-ui.com/ecosystem/utils) - Useful utilities for common tasks
 - [Node](https://maz-ui.com/ecosystem/node) - Useful utilities for node
 - [MCP](https://maz-ui.com/ecosystem/mcp) - MCP server and CLI that make AI coding agents use Maz UI (docs, component APIs, icons, theme tokens, code review), see [AI agents](https://maz-ui.com/guide/ai-agents)
+- [maz-ui plugin](./plugins/maz-ui/README.md) - The maz-ui skill, MCP server and review hooks in all your projects, for Claude Code (`claude plugin install maz-ui --marketplace LouisMazel/maz-ui`) and Codex (`codex plugin marketplace add LouisMazel/maz-ui`). OpenCode: `"plugin": ["@maz-ui/mcp"]`
 - [Upgrade](./packages/upgrade/README.md) - CLI tools to upgrade from v4 to v5
 - [EslintConfig](./packages/eslint-config/README.md) - ESLint configuration of Maz UI (built on top of [@antfu/eslint-config](https://www.npmjs.com/package/@antfu/eslint-config))
 

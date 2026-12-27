@@ -1,5 +1,3 @@
-@import 'maz-ui/aos.css';
-
 @import 'tailwindcss' prefix(maz);
 @import 'maz-ui/tailwindcss/theme.css';
 @import 'maz-ui/tailwindcss/utilities.css';
@@ -9,6 +7,7 @@
 @source "./../../src/**/*.{md,vue,ts,js,css,scss}";
 @source "./../../components/**/*.vue";
 @source "./../components/**/*.vue";
+@source "./**/*.{vue,ts}";
 @source "../../../../packages/maz-ui/src/**/*.{vue,ts,css,scss}";
 
 @layer base {
@@ -145,12 +144,6 @@
 
   --vp-nav-home-bg-color: var(--vp-nav-bg-color);
   --vp-home-hero-name-color: var(--vp-c-brand-3);
-
-  --vp-layout-top-height: 4.2rem;
-
-  @media (width >= 440px) {
-    --vp-layout-top-height: 2.2rem;
-  }
 }
 
 html {

@@ -248,6 +248,27 @@ describe('given MazUiPurgeCss', () => {
       expect(message).not.toContain('...')
     })
 
+    it('then it gives the names of the sources of maz-ui for the short names of the build', async () => {
+      const mangled: PurgeManifest = { version: '1', classes: ['maz:a', 'maz:b'], sources: ['maz:flex', 'maz:mt-2'], utilities: ['text-x'], entries: {} }
+      const root = createProject({ withManifest: false })
+      write(join(root, 'node_modules/maz-ui/package.json'), JSON.stringify({
+        name: 'maz-ui',
+        exports: { './purge-manifest.json': './m.json' },
+      }))
+      write(join(root, 'node_modules/maz-ui/m.json'), JSON.stringify(mangled))
+      const config = createConfig(root)
+      const hooks = MazUiPurgeCss() as unknown as Hooks
+      hooks.configResolved(config as unknown as ResolvedConfig)
+      hooks.buildStart()
+      await hooks.transform('.maz\\:a{a:b}.maz\\:b{a:b}@layer maz{.text-x{a:b}}', '/a/style.css')
+
+      hooks.generateBundle({}, {
+        'a.js': { type: 'chunk', code: '"maz:a text-x"' },
+      })
+
+      expect(config.logger.warn.mock.calls[0]![0]).toContain('2 purged classes are in the bundle: maz:flex, text-x')
+    })
+
     it('then it truncates the list after ten classes', async () => {
       const many: PurgeManifest = {
         version: '1',

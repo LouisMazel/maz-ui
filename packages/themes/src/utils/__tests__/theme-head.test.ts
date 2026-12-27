@@ -202,6 +202,30 @@ describe('theme-head', () => {
       })
     })
 
+    describe('when the config has a default color mode', () => {
+      it('then the script applies the class rendered by the server', async () => {
+        const head = await getThemeHead({ preset: customPreset, colorMode: 'dark' }, {
+          readCookie: reader({}),
+        })
+
+        expect(head.htmlClass).toBe('dark')
+        expect(runScript(head.script!).classes).toEqual(['dark'])
+      })
+
+      it('then the choice of the user is not written in the script', async () => {
+        const options = { preset: customPreset, colorMode: 'dark' } as const
+        const chosen = await getThemeHead(options, {
+          readCookie: reader({ 'maz-color-mode': 'light' }),
+        })
+        const unknown = await getThemeHead(options, {
+          readCookie: reader({}),
+        })
+
+        expect(chosen.htmlClass).toBe('light')
+        expect(chosen.script).toBe(unknown.script)
+      })
+    })
+
     describe('when the dark mode strategy is media', () => {
       it('then there is no class and no script', async () => {
         const head = await getThemeHead({ preset: customPreset, darkModeStrategy: 'media' }, { systemColorMode: 'dark' })
@@ -346,6 +370,50 @@ describe('theme-head', () => {
 
         expect(result.classes).toEqual(['is-dark'])
         expect(result.cookie).toBe('maz-color-mode=dark%3Alight')
+      })
+    })
+
+    describe('when the user has no choice and the default color mode differs from the system', () => {
+      it('then the default color mode wins and is not saved as a choice', () => {
+        const dark = runScript(getColorModeScript({ colorMode: 'dark' }))
+        const light = runScript(getColorModeScript({ colorMode: 'light' }), { systemDark: true })
+
+        expect(dark.classes).toEqual(['dark'])
+        expect(dark.cookie).toContain('maz-color-mode=%3Alight')
+        expect(light.classes).toEqual(['light'])
+        expect(light.cookie).toContain('maz-color-mode=%3Adark')
+      })
+    })
+
+    describe('when the cookie only has the system part', () => {
+      it('then the default color mode still wins', () => {
+        const result = runScript(getColorModeScript({ colorMode: 'dark' }), { cookie: 'maz-color-mode=%3Alight' })
+
+        expect(result.classes).toEqual(['dark'])
+        expect(result.cookie).toBe('maz-color-mode=%3Alight')
+      })
+    })
+
+    describe('when the user has a choice and the default color mode is another one', () => {
+      it.each([
+        { cookie: 'light:dark', systemDark: true, expected: 'light' },
+        { cookie: 'dark:light', systemDark: false, expected: 'dark' },
+        { cookie: 'auto:light', systemDark: false, expected: 'light' },
+        { cookie: 'auto:dark', systemDark: true, expected: 'dark' },
+      ])('then the choice $cookie wins', ({ cookie, systemDark, expected }) => {
+        for (const colorMode of ['light', 'dark', 'auto'] as const) {
+          const result = runScript(getColorModeScript({ colorMode }), { cookie: `maz-color-mode=${encodeURIComponent(cookie)}`, systemDark })
+
+          expect(result.classes).toEqual([expected])
+        }
+      })
+    })
+
+    describe('when the choice of the cookie is unknown', () => {
+      it('then the default color mode is used', () => {
+        const result = runScript(getColorModeScript({ colorMode: 'dark' }), { cookie: 'maz-color-mode=blue%3Alight' })
+
+        expect(result.classes).toEqual(['dark'])
       })
     })
 

@@ -64,17 +64,18 @@ export default defineConfig({
         'src/**/types.ts',
       ],
       thresholds: {
-        lines: 95.29,
-        functions: 95.02,
-        branches: 89.87,
-        statements: 95.39,
-        autoUpdate: !process.env.CI,
+        lines: 96,
+        functions: 96,
+        branches: 91,
+        statements: 96,
       },
     },
     exclude: [
       ...defaultExclude,
       '**/node_modules/**',
       '**/dist/**',
+      // Run by `test:dist`, once the package is built
+      'tests/built-package/**',
       '**/cypress/**',
       '**/.{idea,git,cache,output,temp}/**',
       '**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*',

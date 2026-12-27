@@ -107,14 +107,53 @@ export function splitSelectorList(selector: string): string[] {
   return selectors.filter(Boolean)
 }
 
+/** Index of the parenthesis that closes the one opened at `start` */
+function closingParenthesis(selector: string, start: number): number {
+  let depth = 0
+  let index = start
+
+  while (index < selector.length) {
+    const char = selector[index]
+
+    if (char === '\\') {
+      index += 2
+      continue
+    }
+    if (char === '"' || char === '\'')
+      index = skipString(selector, index)
+    else if (char === '(')
+      depth++
+    else if (char === ')' && --depth === 0)
+      return index
+
+    index++
+  }
+
+  return selector.length
+}
+
+const REQUIRING_PSEUDO = /^:(?:is|where)\(/
+
 /**
- * The classes a single selector requires on the page: the ones outside of any pseudo-class function. A class inside
- * `:not()`, `:is()`, `:where()` or `:has()` does not make the selector depend on it.
+ * The classes a single selector requires on the page: the ones outside of any pseudo-class function, and the ones of
+ * an `:is()` or `:where()` with a single selector (the variants of Tailwind CSS: `:is(:where(.group):hover .x)`). A
+ * class inside `:not()`, `:has()` or a list (`:is(.a, .b)`) does not make the selector depend on it.
  */
 export function getRequiredClasses(selector: string): string[] {
   const classes: string[] = []
 
   walkTopLevel(selector, (index) => {
+    if (selector[index] === ':' && REQUIRING_PSEUDO.test(selector.slice(index, index + 7))) {
+      const open = selector.indexOf('(', index)
+      const close = closingParenthesis(selector, open)
+      const inner = selector.slice(open + 1, close)
+
+      if (splitSelectorList(inner).length === 1)
+        classes.push(...getRequiredClasses(inner))
+
+      return close + 1
+    }
+
     if (selector[index] !== '.')
       return undefined
 
@@ -126,4 +165,59 @@ export function getRequiredClasses(selector: string): string[] {
   })
 
   return classes
+}
+
+/** Index of the bracket that closes the attribute selector opened at `start` */
+function closingBracket(selector: string, start: number): number {
+  let index = start + 1
+
+  while (index < selector.length && selector[index] !== ']') {
+    if (selector[index] === '"' || selector[index] === '\'')
+      index = skipString(selector, index)
+    index += selector[index] === '\\'
+      ? 2
+      : 1
+  }
+
+  return index
+}
+
+function escapeClassName(className: string): string {
+  return className.replaceAll(/[^\w-]/g, char => `\\${char}`)
+}
+
+/** Rename the classes of a selector, at any depth (`:is()`, `:not()`, `:has()`...): `rename` returns the new name */
+export function renameClasses(selector: string, rename: (className: string) => string | undefined): string {
+  let result = ''
+  let copied = 0
+  let index = 0
+
+  while (index < selector.length) {
+    const char = selector[index]
+
+    if (char === '\\') {
+      index += 2
+    }
+    else if (char === '"' || char === '\'') {
+      index = skipString(selector, index) + 1
+    }
+    else if (char === '[') {
+      index = closingBracket(selector, index) + 1
+    }
+    else if (char === '.') {
+      const { value, end } = readIdentifier(selector, index + 1)
+      const renamed = rename(value)
+
+      if (renamed !== undefined) {
+        result += `${selector.slice(copied, index + 1)}${escapeClassName(renamed)}`
+        copied = end
+      }
+      index = Math.max(end, index + 1)
+    }
+    else {
+      index++
+    }
+  }
+
+  return result + selector.slice(copied)
 }

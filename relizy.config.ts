@@ -13,12 +13,19 @@ export default defineConfig({
     ci: false,
   },
 
+  changelog: {
+    groupByPr: true,
+  },
+
   ai: {
     providers: {
       'claude-code': {
         oauthToken: process.env.YOLO_PROVIDER_API_KEY,
+        model: 'sonnet',
       },
     },
+    includeDiff: true,
+    includePrDescription: true,
     providerRelease: { enabled: true },
     social: {
       twitter: { enabled: true },

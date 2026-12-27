@@ -1,5 +1,17 @@
 # Changelog
 
+## @maz-ui/vite-svg-loader@0.2.1-beta.0 (2026-12-21)
+
+[compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/vite-svg-loader@0.2.0...@maz-ui/vite-svg-loader@0.2.1-beta.0)
+
+### 🩹 Fixes
+
+- **vite-svg-loader:** Keep the classes of an SVG without style and drop the pnpm path from its ids ([a57e1e98a](https://github.com/LouisMazel/maz-ui/commit/a57e1e98a))
+
+### ❤️ Contributors
+
+- LouisMazel ([@LouisMazel](https://github.com/LouisMazel))
+
 ## @maz-ui/vite-svg-loader@0.2.0 (2026-11-20)
 
 [compare changes](https://github.com/LouisMazel/maz-ui/compare/@maz-ui/vite-svg-loader@0.1.0...@maz-ui/vite-svg-loader@0.2.0)

@@ -72,3 +72,32 @@ describe('useMazDialogConfirm', () => {
     expect(rejected).toBe(true)
   })
 })
+
+describe('given two dialogs with the same identifier', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    useMazDialogConfirm().dialogState.value = []
+    vi.useRealTimers()
+  })
+
+  describe('when the second one opens just after the answer to the first one', () => {
+    it('then only the first one is removed and the second one can be answered', async () => {
+      const { dialogState, showDialogAndWaitChoice, accept } = useMazDialogConfirm()
+      dialogState.value = []
+      const first = showDialogAndWaitChoice('same-dialog')
+      await accept(dialogState.value[0], 'first')
+      const second = showDialogAndWaitChoice('same-dialog')
+
+      vi.advanceTimersByTime(500)
+
+      expect(dialogState.value).toHaveLength(1)
+      expect(dialogState.value[0].isActive).toBe(true)
+      await accept(dialogState.value[0], 'second')
+      await expect(first).resolves.toBe('first')
+      await expect(second).resolves.toBe('second')
+    })
+  })
+})

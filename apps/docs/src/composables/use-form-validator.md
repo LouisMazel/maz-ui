@@ -130,7 +130,7 @@ const onSubmit = handleSubmit((data) => {
 |---------|--------------------|
 | [Valibot](https://valibot.dev) | `>=1.0.0 <2.0.0` |
 | [Zod](https://zod.dev) | `>=3.24.0 <5.0.0` (v3 and v4) |
-| [ArkType](https://arktype.io) | `>=2.0.0 <3.0.0` |
+| [ArkType](https://arktype.io) | `>=2.0.0 <4.0.0` (v2 and v3) |
 | [Others](https://standardschema.dev/#what-schema-libraries-implement-the-spec) | Any library implementing Standard Schema V1 |
 
 The `schema` option is always a **plain object** where each key is a field name and each value is a schema of your library. Do not wrap it with `object()` / `z.object()`.

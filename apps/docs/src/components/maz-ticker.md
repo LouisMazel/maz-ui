@@ -386,7 +386,9 @@ Control the animation speed with the `duration` prop (in seconds). Lower values 
 
 ## Repeat
 
-The `repeat` prop controls how many times the content is duplicated to create a seamless loop. The default value is `4`. Increase it when your content is short to avoid visible gaps during the animation.
+The `repeat` prop is the minimum number of times the content is duplicated to create a seamless loop. The default value is `4`. When the content is short, copies are added to fill the ticker.
+
+A vertical ticker needs a height smaller than its content (its own, or the one of its parent).
 
 <ComponentDemo>
   <div class="maz:flex maz:flex-col maz:gap-4">
@@ -444,6 +446,8 @@ The `repeat` prop controls how many times the content is duplicated to create a 
 
 ## Overlay
 
+By default, the content fades in and out on the edges. The edges become transparent, so the ticker works on any background. Use the `overlay-start` and `overlay-end` slots to replace the fade of an edge.
+
 ### Without overlay
 
 You can disable the overlay by setting the `overlay` prop to `false`.
@@ -500,7 +504,7 @@ You can change the size of the overlay by setting the `overlay-size` prop to a C
 
 ### Pause on hover
 
-When a child element is hovered, the animation will pause.
+When a child element is hovered, the animation slows down smoothly until it stops, then speeds up again when the pointer leaves. Touch screens do not stop it.
 
 <ComponentDemo>
   <MazTicker pause-on-hover>
@@ -522,7 +526,7 @@ When a child element is hovered, the animation will pause.
 
 ### Pause on focus
 
-When a child element is focused, the animation will pause.
+When a child element is focused, the animation slows down smoothly until it stops.
 
 <ComponentDemo>
   <MazTicker pause-on-focus>

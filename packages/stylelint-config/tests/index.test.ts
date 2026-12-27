@@ -59,6 +59,12 @@ function containsExtend(extendsList: unknown, name: string): boolean {
   return extendsList.some(e => typeof e === 'string' && (e === name || e.includes(`/${name}/`) || e.endsWith(`/${name}`)))
 }
 
+function hasLogicalPlugin(plugins: unknown): boolean {
+  if (!Array.isArray(plugins))
+    return false
+  return plugins.some(p => typeof p === 'object' && p !== null && 'ruleName' in p && p.ruleName === 'liberty/use-logical-spec')
+}
+
 function containsPlugin(plugins: unknown, name: string): boolean {
   if (!Array.isArray(plugins))
     return false
@@ -75,7 +81,7 @@ describe('defineConfig', () => {
 
     it('enables logical-properties rule by default', () => {
       const config = defineConfig()
-      expect(containsPlugin(config.plugins, 'stylelint-use-logical-spec')).toBe(true)
+      expect(hasLogicalPlugin(config.plugins)).toBe(true)
       expect(config.rules?.['liberty/use-logical-spec']).toEqual(['always'])
     })
 
@@ -207,7 +213,7 @@ describe('defineConfig', () => {
   describe('option: logical', () => {
     it('disables logical-properties rule when logical is false', () => {
       const config = defineConfig({ logical: false })
-      expect(containsPlugin(config.plugins, 'stylelint-use-logical-spec')).toBe(false)
+      expect(hasLogicalPlugin(config.plugins)).toBe(false)
       expect(config.rules?.['liberty/use-logical-spec']).toBeUndefined()
     })
   })
@@ -329,7 +335,7 @@ describe('defineConfig', () => {
       const config = defineConfig({
         plugins: ['my-custom-plugin'],
       })
-      expect(containsPlugin(config.plugins, 'stylelint-use-logical-spec')).toBe(true)
+      expect(hasLogicalPlugin(config.plugins)).toBe(true)
       expect(config.plugins).toContain('my-custom-plugin')
     })
 
@@ -338,8 +344,9 @@ describe('defineConfig', () => {
         extends: ['stylelint-config-clean-order', 'stylelint-config-tailwindcss'],
       })
       expect(containsExtend(config.extends, 'stylelint-config-standard')).toBe(true)
-      expect(config.extends?.at(-2)).toBe('stylelint-config-clean-order')
-      expect(config.extends?.at(-1)).toBe('stylelint-config-tailwindcss')
+      const extendsList = config.extends as string[]
+      expect(extendsList.at(-2)).toBe('stylelint-config-clean-order')
+      expect(extendsList.at(-1)).toBe('stylelint-config-tailwindcss')
     })
   })
 
@@ -409,7 +416,7 @@ describe('resolved configuration shape', () => {
       expect(containsExtend(config.extends, 'stylelint-config-standard')).toBe(true)
       expect(containsExtend(config.extends, 'stylelint-config-recess-order')).toBe(true)
       expect(config.plugins).toHaveLength(1)
-      expect(containsPlugin(config.plugins, 'stylelint-use-logical-spec')).toBe(true)
+      expect(hasLogicalPlugin(config.plugins)).toBe(true)
       expect(config.overrides).toBeUndefined()
       expect(config.ignoreFiles).toEqual(GLOBAL_IGNORES)
     })
@@ -430,7 +437,7 @@ describe('resolved configuration shape', () => {
       expect(containsExtend(config.extends, 'stylelint-config-standard-scss')).toBe(true)
       expect(containsExtend(config.extends, 'stylelint-config-recommended-vue')).toBe(true)
       expect(containsExtend(config.extends, 'stylelint-config-html')).toBe(true)
-      expect(containsPlugin(config.plugins, 'stylelint-use-logical-spec')).toBe(true)
+      expect(hasLogicalPlugin(config.plugins)).toBe(true)
       const ruleNames = (config.plugins as { ruleName?: string }[] ?? []).map(p => p?.ruleName).filter(Boolean)
       expect(ruleNames).toEqual(expect.arrayContaining(['tailwindcss/no-invalid-apply', 'tailwindcss/no-invalid-theme-function', 'tailwindcss/no-atomic-class']))
       expect(config.overrides).toContainEqual(expect.objectContaining({

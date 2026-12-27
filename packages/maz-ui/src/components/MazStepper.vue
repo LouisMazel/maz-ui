@@ -1,17 +1,15 @@
 <script lang="ts" setup>
 import type { Component } from 'vue'
+import type { MazDrawnIconName } from './MazDrawnIcon.vue'
 import type { MazIconValue } from './MazIcon.vue'
 import type { MazColor, MazIconString } from './types.ts'
-import { MazCheckCircle } from '@maz-ui/icons/lazy/MazCheckCircle'
-import { MazExclamationCircle } from '@maz-ui/icons/lazy/MazExclamationCircle'
 import { MazExclamationTriangle } from '@maz-ui/icons/lazy/MazExclamationTriangle'
-import {
-  computed,
-  defineAsyncComponent,
-  ref,
-  useSlots,
-} from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
+import { useReactiveSlots } from '../utils/reactiveSlots.ts'
+import MazDrawnIcon from './MazDrawnIcon.vue'
+import MazExpandAnimation from './MazExpandAnimation.vue'
+import MazIcon from './MazIcon.vue'
 
 const {
   modelValue,
@@ -23,6 +21,7 @@ const {
   allStepsOpened,
   allStepsValidated,
   canCloseSteps,
+  animated = true,
 } = defineProps<MazStepperProps>()
 
 const emits = defineEmits<{
@@ -50,6 +49,7 @@ export interface MazStepperProps {
   /**
    * The color of the stepper
    * @default primary
+   * @values `'primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'destructive' | 'contrast' | 'neutral'`
    */
   color?: MazColor
   /** Disable the next steps */
@@ -64,15 +64,18 @@ export interface MazStepperProps {
   allStepsValidated?: boolean
   /** Allow to close the steps */
   canCloseSteps?: boolean
+  /**
+   * The line fills, the checks draw themselves and the content arrives in the direction of the navigation
+   * @default true
+   */
+  animated?: boolean
 }
 
-const MazIcon = defineAsyncComponent(() => import('./MazIcon.vue'))
-const MazExpandAnimation = defineAsyncComponent(() => import('./MazExpandAnimation.vue'))
-
 const roundStepBgColor = computed(() => `var(--maz-${color})`)
+const roundStepBorderColor = computed(() => color === 'neutral' ? 'var(--maz-divider)' : 'transparent')
 const roundStepTextColor = computed(() => `var(--maz-${color}-foreground)`)
 
-const slots = useSlots()
+const slots = useReactiveSlots()
 
 const stepCount = computed<number>(
   (): number => Object.keys(slots).filter(slot => slot.startsWith('content-')).length || steps?.filter(step => step.content).length || 0,
@@ -86,6 +89,14 @@ const currentStep = computed({
     localModelValue.value = value
     emits('update:model-value', value)
   },
+})
+
+const direction = ref<'forward' | 'backward'>('forward')
+
+watch(currentStep, (step, previous) => {
+  direction.value = step < previous
+    ? 'backward'
+    : 'forward'
 })
 
 const instanceId = useInstanceUniqId({ componentName: 'MazStepper' })
@@ -102,18 +113,44 @@ function isStepOpen(step: number) {
   return allStepsOpened || currentStep.value === step
 }
 
-function getStepStateData(step: number): { icon?: Component, class: string } {
+const CIRCLE_STATE_CLASS: Record<string, string> = {
+  '--success': 'maz:scale-100 maz:bg-success',
+  '--warning': 'maz:scale-100 maz:bg-warning',
+  '--error': 'maz:scale-100 maz:bg-destructive',
+  '--normal': 'maz:scale-0',
+}
+
+const RIGHT_STATE_CLASS: Record<string, string> = {
+  '--success': 'maz:text-success',
+  '--warning': 'maz:text-warning',
+  '--error': 'maz:text-destructive',
+  '--normal': 'maz:text-primary',
+}
+
+function getStepStateData(step: number): { icon?: Component, drawn?: MazDrawnIconName, class: string } {
   if (isStepSuccess(step)) {
-    return { icon: MazCheckCircle, class: '--success' }
+    return { drawn: 'check-circle', class: '--success' }
   }
   else if (isStepWarning(step)) {
     return { icon: MazExclamationTriangle, class: '--warning' }
   }
   else if (isStepError(step)) {
-    return { icon: MazExclamationCircle, class: '--error' }
+    return { drawn: 'exclamation-circle', class: '--error' }
   }
 
   return { class: '--normal' }
+}
+
+/** The line under a step fills when the stepper went through the step */
+function isLineFilled(step: number) {
+  return !isLastStep(step) && (step < currentStep.value || !!isStepSuccess(step))
+}
+
+/** Where the content of a closed step waits: it arrives moving in the direction of the navigation */
+function getContentSide(step: number) {
+  return step < currentStep.value
+    ? 'before'
+    : 'after'
 }
 
 function getStepIcon(step: number): MazIconValue | undefined {
@@ -191,7 +228,7 @@ function isLastStep(step: number): boolean {
 </script>
 
 <template>
-  <div class="m-stepper m-reset-css" :style="[{ '--round-step-bg-color': roundStepBgColor, '--round-step-text-color': roundStepTextColor }]">
+  <div class="m-stepper m-reset-css" :class="{ '--animated': animated }" :style="[{ '--round-step-bg-color': roundStepBgColor, '--round-step-text-color': roundStepTextColor, '--round-step-border-color': roundStepBorderColor }]">
     <template v-for="step in stepCount" :key="step">
       <button
         v-if="hasDataForStep('title', step)"
@@ -201,13 +238,13 @@ function isLastStep(step: number): boolean {
         :aria-expanded="isStepOpen(step) ? 'true' : 'false'"
         :aria-controls="getContentId(step)"
         :disabled="isStepDisabled(step)"
-        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:transition-colors maz:duration-200 maz:select-text"
+        class="m-stepper__header maz:flex maz:w-full maz:cursor-interactive maz:items-center maz:justify-between maz:space-x-4 maz:rounded-md maz:px-4 maz:py-2 maz:text-start maz:focus-ring maz:transition-colors maz:duration-fast maz:select-text"
         :class="[
           {
             '--is-current-step maz:cursor-default': step === currentStep || allStepsOpened,
-            '--disabled maz:text-gray-400 maz:dark:text-gray-500': step !== currentStep && !allStepsOpened && isStepDisabled(step),
+            '--disabled maz:disabled-opacity': step !== currentStep && !allStepsOpened && isStepDisabled(step),
             'maz:disabled-cursor': isStepDisabled(step),
-            'maz:hover:bg-surface-600 maz:hover:dark:bg-surface-400': !isStepDisabled(step),
+            'maz:hover:bg-foreground/5': !isStepDisabled(step),
           },
           `${getStepStateData(step).class}`,
         ]"
@@ -216,11 +253,22 @@ function isLastStep(step: number): boolean {
         <div class="m-stepper__header__wrapper maz:flex maz:items-center maz:space-x-4">
           <div class="m-stepper__header__point__wrapper maz:flex maz:size-8 maz:flex-center">
             <slot name="point" :step>
-              <span class="m-stepper__count --primary maz:relative maz:flex maz:size-8 maz:flex-none maz:flex-center maz:overflow-hidden maz:rounded-full maz:text-lg">
-                <div class="m-stepper__count__circle maz:absolute maz:inset-0 maz:flex maz:scale-0 maz:flex-center maz:rounded-full maz:transition-all maz:duration-300 maz:ease-in-out">
+              <span class="m-stepper__count --primary maz:relative maz:flex maz:size-8 maz:flex-none maz:flex-center maz:overflow-hidden maz:rounded-full maz:border maz:border-solid maz:border-(--round-step-border-color) maz:bg-(--round-step-bg-color) maz:text-lg maz:text-(--round-step-text-color)">
+                <div
+                  class="m-stepper__count__circle maz:absolute maz:inset-0 maz:flex maz:flex-center maz:rounded-full"
+                  :class="CIRCLE_STATE_CLASS[getStepStateData(step).class]"
+                >
+                  <MazDrawnIcon
+                    v-if="getStepStateData(step).drawn"
+                    :name="getStepStateData(step).drawn!"
+                    :stroke-width="1.5"
+                    :duration="animated ? undefined : '0ms'"
+                    :delay="animated ? 'calc(var(--maz-motion-fast) * var(--maz-motion-scale))' : '0ms'"
+                    class="icon maz:text-xl"
+                  />
                   <component
                     :is="getStepStateData(step).icon"
-                    v-if="getStepStateData(step).icon"
+                    v-else-if="getStepStateData(step).icon"
                     class="icon maz:text-xl"
                   />
                 </div>
@@ -244,7 +292,7 @@ function isLastStep(step: number): boolean {
           </div>
 
           <div class="m-stepper__header__content maz:flex maz:flex-none maz:flex-col maz:items-start">
-            <span class="m-stepper__title">
+            <span class="m-stepper__title maz:text-title-4">
               <!--
                 @slot title-${step} - Title of the step
               -->
@@ -263,7 +311,10 @@ function isLastStep(step: number): boolean {
           </div>
         </div>
 
-        <span v-if="hasDataForStep('titleInfo', step)" class="m-stepper__right maz:truncate maz:text-end maz:text-body-sm maz:text-primary">
+        <span
+          v-if="hasDataForStep('titleInfo', step)" class="m-stepper__right maz:truncate maz:text-end maz:text-body-sm"
+          :class="RIGHT_STATE_CLASS[getStepStateData(step).class]"
+        >
           <!--
             @slot title-info-${step} - Info of the right of the step
           -->
@@ -275,17 +326,30 @@ function isLastStep(step: number): boolean {
 
       <div
         :id="getContentId(step)"
-        class="m-stepper__content maz:ms-[1.95rem] maz:border-s maz:py-2 maz:ps-8"
-        :class="{
+        class="m-stepper__content maz:relative maz:ms-[1.95rem] maz:border-s maz:py-2 maz:ps-8 maz:before:pointer-events-none maz:before:absolute maz:before:inset-y-0 maz:before:-inset-s-px maz:before:w-px maz:before:origin-top maz:before:bg-(--round-step-bg-color) maz:before:content-['']"
+        :class="[{
           'maz:border-transparent': isLastStep(step),
           'maz:border-divider': !isLastStep(step),
-        }"
+          '--filled': isLineFilled(step),
+          'maz:before:scale-y-100': isLineFilled(step),
+          'maz:before:scale-y-0': !isLineFilled(step),
+        }, getStepStateData(step).class]"
       >
         <MazExpandAnimation
           :model-value="isStepOpen(step)"
           :aria-labelledby="hasDataForStep('title', step) ? getHeaderId(step) : undefined"
         >
-          <div class="m-stepper__content__wrapper maz:py-2">
+          <div
+            class="m-stepper__content__wrapper maz:py-2 maz:[--m-stepper-shift:0.5rem]"
+            :class="[
+              isStepOpen(step) ? '--open' : `--${getContentSide(step)}`,
+              `--${direction}`,
+              {
+                'maz:-translate-y-(--m-stepper-shift) maz:opacity-0': !isStepOpen(step) && getContentSide(step) === 'after',
+                'maz:translate-y-(--m-stepper-shift) maz:opacity-0': !isStepOpen(step) && getContentSide(step) === 'before',
+              },
+            ]"
+          >
             <!-- @slot content-${step} - Content of the step
                 @binding {boolean} validated - If the step is validated
                 @binding {boolean} error - If the step has an error
@@ -313,60 +377,67 @@ function isLastStep(step: number): boolean {
 <style scoped>
 @reference "../tailwindcss/tailwind.css";
 
-.m-stepper__count {
-  background-color: var(--round-step-bg-color);
-  color: var(--round-step-text-color);
+/* The line under a step fills toward the next one, and empties upward when going back */
+.m-stepper.--animated .m-stepper__content::before {
+  transition: scale calc(var(--maz-motion-slow, 300ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-in-out, ease-in-out);
+}
 
+.m-stepper.--animated .m-stepper__content__wrapper {
+  transition:
+    translate calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out),
+    opacity calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1)) var(--maz-easing-out, ease-out);
+
+  &.--after,
+  &.--before {
+    transition-duration: calc(var(--maz-motion-normal, 200ms) * 0.7 * var(--maz-motion-scale, 1));
+    transition-timing-function: var(--maz-easing-in, ease-in);
+  }
+}
+
+.m-stepper__header,
+.m-stepper__content {
+  &.--success {
+    --round-step-bg-color: var(--maz-success);
+    --round-step-text-color: var(--maz-success-foreground);
+    --round-step-border-color: transparent;
+  }
+
+  &.--warning {
+    --round-step-bg-color: var(--maz-warning);
+    --round-step-text-color: var(--maz-warning-foreground);
+    --round-step-border-color: transparent;
+  }
+
+  &.--error {
+    --round-step-bg-color: var(--maz-destructive);
+    --round-step-text-color: var(--maz-destructive-foreground);
+    --round-step-border-color: transparent;
+  }
+}
+
+.m-stepper__count {
   svg {
     @apply maz:text-success-foreground;
   }
 }
 
-.m-stepper__title {
-  @apply maz:text-title-4;
+.m-stepper.--animated .m-stepper__count__circle {
+  transition: scale calc(var(--maz-motion-normal, 200ms) * var(--maz-motion-scale, 1))
+    var(--maz-easing-spring, ease-out);
 }
 
 .m-stepper__header {
-  &.--success {
-    .m-stepper__count__circle {
-      @apply maz:scale-100 maz:bg-success;
-    }
-
-    .m-stepper__right {
-      @apply maz:text-success;
-    }
-
-    svg {
-      @apply maz:text-success-foreground;
-    }
+  &.--success svg {
+    @apply maz:text-success-foreground;
   }
 
-  &.--warning {
-    .m-stepper__count__circle {
-      @apply maz:scale-100 maz:bg-warning;
-    }
-
-    .m-stepper__right {
-      @apply maz:text-warning;
-    }
-
-    svg {
-      @apply maz:text-warning-foreground;
-    }
+  &.--warning svg {
+    @apply maz:text-warning-foreground;
   }
 
-  &.--error {
-    .m-stepper__count__circle {
-      @apply maz:scale-100 maz:bg-destructive;
-    }
-
-    .m-stepper__right {
-      @apply maz:text-destructive;
-    }
-
-    svg {
-      @apply maz:text-destructive-foreground;
-    }
+  &.--error svg {
+    @apply maz:text-destructive-foreground;
   }
 }
 </style>

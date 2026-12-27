@@ -9,6 +9,7 @@ on:
       - 'apps/docs/**'
       - 'packages/maz-ui/**'
       - .github/workflows/doc-deploy.yml
+      - .github/scripts/check-maz-classes.mts
   workflow_dispatch:
 
 # One deploy at a time per branch, never cancelled: two uploads to the same server directory conflict
@@ -30,6 +31,10 @@ jobs:
           VITE_GITHUB_TOKEN: ${{ secrets.GH_TOKEN_STARS }}
           DEPLOY_ENV: ${{ github.ref == 'refs/heads/develop' && 'next' || 'production' }}
         run: pnpm exec nx run docs:build
+
+      # A component without style never goes online: every maz: class of the docs has its rule in the CSS
+      - name: Check the classes of the docs
+        run: node .github/scripts/check-maz-classes.mts apps/docs/.vitepress/dist
 
       - name: Deploy to Hostinger
         env:
