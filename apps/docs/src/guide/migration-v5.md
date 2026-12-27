@@ -676,7 +676,7 @@ useFormValidator({ schema: { name: z.string().min(3) } })
 
 What can break:
 
-**`valibot` is no longer a dependency of `maz-ui`.** Valibot, Zod and ArkType are now declared as optional peer dependencies (`valibot >=1.0.0 <2.0.0`, `zod >=3.24.0 <5.0.0`, `arktype >=2.0.0 <3.0.0`). If your app imports `valibot` without declaring it (it was installed transitively), add it:
+**`valibot` is no longer a dependency of `maz-ui`.** Valibot, Zod and ArkType are now declared as optional peer dependencies (`valibot >=1.0.0 <2.0.0`, `zod >=3.24.0 <5.0.0`, `arktype >=2.0.0 <4.0.0`). If your app imports `valibot` without declaring it (it was installed transitively), add it:
 
 ```bash
 pnpm add valibot

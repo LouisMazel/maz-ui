@@ -42,7 +42,7 @@ allowBuilds:
 
 # Versions of the dependencies shared by several projects of the workspace, referenced with `catalog:`
 catalog:
-  '@arethetypeswrong/cli': ^0.18.5
+  '@arethetypeswrong/cli': ^0.18.6
   '@nuxt/devtools': ^4.4.0
   '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
@@ -56,7 +56,7 @@ catalog:
   dayjs: ^1.11.23
   eslint: ^10.17.0
   figlet: ^1.13.2
-  glob: ^14.0.6
+  glob: ^15.0.10
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35

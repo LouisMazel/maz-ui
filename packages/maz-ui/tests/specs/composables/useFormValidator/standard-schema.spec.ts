@@ -4,6 +4,7 @@ import { useFormValidator } from '@composables/useFormValidator.ts'
 import { getFieldValidationResult, setFieldValidationState } from '@composables/useFormValidator/validation.ts'
 import { withSetup } from '@tests/helpers/withSetup.ts'
 import { flushPromises } from '@vue/test-utils'
+import { type } from 'arktype'
 import { minLength, pipe, string } from 'valibot'
 import { nextTick, ref } from 'vue'
 import { z } from 'zod'
@@ -232,6 +233,34 @@ describe('given useFormValidator composable with a Zod schema', () => {
       expect(onError).toHaveBeenCalledWith(expect.objectContaining({
         errorMessages: { name: 'Name is too short' },
       }))
+    })
+  })
+})
+
+describe('given useFormValidator composable with an ArkType schema', () => {
+  describe('when the form is submitted with invalid then valid values', () => {
+    it('then it exposes the ArkType error messages and calls the success callback once valid', async () => {
+      const onSuccess = vi.fn()
+      const [{ model, handleSubmit, errorMessages }] = withSetup(() => useFormValidator({
+        schema: {
+          email: type('string.email'),
+          password: type('string >= 8'),
+        },
+        defaultValues: { email: 'invalid', password: '123' },
+      }))
+
+      await handleSubmit(onSuccess)()
+
+      expect(onSuccess).not.toHaveBeenCalled()
+      expect(errorMessages.value).toEqual({
+        email: 'must be an email address',
+        password: 'must be at least 8 characters',
+      })
+
+      model.value = { email: 'john@example.com', password: '12345678' }
+      await handleSubmit(onSuccess)()
+
+      expect(onSuccess).toHaveBeenCalledWith({ email: 'john@example.com', password: '12345678' })
     })
   })
 })

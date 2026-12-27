@@ -196,7 +196,7 @@
     "generate:agent-docs": "pnpm -F agent-docs generate --package maz-ui"
   },
   "peerDependencies": {
-    "arktype": ">=2.0.0 <3.0.0",
+    "arktype": ">=2.0.0 <4.0.0",
     "nuxt": ">=3.4.0 <5.0.0",
     "shiki": ">=4.0.0",
     "unplugin-auto-import": ">=19.0.0 <22.0.0",
@@ -260,7 +260,7 @@
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vue/test-utils": "^2.6.0",
-    "arktype": "^2.2.10",
+    "arktype": "^3.0.11",
     "autoprefixer": "^10.7.1",
     "cross-env": "catalog:",
     "eslint": "catalog:",
