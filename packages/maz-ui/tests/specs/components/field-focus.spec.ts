@@ -7,6 +7,8 @@ import MazMarkdownEditor from '@components/MazMarkdownEditor.vue'
 import MazTextarea from '@components/MazTextarea.vue'
 import { mount } from '@vue/test-utils'
 
+URL.createObjectURL = vi.fn(() => 'blob:mock')
+
 describe('given getFieldFocusColor', () => {
   describe('when there is no state', () => {
     it('then it returns the variable of the color', () => {
