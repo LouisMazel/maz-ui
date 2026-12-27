@@ -1,5 +1,4 @@
 import { extname, relative, resolve } from 'node:path'
-import { codecovVitePlugin } from '@codecov/vite-plugin'
 import { getExternalDependencies } from '@maz-ui/vite-config'
 import svgLoader from '@maz-ui/vite-svg-loader'
 import Vue from '@vitejs/plugin-vue'
@@ -78,12 +77,6 @@ export default defineConfig({
         'src/lazy/**',
         'src/raw/**',
       ],
-    }),
-    codecovVitePlugin({
-      enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
-      bundleName: 'icons',
-      uploadToken: process.env.CODECOV_TOKEN,
-      telemetry: false,
     }),
   ],
   build: {

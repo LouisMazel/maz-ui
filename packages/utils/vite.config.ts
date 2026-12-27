@@ -1,5 +1,4 @@
 import { extname, relative, resolve } from 'node:path'
-import { codecovVitePlugin } from '@codecov/vite-plugin'
 import { getExternalDependencies, ViteExportNames } from '@maz-ui/vite-config'
 import vue from '@vitejs/plugin-vue'
 
@@ -49,12 +48,6 @@ export default defineConfig(({ mode }) => {
         },
         include: ['src/**/*.ts'],
         exclude: testPaths,
-      }),
-      codecovVitePlugin({
-        enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
-        bundleName: 'utils',
-        uploadToken: process.env.CODECOV_TOKEN,
-        telemetry: false,
       }),
     ],
 

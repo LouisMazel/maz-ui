@@ -119,7 +119,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@codecov/vite-plugin": "catalog:",
     "@maz-ui/eslint-config": "workspace:^",
     "@maz-ui/vite-config": "workspace:^",
     "@types/node": "catalog:",

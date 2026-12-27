@@ -18,9 +18,6 @@
 </p>
 
 <p align="center">
-  <!-- <a href="https://codecov.io/github/LouisMazel/maz-ui" >
-<img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/bundle/lib-esm/badge.svg" alt="Coverage"/>
-</a> -->
   <a href="https://codecov.io/github/LouisMazel/maz-ui" >
 <img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/badge.svg?token=C6WEHHD8T9" alt="Coverage"/>
 </a>

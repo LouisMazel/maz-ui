@@ -247,7 +247,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@codecov/vite-plugin": "catalog:",
     "@maz-ui/eslint-config": "workspace:^",
     "@maz-ui/node": "workspace:^",
     "@maz-ui/stylelint-config": "workspace:^",
