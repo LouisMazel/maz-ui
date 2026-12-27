@@ -274,7 +274,7 @@ defineExpose({ toggle, setOpen })
 
 <template>
   <!-- Push mode: sidebar in document flow -->
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
   <aside
     v-if="mode === 'push'"
     :id="uniqueId"

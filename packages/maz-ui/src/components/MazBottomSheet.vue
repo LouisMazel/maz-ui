@@ -341,7 +341,7 @@ function onClose(value: void) {
         :style="sheetStyle"
         v-bind="wrapperAttrs"
       >
-        <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+        <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
         <div
           v-if="swipeToClose"
           class="m-bottom-sheet__handle-zone maz:flex maz:shrink-0 maz:cursor-grab maz:touch-none maz:justify-center maz:pt-2 maz:pb-1"

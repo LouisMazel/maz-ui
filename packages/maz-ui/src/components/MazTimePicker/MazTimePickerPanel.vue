@@ -231,7 +231,7 @@ const labels = computed(() => ({
     </div>
 
     <div v-else class="m-time-picker-panel__slots maz:grid maz:max-h-64 maz:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] maz:gap-1.5 maz:overflow-y-auto" role="radiogroup" :aria-label="labels.slots">
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+      <!-- eslint-disable-next-line vue-a11y/label-has-for -->
       <label
         v-for="option in slotOptions"
         :key="option.value"

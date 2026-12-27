@@ -315,7 +315,7 @@ function getPanelStyle(index: number) {
         <slot :name="`${panel.id}`" :size="sizes[index]" />
       </div>
 
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+      <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
       <div
         v-if="index < panels.length - 1"
         class="m-splitter__handle maz:relative maz:z-1 maz:flex maz:flex-none maz:touch-none maz:flex-center maz:before:absolute maz:before:inset-0 maz:before:content-[''] maz:after:absolute maz:after:content-[''] maz:hover:before:bg-primary maz:focus-visible:outline-(length:--maz-focus-ring-width,0.125rem) maz:focus-visible:-outline-offset-2 maz:focus-visible:outline-(--maz-focus-ring-color,var(--maz-primary)) maz:focus-visible:outline-solid"

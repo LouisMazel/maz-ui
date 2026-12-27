@@ -423,7 +423,7 @@ async function handleMousemove(event: MouseEvent | TouchEvent) {
 </script>
 
 <template>
-  <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions -->
   <div
     v-bind="{ ...$attrs, 'aria-label': undefined, 'aria-labelledby': undefined }"
     :style="[wrapperStyle, sliderStyle, { fontSize: size }]"

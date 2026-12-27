@@ -742,7 +742,7 @@ onBeforeUnmount(() => {
     ]"
     :style="toastStyle"
   >
-    <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/click-events-have-key-events -->
+    <!-- eslint-disable vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions, vue-a11y/click-events-have-key-events -->
     <div
       :role="ariaRole"
       aria-atomic="true"
@@ -799,7 +799,7 @@ onBeforeUnmount(() => {
         />
       </div>
     </div>
-    <!-- eslint-enable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/click-events-have-key-events -->
+    <!-- eslint-enable vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions, vue-a11y/click-events-have-key-events -->
     <button
       type="button"
       :aria-label="closeLabel"

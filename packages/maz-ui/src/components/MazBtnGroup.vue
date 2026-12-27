@@ -243,7 +243,7 @@ watch([() => modelValue, () => toolbar, focusedIndex], async () => {
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
   <div
     ref="rootRef"
     class="m-button-group maz:relative maz:isolate maz:inline-flex"

@@ -903,7 +903,7 @@ defineExpose({ close, next, previous, goTo })
     >
       <div class="m-lightbox__backdrop maz:absolute maz:inset-0 maz:bg-overlay/90 maz:backdrop-blur-sm" />
 
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/click-events-have-key-events -->
+      <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions, vue-a11y/click-events-have-key-events -->
       <div
         class="m-lightbox__stage maz:absolute maz:inset-0 maz:touch-none maz:select-none"
         :class="isZoomed ? 'maz:cursor-grab' : (zoom ? 'maz:cursor-zoom-in' : 'maz:cursor-default')"
