@@ -386,7 +386,7 @@ const stateColor = computed(() => {
     :class="[`m-input-number--${size}`, SIZE_TEXT_CLASS[size], className, { '--block': block, 'maz:w-full': block }]"
     :style="style"
   >
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+    <!-- eslint-disable-next-line vue-a11y/label-has-for -->
     <label
       v-if="topLabelText"
       :for="instanceId"

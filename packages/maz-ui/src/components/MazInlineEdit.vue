@@ -225,6 +225,8 @@ function onInput() {
 <template>
   <component :is="tag" class="m-inline-edit m-reset-css maz:group/inline-edit maz:relative maz:inline-block maz:max-w-full maz:align-bottom" :class="{ '--editing': editing, '--disabled': disabled }">
     <span class="m-inline-edit__grid maz:mx-[-0.25em] maz:inline-grid maz:max-w-[calc(100%+0.5em)] maz:*:col-start-1 maz:*:row-start-1">
+      <!-- Hidden while editing only, when it is also `invisible` and out of the tab order -->
+      <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -->
       <button
         ref="display"
         type="button"

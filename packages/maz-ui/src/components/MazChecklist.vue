@@ -8,7 +8,7 @@ import { MazMagnifyingGlass } from '@maz-ui/icons/lazy/MazMagnifyingGlass'
 import { MazNoSymbol } from '@maz-ui/icons/lazy/MazNoSymbol'
 import { useTranslations } from '@maz-ui/translations/composables/useTranslations'
 import { normalizeString } from '@maz-ui/utils/helpers/normalizeString'
-import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, shallowRef, useSlots, watch } from 'vue'
 import { useInstanceUniqId } from '../composables/useInstanceUniqId.ts'
 import { hasSlotContent } from '../utils/hasSlotContent.ts'
 import MazCardSpotlight from './MazCardSpotlight.vue'
@@ -119,6 +119,12 @@ const emits = defineEmits<{
   'update:model-value': [value?: T[]]
 }>()
 
+const slots = useSlots()
+
+function hasTitle() {
+  return hasSlotContent(slots.title) || !!title
+}
+
 const id = useInstanceUniqId({
   componentName: 'MazChecklist',
 })
@@ -196,10 +202,13 @@ function updateQuery(value?: string) {
 </script>
 
 <template>
-  <div class="m-checklist m-reset-css maz:flex maz:flex-col maz:gap-4">
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-    <label :for="search ? `${id}-query` : undefined" class="search-label maz:flex maz:items-center maz:justify-between maz:gap-4">
-      <span v-if="hasSlotContent($slots.title) || title" class="title maz:flex-none maz:truncate maz:type-title-4">
+  <div
+    class="m-checklist m-reset-css maz:flex maz:flex-col maz:gap-4"
+    :role="hasTitle() ? 'group' : undefined"
+    :aria-labelledby="hasTitle() && !$attrs['aria-label'] ? `${id}-title` : undefined"
+  >
+    <component :is="search ? 'label' : 'div'" :for="search ? `${id}-query` : undefined" class="search-label maz:flex maz:items-center maz:justify-between maz:gap-4">
+      <span v-if="hasTitle()" :id="`${id}-title`" class="title maz:flex-none maz:truncate maz:type-title-4">
         <!-- @slot use this slot to customize the title -->
         <slot name="title">
           {{ title }}
@@ -218,7 +227,7 @@ function updateQuery(value?: string) {
         :placeholder="typeof search === 'object' && search.placeholder ? search.placeholder : messages.searchInput.placeholder"
         @update:model-value="(event) => updateQuery(event as string)"
       />
-    </label>
+    </component>
 
     <MazCardSpotlight
       :color
@@ -240,7 +249,7 @@ function updateQuery(value?: string) {
         </slot>
       </div>
       <TransitionGroup :css="!!search && animated" name="maz-list" @leave="removeAtOnce">
-        <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+        <!-- eslint-disable-next-line vue-a11y/label-has-for -->
         <label
           v-for="(item) of filteredItems"
           :key="item.value"

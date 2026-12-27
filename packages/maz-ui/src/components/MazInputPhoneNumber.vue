@@ -702,7 +702,7 @@ provide<MazInputPhoneNumberInjectedData>('mazInputPhoneNumberData', {
     ]"
     :style
   >
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+    <!-- eslint-disable-next-line vue-a11y/label-has-for -->
     <label
       v-if="topLabelText"
       :for="`${instanceId}-phone`"

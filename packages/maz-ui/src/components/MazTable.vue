@@ -1040,6 +1040,7 @@ onBeforeMount(() => {
                 :overscan="overscan"
                 @change="virtualWindow = $event"
               />
+              <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- an empty spacer, nothing to focus -->
               <tr v-if="isVirtualized && virtualWindow.paddingTop > 0" aria-hidden="true" class="m-table-virtual-spacer">
                 <td :colspan="totalColumns" :style="{ height: `${virtualWindow.paddingTop}px`, padding: 0, border: 0 }" />
               </tr>
@@ -1125,6 +1126,7 @@ onBeforeMount(() => {
                   </td>
                 </MazTableRowComponent>
               </template>
+              <!-- eslint-disable-next-line vue-a11y/no-aria-hidden-on-focusable -- an empty spacer, nothing to focus -->
               <tr v-if="isVirtualized && virtualWindow.paddingBottom > 0" aria-hidden="true" class="m-table-virtual-spacer">
                 <td :colspan="totalColumns" :style="{ height: `${virtualWindow.paddingBottom}px`, padding: 0, border: 0 }" />
               </tr>

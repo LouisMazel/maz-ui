@@ -215,7 +215,7 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
 </script>
 
 <template>
-  <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions -->
   <div
     class="m-rating m-reset-css maz:inline-flex maz:w-fit maz:max-w-full maz:flex-col maz:gap-1"
     :class="{
@@ -290,7 +290,7 @@ const style = computed(() => ({ '--m-rating-color': `var(--maz-${color})`, '--m-
       <span>{{ maxLabel }}</span>
     </div>
   </div>
-  <!-- eslint-enable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-enable vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions -->
 </template>
 
 <style scoped>

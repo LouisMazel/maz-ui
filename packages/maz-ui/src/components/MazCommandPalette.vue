@@ -480,7 +480,7 @@ defineExpose({
           >
             {{ group.label }}
           </div>
-          <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/click-events-have-key-events -->
+          <!-- eslint-disable vue-a11y/mouse-events-have-key-events, vue-a11y/click-events-have-key-events -->
           <div
             v-for="{ item, index } in group.items"
             :id="optionId(index)"
@@ -495,7 +495,7 @@ defineExpose({
             @pointermove="onPointermove($event, index, item)"
             @click="choose(item)"
           >
-            <!-- eslint-enable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/click-events-have-key-events -->
+            <!-- eslint-enable vue-a11y/mouse-events-have-key-events, vue-a11y/click-events-have-key-events -->
             <!--
               @slot Replaces the content of a command
               @binding {MazCommandPaletteItem} item the command

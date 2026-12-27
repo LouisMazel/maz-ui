@@ -281,7 +281,7 @@ function focusInput() {
     ]"
     :style
   >
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+    <!-- eslint-disable-next-line vue-a11y/label-has-for -->
     <label
       v-if="topLabelText"
       :for="instanceId"
@@ -293,7 +293,7 @@ function focusInput() {
     </label>
 
     <!-- The click only moves the focus to the input, which has the keyboard interactions -->
-    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+    <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -->
     <div
       ref="field"
       class="m-input-tags__field maz:relative maz:flex maz:min-h-(--m-input-tags-height) maz:w-full maz:flex-wrap maz:items-center maz:gap-1 maz:border maz:border-solid maz:field-focus maz:p-(--m-input-tags-padding)"

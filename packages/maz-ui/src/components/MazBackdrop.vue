@@ -423,7 +423,7 @@ defineExpose({
           :aria-describedby="hasOwnDialogRole ? ariaDescribedby : undefined"
         >
           <div class="m-backdrop-wrapper maz:fixed maz:inset-0 maz:scrollbar-themed maz:overflow-y-auto">
-            <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+            <!-- eslint-disable-next-line vue-a11y/click-events-have-key-events -->
             <div
               ref="content"
               class="m-backdrop-content maz:flex maz:min-h-full maz:tab-s:p-0"

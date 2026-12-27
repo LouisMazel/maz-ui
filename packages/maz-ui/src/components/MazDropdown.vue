@@ -401,7 +401,7 @@ function onBlurTrigger(event: FocusEvent) {
     @update:model-value="setDropdown"
   >
     <template #trigger="{ toggle, close, open }">
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+      <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
       <div
         :id="instanceId"
         tabindex="-1"
@@ -463,7 +463,7 @@ function onBlurTrigger(event: FocusEvent) {
     </template>
 
     <template #default="{ open, close, toggle }">
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+      <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
       <div
         :id="`${instanceId}-menu`"
         ref="menuRef"

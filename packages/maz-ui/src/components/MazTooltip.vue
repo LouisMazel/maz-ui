@@ -278,7 +278,7 @@ defineExpose({
     :panel-class="['m-tooltip-panel maz:max-w-xs maz:p-0 maz:text-sm maz:break-words maz:whitespace-pre-wrap', panelClass]"
   >
     <template #trigger>
-      <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+      <!-- eslint-disable-next-line vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions -->
       <span
         class="m-tooltip__trigger maz:contents"
         @mouseenter="show"
@@ -293,7 +293,7 @@ defineExpose({
       </span>
     </template>
 
-    <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+    <!-- eslint-disable-next-line vue-a11y/mouse-events-have-key-events, vue-a11y/no-static-element-interactions -->
     <span class="m-tooltip__content maz:flex maz:items-center maz:gap-2 maz:p-2" @mouseenter="keepOpen" @mouseleave="hide">
       <!-- @slot Rich content of the bubble, instead of `text` -->
       <slot name="content">

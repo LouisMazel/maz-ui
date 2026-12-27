@@ -240,6 +240,7 @@ const {
   placeholder,
   color = 'primary',
   disabled,
+  readonly,
   block,
   maxListHeight = 240,
   listPosition = 'auto',
@@ -400,6 +401,7 @@ const isLoading = ref(false)
 const sourceError = shallowRef<unknown>()
 let sourceController: AbortController | undefined
 let sourceTimeout: ReturnType<typeof setTimeout> | undefined
+let sourceQuery: string | undefined
 
 function cancelSource() {
   clearTimeout(sourceTimeout)
@@ -453,6 +455,7 @@ function retry() {
 
 function searchSource(value: string) {
   cancelSource()
+  sourceQuery = value
 
   if (!isQueryLongEnough.value) {
     sourceItems.value = []
@@ -569,8 +572,15 @@ const status = computed(() => {
 })
 
 function openList() {
-  if (disabled || !isQueryLongEnough.value) {
+  if (disabled || readonly || isOpen.value || !isQueryLongEnough.value) {
     return
+  }
+
+  const isOutdated = sourceQuery !== query.value || (!sourceItems.value.length && !isLoading.value)
+
+  if (source && isOutdated) {
+    sourceItems.value = []
+    searchSource(query.value)
   }
 
   isOpen.value = true
@@ -580,6 +590,12 @@ function closeList() {
   isOpen.value = false
   activeIndex.value = -1
 }
+
+watch(() => readonly, (value) => {
+  if (value) {
+    closeList()
+  }
+})
 
 /** The list is at least as wide as the input */
 const listMinWidth = ref<number>()
@@ -660,7 +676,7 @@ function moveActive(step: 1 | -1) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.isComposing) {
+  if (event.isComposing || readonly) {
     return
   }
 
@@ -718,26 +734,19 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-function openWithoutTyping() {
-  if (!openOnFocus)
-    return
-
-  if (source && !sourceItems.value.length && !isLoading.value) {
-    searchSource(query.value)
-  }
-
-  openList()
-}
-
 function onFocus(event: Event) {
   emits('focus', event)
-  openWithoutTyping()
+
+  if (openOnFocus) {
+    openList()
+  }
 }
 
 /** The field keeps the focus after a choice or Escape: a click opens the list again */
 function onClick() {
-  if (!isOpen.value)
-    openWithoutTyping()
+  if (openOnFocus) {
+    openList()
+  }
 }
 
 function onBlur(event: Event) {

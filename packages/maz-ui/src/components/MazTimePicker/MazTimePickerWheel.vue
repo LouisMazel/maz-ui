@@ -167,7 +167,7 @@ watch([() => modelValue, () => startKey, () => items.length], async ([value], [o
 </script>
 
 <template>
-  <!-- eslint-disable vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/click-events-have-key-events -->
+  <!-- eslint-disable vue-a11y/interactive-supports-focus, vue-a11y/click-events-have-key-events -->
   <div class="m-time-wheel maz:relative maz:rounded-[0.5rem] maz:focus-within-ring maz:[--m-time-wheel-item:calc(2.25rem*var(--maz-density-ratio,1))] maz:[--maz-focus-ring-offset:0]">
     <div
       ref="list"
@@ -200,7 +200,7 @@ watch([() => modelValue, () => startKey, () => items.length], async ([value], [o
       </div>
     </div>
   </div>
-  <!-- eslint-enable vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/click-events-have-key-events -->
+  <!-- eslint-enable vue-a11y/interactive-supports-focus, vue-a11y/click-events-have-key-events -->
 </template>
 
 <style scoped>

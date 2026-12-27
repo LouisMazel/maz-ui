@@ -982,12 +982,9 @@ defineExpose({
 </script>
 
 <template>
-  <!-- The label is the keyboard target of the hidden file input: Enter and Space open the picker -->
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <label
     ref="dropZoneRef"
     :for="`input-file-uploader-${instanceId}`"
-    :tabindex="disabled ? -1 : 0"
     class="m-dropzone m-reset-css maz:relative maz:flex maz:w-full maz:cursor-pointer maz:flex-col maz:flex-center maz:gap-2 maz:overflow-hidden maz:rounded-md maz:border maz:border-dashed maz:field-focus maz:p-6 maz:outline-hidden"
     :class="{
       'm-dropzone--disabled maz:disabled-state': disabled,
@@ -999,8 +996,6 @@ defineExpose({
       '--active-color': getFieldFocusColor(color),
       '--m-field-color': getFieldFocusColor(color),
     }"
-    @keydown.enter.self.prevent="!disabled && handleFileInputClick()"
-    @keydown.space.self.prevent="!disabled && handleFileInputClick()"
   >
     <svg
       v-if="isOverDropZone && !isOverError"
@@ -1098,7 +1093,7 @@ defineExpose({
           </slot>
 
           <span class="m-dropzone__upload-text maz:text-center">
-            {{ messages.dragAndDrop }} {{ messages.divider }} <MazLink color="inherit" underline @click.prevent="!disabled && handleFileInputClick()">
+            {{ messages.dragAndDrop }} {{ messages.divider }} <MazLink color="inherit" underline tabindex="-1" @click.prevent="!disabled && handleFileInputClick()">
               {{ messages.selectFile }}
             </MazLink>
           </span>
@@ -1124,9 +1119,9 @@ defineExpose({
       :multiple="hasMultiple"
       type="file"
       :accept="dataTypes?.join(',')"
-      tabindex="-1"
       :disabled
-      class="m-dropzone__file-input maz:hidden"
+      :aria-label="filesData.length > 0 ? `${messages.dragAndDrop} ${messages.divider} ${messages.selectFile}` : undefined"
+      class="m-dropzone__file-input maz:sr-only"
       @change="handleFileUpload"
     >
   </label>

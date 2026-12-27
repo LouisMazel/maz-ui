@@ -360,7 +360,7 @@ defineExpose({
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
   <div
     ref="zone"
     class="m-context-menu"
@@ -388,7 +388,7 @@ defineExpose({
       :trap-focus="false"
       :panel-class="['m-context-menu-panel', menuPanelClass]"
     >
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+      <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
       <div
         ref="menu"
         role="none"

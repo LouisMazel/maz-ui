@@ -695,7 +695,7 @@ provide(MAZ_TREE_KEY, {
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the focusable elements are the tree items (roving tabindex) -->
+  <!-- eslint-disable-next-line vue-a11y/interactive-supports-focus -- the focusable elements are the tree items (roving tabindex) -->
   <ul
     ref="rootRef"
     class="m-tree m-reset-css maz:m-0 maz:p-0 maz:text-foreground"

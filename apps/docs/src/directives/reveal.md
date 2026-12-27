@@ -93,6 +93,8 @@ No CSS to import: the directive loads its styles the first time it is used. Noth
 
 Add `blur: true` to any effect to get a blur with it.
 
+The curtains and `settle` leave `0.25em` around the element, so the descenders of a title with a tight line height stay visible. A larger shadow is cut while the curtain is applied: until the end of the reveal, or always with `mode: 'scroll'` or `once: false`.
+
 ## Cascade
 
 `stagger` reveals the children of an element one after the other, with the effect of the element.

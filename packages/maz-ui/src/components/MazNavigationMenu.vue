@@ -474,7 +474,7 @@ defineExpose({
 </script>
 
 <template>
-  <!-- eslint-disable vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable vue-a11y/no-static-element-interactions -->
   <nav
     ref="nav"
     class="m-navigation-menu m-reset-css maz:relative"

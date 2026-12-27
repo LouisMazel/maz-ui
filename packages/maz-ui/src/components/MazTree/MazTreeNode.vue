@@ -176,7 +176,7 @@ function onCheck() {
     :aria-labelledby="item.status ? `${labelId} ${statusId}` : labelId"
     @focus.self="ctx.setActive(item)"
   >
-    <!-- eslint-disable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+    <!-- eslint-disable vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -->
     <div
       class="m-tree__row"
       :class="[
@@ -268,7 +268,7 @@ function onCheck() {
         <span :id="statusId" class="maz:sr-only">{{ ctx.statusLabel(item.status) }}</span>
       </span>
     </div>
-    <!-- eslint-enable vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+    <!-- eslint-enable vue-a11y/click-events-have-key-events, vue-a11y/no-static-element-interactions -->
 
     <div
       v-if="isFolder && isRendered"

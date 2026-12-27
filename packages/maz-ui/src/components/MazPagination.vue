@@ -327,7 +327,7 @@ function setPageNumber(page: number) {
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
   <nav
     ref="navRef"
     class="m-pagination m-reset-css maz:relative maz:isolate"

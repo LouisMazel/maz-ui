@@ -552,7 +552,7 @@ const inputTextClass = computed(() => size.value === 'mini'
       SIZE_TEXT_CLASS[size],
     ]" :style="[styleProp, { '--m-input-tint-bg': `var(--maz-${color})`, '--m-field-color': getFieldFocusColor(color, state) }]"
   >
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+    <!-- eslint-disable-next-line vue-a11y/label-has-for -->
     <label
       v-if="topLabelText"
       :for="instanceId"
