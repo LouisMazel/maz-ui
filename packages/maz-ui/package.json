@@ -196,7 +196,7 @@
     "generate:agent-docs": "pnpm -F agent-docs generate --package maz-ui"
   },
   "peerDependencies": {
-    "arktype": ">=2.0.0 <3.0.0",
+    "arktype": ">=2.0.0 <4.0.0",
     "nuxt": ">=3.4.0 <5.0.0",
     "shiki": ">=4.0.0",
     "unplugin-auto-import": ">=19.0.0 <22.0.0",
