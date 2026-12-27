@@ -23,7 +23,6 @@ jobs:
 
     env:
       TEST_ENV: 'true'
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
     steps:
       # The full history: nx compares the pull request with its base branch

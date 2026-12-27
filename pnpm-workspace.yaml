@@ -43,7 +43,6 @@ allowBuilds:
 # Versions of the dependencies shared by several projects of the workspace, referenced with `catalog:`
 catalog:
   '@arethetypeswrong/cli': ^0.18.5
-  '@codecov/vite-plugin': ^2.0.1
   '@nuxt/devtools': ^4.4.0
   '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': ^4.3.5

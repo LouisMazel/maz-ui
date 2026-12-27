@@ -18,14 +18,11 @@
 </p>
 
 <p align="center">
-  <!-- <a href="https://codecov.io/github/LouisMazel/maz-ui" >
-<img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/bundle/lib-esm/badge.svg" alt="Coverage"/>
-</a> -->
   <a href="https://codecov.io/github/LouisMazel/maz-ui" >
 <img src="https://codecov.io/github/LouisMazel/maz-ui/branch/master/graph/badge.svg?token=C6WEHHD8T9" alt="Coverage"/>
 </a>
-  <a href="https://github.com/LouisMazel/maz-ui/actions/workflows/lib-test-unit.yml">
-    <img src="https://github.com/LouisMazel/maz-ui/actions/workflows/lib-test-unit.yml/badge.svg" alt="github actions test unit">
+  <a href="https://github.com/LouisMazel/maz-ui/actions/workflows/test-unit.yml">
+    <img src="https://github.com/LouisMazel/maz-ui/actions/workflows/test-unit.yml/badge.svg" alt="github actions test unit">
   </a>
 </p>
 

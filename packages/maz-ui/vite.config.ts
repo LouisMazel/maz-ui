@@ -1,5 +1,4 @@
 import { extname, relative, resolve } from 'node:path'
-import { codecovVitePlugin } from '@codecov/vite-plugin'
 import { getExternalDependencies, ViteExportNames, VitePreNestedCss } from '@maz-ui/vite-config'
 import SvgLoader from '@maz-ui/vite-svg-loader'
 import tailwindcss from '@tailwindcss/vite'
@@ -74,12 +73,6 @@ export default defineConfig(({ mode }) => {
         }),
       }),
       ViteCompileStyles(),
-      codecovVitePlugin({
-        enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
-        bundleName: 'lib',
-        uploadToken: process.env.CODECOV_TOKEN,
-        telemetry: false,
-      }),
     ],
     build: {
       cssCodeSplit: true,
