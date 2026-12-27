@@ -329,7 +329,7 @@ watch(() => modelValue, () => nextTick(resizeToContent))
 
 <template>
   <div class="m-textarea-wrapper m-reset-css maz:flex maz:flex-col maz:gap-2" :class="[classProp, SIZE_TEXT_CLASS[size]]" :style>
-    <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+    <!-- eslint-disable-next-line vue-a11y/label-has-for -->
     <label
       v-if="topLabelText"
       :for="instanceId"
@@ -364,13 +364,11 @@ watch(() => modelValue, () => nextTick(resizeToContent))
       ]"
       :style="[`--append-justify: ${appendJustify}`, { '--m-field-color': getFieldFocusColor(color, state) }, `--maz-textarea-min-rows: ${minRows}`, sizeVars]"
     >
-      <!-- eslint-disable vuejs-accessibility/label-has-for -->
-      <label
+      <span
         v-if="hasLabelOrHint"
-        :for="instanceId"
         class="m-textarea__label maz:pointer-events-none maz:absolute maz:inset-s-[calc(var(--mt-padding-inline,1rem)*var(--maz-density-ratio,1))] maz:top-(--mt-padding-block) maz:flex maz:w-max maz:origin-top-left maz:flex-center maz:truncate maz:leading-(--mt-line-height,1.5rem)"
         :class="[
-          !disabled && [...stateLabelColor, { 'maz:text-muted': !hasState }],
+          disabled ? 'maz:text-gray-300! maz:dark:text-gray-600!' : [...stateLabelColor, { 'maz:text-muted': !hasState }],
           {
             '--has-state': hasState,
           },
@@ -384,8 +382,7 @@ watch(() => modelValue, () => nextTick(resizeToContent))
           {{ hint }}
         </span>
         <sup v-if="required">*</sup>
-      </label>
-      <!-- eslint-enable vuejs-accessibility/label-has-for -->
+      </span>
 
       <textarea
         :id="instanceId"
@@ -487,10 +484,6 @@ watch(() => modelValue, () => nextTick(resizeToContent))
   &.--is-disabled {
     & * {
       @apply maz:disabled-cursor maz:text-muted;
-    }
-
-    & > label {
-      @apply maz:text-gray-300 maz:dark:text-gray-600;
     }
   }
 

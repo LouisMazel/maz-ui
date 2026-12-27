@@ -71,7 +71,7 @@ function selectStep(index: number) {
 </script>
 
 <template>
-  <div class="m-accordion m-reset-css maz:relative maz:inline-flex maz:flex-col maz:gap-4 maz:align-top" role="presentation">
+  <div class="m-accordion m-reset-css maz:relative maz:inline-flex maz:flex-col maz:gap-4 maz:align-top">
     <template v-for="step in stepCount" :key="step">
       <component
         :is="spotlight ? MazCardSpotlight : 'div'"
@@ -81,6 +81,7 @@ function selectStep(index: number) {
       >
         <button
           :id="`${instanceId}-header-${step}`"
+          type="button"
           class="m-accordion__header maz:inline-flex maz:w-full maz:items-center maz:justify-between maz:gap-4 maz:p-4 maz:text-start maz:type-label maz:focus-ring"
           :aria-controls="`${instanceId}-panel-${step}`"
           :aria-expanded="isStepOpen(step)"

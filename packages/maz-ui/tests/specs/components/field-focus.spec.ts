@@ -123,30 +123,45 @@ describe('given a MazMarkdownEditor', () => {
 describe('given a MazDropzone', () => {
   describe('when it is enabled', () => {
     const wrapper = mount(MazDropzone)
+    const input = wrapper.find('input[type="file"]')
 
-    it('then it is reachable with the keyboard', () => {
-      expect(wrapper.find('.m-dropzone').attributes('tabindex')).toBe('0')
+    it('then its native file input is the only keyboard target of the area', () => {
+      expect(wrapper.find('.m-dropzone').attributes('tabindex')).toBeUndefined()
+      expect(wrapper.find('.m-link').attributes('tabindex')).toBe('-1')
+      expect(input.attributes('tabindex')).toBeUndefined()
+      expect(input.classes()).toContain('maz:sr-only')
+      expect(input.classes()).not.toContain('maz:hidden')
+    })
+
+    it('then the texts of the area name the file input', () => {
+      expect(wrapper.find('.m-dropzone').attributes('for')).toBe(input.attributes('id'))
+      expect(input.attributes('aria-label')).toBeUndefined()
     })
 
     it('then it has the shared focus border', () => {
       expect(wrapper.find('.m-dropzone').classes()).toContain('maz:field-focus')
     })
+  })
 
-    it('then Enter opens the file picker', async () => {
-      const input = wrapper.find<HTMLInputElement>('input[type="file"]')
-      const click = vi.spyOn(input.element, 'click')
+  describe('when it has files', () => {
+    it('then the name of the file input is its action, not the list of files', () => {
+      const wrapper = mount(MazDropzone, {
+        props: {
+          modelValue: [{ file: new File(['a'], 'a.txt'), name: 'a.txt', size: 1, sizeInMb: '0.01', lastModified: 0, type: 'text/plain', extension: 'txt', lastModifiedDate: undefined, webkitRelativePath: '' }] as never,
+          translations: { dragAndDrop: 'Drop your files', divider: 'or', selectFile: 'select file' },
+        },
+      })
 
-      await wrapper.find('.m-dropzone').trigger('keydown', { key: 'Enter' })
-
-      expect(click).toHaveBeenCalledOnce()
+      expect(wrapper.find('input[type="file"]').attributes('aria-label')).toBe('Drop your files or select file')
     })
   })
 
   describe('when it is disabled', () => {
-    it('then it is out of the tab order', () => {
+    it('then nothing in it is reachable with the keyboard', () => {
       const wrapper = mount(MazDropzone, { props: { disabled: true } })
 
-      expect(wrapper.find('.m-dropzone').attributes('tabindex')).toBe('-1')
+      expect(wrapper.find('input[type="file"]').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.m-link').attributes('tabindex')).toBe('-1')
     })
   })
 })
