@@ -406,6 +406,54 @@ describe('given a MazInputAutocomplete with items', () => {
     })
   })
 
+  describe('when the component is readonly', () => {
+    it('then neither the focus, a click, the keyboard nor the `open` method opens the list', async () => {
+      const wrapper = mountAutocomplete({ readonly: true, openOnFocus: true, minChars: 0 })
+      const { open } = wrapper.vm as unknown as { open: () => void }
+
+      await wrapper.find('input').trigger('focus')
+      await wrapper.find('input').trigger('click')
+      await press(wrapper, 'ArrowDown')
+      await press(wrapper, 'Enter')
+      open()
+      await flushPromises()
+
+      expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+      expect(wrapper.emitted('open')).toBeUndefined()
+      expect(wrapper.emitted('select')).toBeUndefined()
+    })
+
+    it('then an open list closes', async () => {
+      const wrapper = mountAutocomplete({ openOnFocus: true, minChars: 0 })
+
+      await wrapper.find('input').trigger('focus')
+      expect(getLabels(wrapper)).toHaveLength(4)
+
+      await wrapper.setProps({ readonly: true })
+      await flushPromises()
+
+      expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+    })
+
+    it('then Escape keeps the text', async () => {
+      const wrapper = mountAutocomplete({ readonly: true, modelValue: 'France' })
+
+      await press(wrapper, 'Escape')
+
+      expect(wrapper.find('input').element.value).toBe('France')
+    })
+
+    it('then the source is not called on focus', async () => {
+      const source = vi.fn(() => countries)
+      const wrapper = mountAutocomplete({ items: undefined, source, readonly: true, openOnFocus: true, minChars: 0, debounce: 0 })
+
+      await wrapper.find('input').trigger('focus')
+      await flushPromises()
+
+      expect(source).not.toHaveBeenCalled()
+    })
+  })
+
   describe('when the item slot is used', () => {
     it('then it renders each suggestion', async () => {
       const wrapper = mountAutocomplete({}, {
@@ -664,6 +712,71 @@ describe('given a MazInputAutocomplete with a source', () => {
 
       expect(source).toHaveBeenCalledTimes(1)
       expect(getLabels(wrapper)).toHaveLength(4)
+    })
+  })
+
+  describe('when the list opens again after a choice', () => {
+    async function chooseFrance(props: Record<string, unknown> = {}) {
+      const source = vi.fn((value: string) => countries.filter(country => country.label.toLowerCase().includes(value.toLowerCase())))
+      const wrapper = mountAutocomplete({ items: undefined, source, debounce: 0, ...props })
+
+      await type(wrapper, 'an')
+      await wrapper.findAll('[role="option"]')[0].trigger('click')
+      await flushPromises()
+
+      return { source, wrapper }
+    }
+
+    it('then an arrow lists the results of the chosen text', async () => {
+      const { source, wrapper } = await chooseFrance()
+      expect(getLabels(wrapper)).toHaveLength(0)
+
+      await press(wrapper, 'ArrowDown')
+
+      expect(source.mock.calls.map(([value]) => value)).toEqual(['an', 'France'])
+      expect(getLabels(wrapper)).toEqual(['France'])
+    })
+
+    it('then a click lists them with open-on-focus', async () => {
+      const { source, wrapper } = await chooseFrance({ openOnFocus: true })
+
+      await wrapper.find('input').trigger('click')
+      await flushPromises()
+
+      expect(source.mock.calls.map(([value]) => value)).toEqual(['an', 'France'])
+      expect(getLabels(wrapper)).toEqual(['France'])
+    })
+
+    it('then the previous results are not listed during the request', async () => {
+      const { source, wrapper } = await chooseFrance()
+      source.mockReturnValueOnce(new Promise<Country[]>(() => {}) as unknown as Country[])
+
+      await press(wrapper, 'ArrowDown')
+
+      expect(getLabels(wrapper)).toHaveLength(0)
+      expect(wrapper.find('.m-input-autocomplete-list__state').text()).toBe('Loading...')
+    })
+
+    it('then the `open` method called on an open empty list does not call the source again', async () => {
+      const source = vi.fn(() => [])
+      const wrapper = mountAutocomplete({ items: undefined, source, debounce: 0 })
+      const { open } = wrapper.vm as unknown as { open: () => void }
+
+      await type(wrapper, 'zzz')
+      open()
+      await flushPromises()
+
+      expect(source).toHaveBeenCalledTimes(1)
+    })
+
+    it('then the source is not called again when the text did not change', async () => {
+      const { source, wrapper } = await chooseFrance()
+
+      await press(wrapper, 'ArrowDown')
+      await press(wrapper, 'Escape')
+      await press(wrapper, 'ArrowDown')
+
+      expect(source).toHaveBeenCalledTimes(2)
     })
   })
 })
