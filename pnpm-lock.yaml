@@ -632,7 +632,7 @@ importers:
     dependencies:
       '@antfu/eslint-config':
         specifier: ^10.0.0
-        version: 10.0.0(@typescript-eslint/typescript-estree@8.77.0(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vitejs/devtools@0.9.2)(@vitest/coverage-v8@5.1.2)(@vue/compiler-sfc@3.5.48)(crossws@0.4.17(srvx@1.0.8))(eslint-plugin-format@2.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-sonarjs@4.2.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-vuejs-accessibility@2.6.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(globals@17.14.0)(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.6)(vitest@5.1.2)
+        version: 10.0.0(@typescript-eslint/typescript-estree@8.77.0(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vitest/coverage-v8@5.1.2)(@vue/compiler-sfc@3.5.48)(eslint-plugin-format@2.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-sonarjs@4.2.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-vuejs-accessibility@2.6.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(globals@17.14.0)(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2)
       consola:
         specifier: 'catalog:'
         version: 3.4.2
@@ -7960,8 +7960,8 @@ packages:
       encoding:
         optional: true
 
-  node-forge@1.4.3:
-    resolution: {integrity: sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==}
+  node-forge@1.5.0:
+    resolution: {integrity: sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp-build@4.8.4:
@@ -10312,7 +10312,7 @@ snapshots:
 
   '@andrewbranch/untar.js@1.0.4': {}
 
-  '@antfu/eslint-config@10.0.0(@typescript-eslint/typescript-estree@8.77.0(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vitejs/devtools@0.9.2)(@vitest/coverage-v8@5.1.2)(@vue/compiler-sfc@3.5.48)(crossws@0.4.17(srvx@1.0.8))(eslint-plugin-format@2.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-sonarjs@4.2.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-vuejs-accessibility@2.6.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(globals@17.14.0)(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(srvx@1.0.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.6)(vitest@5.1.2)':
+  '@antfu/eslint-config@10.0.0(@typescript-eslint/typescript-estree@8.77.0(supports-color@10.2.2)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vitest/coverage-v8@5.1.2)(@vue/compiler-sfc@3.5.48)(eslint-plugin-format@2.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-sonarjs@4.2.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint-plugin-vuejs-accessibility@2.6.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(globals@17.14.0)(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(vitest@5.1.2)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@clack/prompts': 1.9.0
@@ -10360,16 +10360,12 @@ snapshots:
       - '@typescript-eslint/typescript-estree'
       - '@typescript-eslint/utils'
       - '@typescript/native'
-      - '@vitejs/devtools'
       - '@vitest/coverage-v8'
       - '@vue/compiler-sfc'
-      - crossws
       - oxlint
-      - srvx
       - supports-color
       - ts-declaration-location
       - typescript
-      - vite
       - vitest
 
   '@antfu/install-pkg@2.1.0':
@@ -17666,7 +17662,7 @@ snapshots:
       h3: 1.15.11
       http-shutdown: 1.2.2
       jiti: 2.7.0
-      node-forge: 1.4.3
+      node-forge: 1.5.0
       pathe: 2.0.3
       std-env: 4.3.0
       tinyclip: 0.1.15
@@ -18511,7 +18507,7 @@ snapshots:
     dependencies:
       whatwg-url: 5.0.0
 
-  node-forge@1.4.3: {}
+  node-forge@1.5.0: {}
 
   node-gyp-build@4.8.4: {}
 
