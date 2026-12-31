@@ -56,7 +56,7 @@ catalog:
   dayjs: ^1.11.23
   eslint: ^10.17.0
   figlet: ^1.13.2
-  glob: ^15.0.10
+  glob: ^15.0.17
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35
@@ -76,6 +76,6 @@ catalog:
   vitest: 5.1.2
   vue: ^3.5.48
   vue-router: ^5.7.7
-  vue-tsc: 3.4.4
+  vue-tsc: 3.4.5
   yaml: ^2.9.1
   zod: ^4.6.7
