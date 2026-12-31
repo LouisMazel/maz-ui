@@ -49,7 +49,7 @@ catalog:
   '@types/node': ^26.6.12
   '@vitejs/plugin-vue': ^6.1.2
   '@vitest/coverage-v8': ^5.1.2
-  chart.js: ^4.6.3
+  chart.js: ^4.6.4
   colorette: ^2.0.20
   consola: ^3.4.2
   cross-env: ^10.1.0
@@ -75,7 +75,7 @@ catalog:
   vite-plugin-dts: ^5.1.2
   vitest: 5.1.2
   vue: ^3.5.48
-  vue-router: ^5.7.6
+  vue-router: ^5.7.7
   vue-tsc: 3.4.4
   yaml: ^2.9.1
   zod: ^4.6.7
