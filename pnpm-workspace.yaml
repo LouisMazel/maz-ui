@@ -65,7 +65,7 @@ catalog:
   stylelint: ^18.3.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
-  tsx: ^4.23.17
+  tsx: ^4.23.18
   typescript: ^6.0.3
   unbuild: ^3.6.1
   unplugin-auto-import: ^21.1.0
