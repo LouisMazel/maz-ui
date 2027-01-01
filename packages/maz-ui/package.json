@@ -243,7 +243,7 @@
     "dayjs": "catalog:",
     "dompurify": "^3.5.2",
     "libphonenumber-js": "catalog:",
-    "marked": "^18.4.4"
+    "marked": "^18.4.5"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
