@@ -56,12 +56,12 @@ catalog:
   dayjs: ^1.11.23
   eslint: ^10.17.0
   figlet: ^1.13.2
-  glob: ^15.0.17
+  glob: ^15.0.19
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35
   postcss-nested: ^9.0.1
-  shiki: ^4.8.2
+  shiki: ^4.8.3
   stylelint: ^18.3.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
