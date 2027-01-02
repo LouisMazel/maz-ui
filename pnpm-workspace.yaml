@@ -56,7 +56,7 @@ catalog:
   dayjs: ^1.11.23
   eslint: ^10.17.0
   figlet: ^1.13.3
-  glob: ^15.0.19
+  glob: ^15.0.20
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35
