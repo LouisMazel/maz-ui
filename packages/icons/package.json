@@ -243,7 +243,7 @@
     }
   },
   "dependencies": {
-    "magic-string": "^1.5.3",
+    "magic-string": "^1.5.4",
     "tinyglobby": "catalog:"
   },
   "devDependencies": {

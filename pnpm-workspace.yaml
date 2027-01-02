@@ -49,23 +49,23 @@ catalog:
   '@types/node': ^26.6.12
   '@vitejs/plugin-vue': ^6.1.2
   '@vitest/coverage-v8': ^5.1.2
-  chart.js: ^4.6.3
+  chart.js: ^4.6.4
   colorette: ^2.0.20
   consola: ^3.4.2
   cross-env: ^10.1.0
   dayjs: ^1.11.23
   eslint: ^10.17.0
-  figlet: ^1.13.2
-  glob: ^15.0.10
+  figlet: ^1.13.3
+  glob: ^15.0.20
   libphonenumber-js: ^1.13.19
   nuxt: ^4.7.1
   postcss: ^8.5.35
   postcss-nested: ^9.0.1
-  shiki: ^4.8.2
+  shiki: ^4.8.3
   stylelint: ^18.3.0
   tailwindcss: ^4.3.5
   tinyglobby: ^0.2.17
-  tsx: ^4.23.16
+  tsx: ^4.23.18
   typescript: ^6.0.3
   unbuild: ^3.6.1
   unplugin-auto-import: ^21.1.0
@@ -75,7 +75,7 @@ catalog:
   vite-plugin-dts: ^5.1.2
   vitest: 5.1.2
   vue: ^3.5.48
-  vue-router: ^5.7.6
-  vue-tsc: 3.4.4
+  vue-router: ^5.7.7
+  vue-tsc: 3.4.5
   yaml: ^2.9.1
   zod: ^4.6.7
