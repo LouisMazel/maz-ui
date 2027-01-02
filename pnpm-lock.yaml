@@ -223,11 +223,11 @@ catalogs:
       specifier: ^10.17.0
       version: 10.17.0
     figlet:
-      specifier: ^1.13.2
-      version: 1.13.2
+      specifier: ^1.13.3
+      version: 1.13.3
     glob:
-      specifier: ^15.0.19
-      version: 15.0.19
+      specifier: ^15.0.20
+      version: 15.0.20
     libphonenumber-js:
       specifier: ^1.13.19
       version: 1.13.19
@@ -724,7 +724,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       glob:
         specifier: 'catalog:'
-        version: 15.0.19
+        version: 15.0.20
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -765,8 +765,8 @@ importers:
         specifier: workspace:^
         version: link:../utils
       '@tanstack/vue-virtual':
-        specifier: ^3.14.5
-        version: 3.14.5(vue@3.5.48(typescript@6.0.3))
+        specifier: ^3.14.6
+        version: 3.14.6(vue@3.5.48(typescript@6.0.3))
       chart.js:
         specifier: 'catalog:'
         version: 4.6.4
@@ -839,7 +839,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       glob:
         specifier: 'catalog:'
-        version: 15.0.19
+        version: 15.0.20
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
@@ -989,7 +989,7 @@ importers:
         version: 3.4.2
       figlet:
         specifier: 'catalog:'
-        version: 1.13.2
+        version: 1.13.3
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
@@ -1191,7 +1191,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       glob:
         specifier: 'catalog:'
-        version: 15.0.19
+        version: 15.0.20
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1243,7 +1243,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       glob:
         specifier: 'catalog:'
-        version: 15.0.19
+        version: 15.0.20
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1332,7 +1332,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       glob:
         specifier: 'catalog:'
-        version: 15.0.19
+        version: 15.0.20
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.19
@@ -1533,7 +1533,7 @@ importers:
         version: 15.1.0
       figlet:
         specifier: 'catalog:'
-        version: 1.13.2
+        version: 1.13.3
     devDependencies:
       '@maz-ui/eslint-config':
         specifier: workspace:^
@@ -4730,11 +4730,11 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/virtual-core@3.22.3':
-    resolution: {integrity: sha512-Xi9ArHnCkaOvHJPKZ88Lh+l2qxRVx9ehFQzIR81qx9+apyUDT/4HnxMqf1Q0w5bgSzvqpTVppJ6A6ey2+sODgQ==}
+  '@tanstack/virtual-core@3.22.4':
+    resolution: {integrity: sha512-U/6aRI1uLSthQrQW/ptzbTCPEWj7lb5/6N2afdxEJvCc8zwnoXOqJb66cHQSEzmJSGVoUSq9k7bQJi8vsI6EEw==}
 
-  '@tanstack/vue-virtual@3.14.5':
-    resolution: {integrity: sha512-mZ/ToR0/s5LhpSl6gzugGHO+7JY0Fenx65U6Jf7h3wC4wuDMvTSTI7hS7X7ZKv6ih4U2cMGpBVq18gDzXeKgaQ==}
+  '@tanstack/vue-virtual@3.14.6':
+    resolution: {integrity: sha512-z43CnXmtzS3/nQHdlJohwoj92xISB34Bmez2jcNtZ4tiC6ozc1ueGIUPyy83Bnx90BREd3hz2Vi9+4Aeu2Ll5A==}
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
@@ -6794,8 +6794,8 @@ packages:
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
-  figlet@1.13.2:
-    resolution: {integrity: sha512-8ZIa2T1vkK5eyt7CfJbJmoixdhiQ0XoYplCoR0sU/vINkNdCzxTVKH7nYECzMeP9hHF7D4Qb/BFcPMbwcdx1/g==}
+  figlet@1.13.3:
+    resolution: {integrity: sha512-lGn/33WmAAxbIzKgXG6ZvzDxOVrd8nJEsmwsvNrLWHSh7HeDNoR4+1bMAtUpsxVjL9Uzbd6CHCuAVhNmo+ERgA==}
     engines: {node: '>= 17.0.0'}
     hasBin: true
 
@@ -6939,8 +6939,8 @@ packages:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
     engines: {node: 18 || 20 || >=22}
 
-  glob@15.0.19:
-    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   globals@15.15.0:
@@ -7818,8 +7818,8 @@ packages:
     resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@11.0.8:
@@ -11895,13 +11895,13 @@ snapshots:
     dependencies:
       colorette: 2.0.20
       consola: 3.4.2
-      figlet: 1.13.2
+      figlet: 1.13.3
 
   '@maz-ui/node@5.8.0-beta.2':
     dependencies:
       colorette: 2.0.20
       consola: 3.4.2
-      figlet: 1.13.2
+      figlet: 1.13.3
 
   '@maz-ui/utils@5.0.0-beta.28(libphonenumber-js@1.13.19)':
     optionalDependencies:
@@ -14324,11 +14324,11 @@ snapshots:
       - crossws
       - srvx
 
-  '@tanstack/virtual-core@3.22.3': {}
+  '@tanstack/virtual-core@3.22.4': {}
 
-  '@tanstack/vue-virtual@3.14.5(vue@3.5.48(typescript@6.0.3))':
+  '@tanstack/vue-virtual@3.14.6(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@tanstack/virtual-core': 3.22.3
+      '@tanstack/virtual-core': 3.22.4
       vue: 3.5.48(typescript@6.0.3)
 
   '@tsconfig/node22@22.0.8': {}
@@ -16912,7 +16912,7 @@ snapshots:
 
   fflate@0.8.3: {}
 
-  figlet@1.13.2:
+  figlet@1.13.3:
     dependencies:
       commander: 14.0.3
 
@@ -17055,9 +17055,9 @@ snapshots:
       minipass: 7.1.3
       path-scurry: 3.0.0
 
-  glob@15.0.19:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       path-scurry: 4.1.8
 
   globals@15.15.0: {}
@@ -18290,7 +18290,7 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
-  minimatch@11.0.30:
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
